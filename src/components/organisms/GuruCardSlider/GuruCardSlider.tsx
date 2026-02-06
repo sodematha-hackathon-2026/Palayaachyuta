@@ -19,11 +19,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import LinearGradient from 'react-native-linear-gradient';
 
+import { AppIcon, Material } from '@/components/atoms';
 import type { Guru } from '@/data/paramparaData';
 import { paramparaData } from '@/data/paramparaData';
+import { getGuruPhoto } from '@/data/guruImages';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.2;
@@ -216,11 +217,13 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
 
   // Render image section only (for swipe gesture)
   const renderImageSection = (guru: Guru) => {
+    const guruPhoto = getGuruPhoto(guru.id);
+    
     return (
       <Animated.View style={[styles.imageSection, imageSectionStyle]}>
-        {guru.photo ? (
+        {guruPhoto ? (
           <Image
-            source={{ uri: guru.photo }}
+            source={guruPhoto}
             style={styles.guruPhoto}
             resizeMode="cover"
           />
@@ -229,7 +232,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             colors={[COLORS.goldGradientStart, COLORS.goldGradientEnd]}
             style={styles.photoPlaceholder}
           >
-            <Icon name="hands-pray" size={80} color={COLORS.white} />
+            <Material name="hands-pray" size={80} color={COLORS.white} />
           </LinearGradient>
         )}
 
@@ -275,7 +278,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
         {/* Peetha Timeline */}
         {(guru.peethaFrom || guru.peethaTo) && (
           <View style={styles.timelineContainer}>
-            <Icon name="calendar-clock" size={18} color={COLORS.gold} />
+            <AppIcon name="calendar" size={18} color={COLORS.gold} />
             <Text style={styles.timelineText}>
               Peetha: {guru.peethaFrom || '?'} - {guru.peethaTo || 'Present'}
             </Text>
@@ -297,7 +300,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             }}
             disabled={!guruAsramaGuru && !isMadhwacharyaGuru}
           >
-            <Icon name="arrow-up-circle" size={22} color={COLORS.gold} />
+            <AppIcon name="arrow-up-circle" size={22} color={COLORS.gold} />
             <Text style={styles.lineageLabel}>GURU</Text>
             <Text style={[styles.lineageName, (guruAsramaGuru || isMadhwacharyaGuru) && styles.lineageNameClickable]} numberOfLines={1}>
               {guruDisplayName}
@@ -314,7 +317,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             }}
             disabled={!guruAsramaShishya}
           >
-            <Icon name="arrow-down-circle" size={22} color={COLORS.gold} />
+            <AppIcon name="arrow-down-circle" size={22} color={COLORS.gold} />
             <Text style={styles.lineageLabel}>SHISHYA</Text>
             <Text style={[styles.lineageName, guruAsramaShishya && styles.lineageNameClickable]} numberOfLines={1}>
               {guruAsramaShishya?.name || '—'}
@@ -374,7 +377,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             </Text>
             {guru.vrindavanaLocation.latitude && (
               <Pressable style={styles.mapButton} onPress={openMap}>
-                <Icon name="map-marker" size={18} color={COLORS.white} />
+                <AppIcon name="map-pin" size={18} color={COLORS.white} />
                 <Text style={styles.mapButtonText}>View on Map</Text>
               </Pressable>
             )}
@@ -417,7 +420,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             onPress={handlePrev}
             disabled={!canGoPrev || isAnimating}
           >
-            <Icon
+            <AppIcon
               name="chevron-left"
               size={24}
               color={canGoPrev ? COLORS.white : 'rgba(255,255,255,0.4)'}
@@ -431,7 +434,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             onPress={handleNext}
             disabled={!canGoNext || isAnimating}
           >
-            <Icon
+            <AppIcon
               name="chevron-right"
               size={24}
               color={canGoNext ? COLORS.white : 'rgba(255,255,255,0.4)'}
