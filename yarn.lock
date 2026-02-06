@@ -2220,17 +2220,17 @@
   dependencies:
     invariant "^2.2.4"
 
-"@react-native-firebase/app@^23.8.5":
-  version "23.8.5"
-  resolved "https://registry.npmjs.org/@react-native-firebase/app/-/app-23.8.5.tgz"
-  integrity sha512-kjrnkfhMoYs1wbT+4srONtlK6clM1Vi5WlCg1iQ4q0Jno0ExGTdTrXrCOPWDTGoNhiZGjGVUakirnIcnzYyEyQ==
+"@react-native-firebase/app@^23.8.6":
+  version "23.8.6"
+  resolved "https://registry.npmjs.org/@react-native-firebase/app/-/app-23.8.6.tgz"
+  integrity sha512-oHM/0c5CbMSDLzIAjdQTH2im7Lr1AoajDYyehye9ge6zH/tuhCtwXtkf19zE0MyFsSqd06IoYRfZP7W05D4m+w==
   dependencies:
     firebase "12.8.0"
 
-"@react-native-firebase/auth@^23.8.5":
-  version "23.8.5"
-  resolved "https://registry.npmjs.org/@react-native-firebase/auth/-/auth-23.8.5.tgz"
-  integrity sha512-WxEdR0noU8bBXLdkTq4kOxjQNBS9XrJ1ZeRiLgP33w9xqKVc6ibKZtNgd9XcTFDMmoVPPl0nQwTBWGsnni+84Q==
+"@react-native-firebase/auth@^23.8.6":
+  version "23.8.6"
+  resolved "https://registry.npmjs.org/@react-native-firebase/auth/-/auth-23.8.6.tgz"
+  integrity sha512-fE8crYyQEgVd7eJh0DlvszwpXl1N1Wxwwqj82ILRroVS/5BRXM3nekSfoTrRq1UxNy397XAxqfImX3w8kOJFlA==
   dependencies:
     plist "^3.1.0"
 
@@ -2245,6 +2245,11 @@
   version "23.8.6"
   resolved "https://registry.npmjs.org/@react-native-firebase/storage/-/storage-23.8.6.tgz"
   integrity sha512-1W5lcmqueAH8E/CMkugXuvG8E8JUAK7MvznhJh1iS30lXZlA/rOJwxoCiirTL0LmomNSUQkvVUkPEI26msZTVw==
+
+"@react-native-google-signin/google-signin@^16.1.1":
+  version "16.1.1"
+  resolved "https://registry.npmjs.org/@react-native-google-signin/google-signin/-/google-signin-16.1.1.tgz"
+  integrity sha512-lcHBnZ7uvCJiWtGooKOklo/4okqszWvJ0BatW1UaIe+ynmpVpp1lyJkvv1Mj08d39k4soaWuhZVNKjD/RFL34Q==
 
 "@react-native-masked-view/masked-view@^0.3.2":
   version "0.3.2"

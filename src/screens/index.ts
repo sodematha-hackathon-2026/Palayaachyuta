@@ -2,6 +2,7 @@ export { default as Example } from './Example/Example';
 export { default as Startup } from './Startup/Startup';
 export { Splash } from './Splash';
 export { Login } from './Login';
+export { Register } from './Register';
 export { Home } from './Home';
 export { Panchanga } from './Panchanga';
 export { HistoryScreen } from './History';

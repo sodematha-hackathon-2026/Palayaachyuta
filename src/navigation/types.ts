@@ -7,6 +7,7 @@ export type RootScreenProps<
 export type RootStackParamList = {
   splash: undefined;
   login: undefined;
+  register: undefined;
   example: undefined;
   startup: undefined;
   mainTabs: undefined;

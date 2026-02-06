@@ -1,6 +1,7 @@
 export const Paths = {
   Splash: 'splash',
   Login: 'login',
+  Register: 'register',
   Example: 'example',
   Startup: 'startup',
   MainTabs: 'mainTabs',

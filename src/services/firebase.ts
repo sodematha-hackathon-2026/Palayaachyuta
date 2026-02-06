@@ -7,7 +7,7 @@ import { storage } from '@/App';
  */
 
 // MOCK MODE - Set to true to use dummy OTP for development
-const MOCK_AUTH_MODE = true;
+const MOCK_AUTH_MODE = false;
 const MOCK_OTP = '123456';
 
 // Mock user storage key
@@ -135,6 +135,158 @@ export class FirebaseAuthService {
     callback: (user: FirebaseAuthTypes.User | null) => void
   ): () => void {
     return auth().onAuthStateChanged(callback);
+  }
+
+  /**
+   * Sign up with email and password
+   * @param email - User's email address
+   * @param password - User's password
+   * @returns Promise with user credentials
+   */
+  async signUpWithEmail(email: string, password: string): Promise<FirebaseAuthTypes.UserCredential> {
+    try {
+      if (MOCK_AUTH_MODE) {
+        console.log('🔧 MOCK MODE: Email sign-up successful');
+        
+        // Store mock user in MMKV to simulate authentication
+        const mockUser = {
+          uid: 'mock-user-id-email',
+          email: email,
+          displayName: null,
+          phoneNumber: null,
+          photoURL: null,
+          providerId: 'password',
+        };
+        
+        storage.set(MOCK_USER_KEY, JSON.stringify(mockUser));
+        storage.set('isLoggedIn', true);
+        storage.set('userId', mockUser.uid);
+        
+        return {
+          user: mockUser as any,
+        } as FirebaseAuthTypes.UserCredential;
+      }
+
+      const userCredential = await auth().createUserWithEmailAndPassword(email, password);
+      return userCredential;
+    } catch (error: any) {
+      console.error('Error signing up with email:', error);
+      if (error.code === 'auth/email-already-in-use') {
+        throw new Error('This email is already registered. Please login instead.');
+      } else if (error.code === 'auth/invalid-email') {
+        throw new Error('Invalid email address.');
+      } else if (error.code === 'auth/weak-password') {
+        throw new Error('Password is too weak. Use at least 6 characters.');
+      }
+      throw new Error('Failed to create account. Please try again.');
+    }
+  }
+
+  /**
+   * Sign in with email and password
+   * @param email - User's email address
+   * @param password - User's password
+   * @returns Promise with user credentials
+   */
+  async signInWithEmail(email: string, password: string): Promise<FirebaseAuthTypes.UserCredential> {
+    try {
+      if (MOCK_AUTH_MODE) {
+        console.log('🔧 MOCK MODE: Email sign-in successful');
+        
+        // Store mock user in MMKV to simulate authentication
+        const mockUser = {
+          uid: 'mock-user-id-email',
+          email: email,
+          displayName: null,
+          phoneNumber: null,
+          photoURL: null,
+          providerId: 'password',
+        };
+        
+        storage.set(MOCK_USER_KEY, JSON.stringify(mockUser));
+        storage.set('isLoggedIn', true);
+        storage.set('userId', mockUser.uid);
+        
+        return {
+          user: mockUser as any,
+        } as FirebaseAuthTypes.UserCredential;
+      }
+
+      const userCredential = await auth().signInWithEmailAndPassword(email, password);
+      return userCredential;
+    } catch (error: any) {
+      console.error('Error signing in with email:', error);
+      if (error.code === 'auth/user-not-found') {
+        throw new Error('No account found with this email.');
+      } else if (error.code === 'auth/wrong-password') {
+        throw new Error('Incorrect password.');
+      } else if (error.code === 'auth/invalid-email') {
+        throw new Error('Invalid email address.');
+      }
+      throw new Error('Failed to sign in. Please try again.');
+    }
+  }
+
+  /**
+   * Sign in with Google
+   * @returns Promise with user credentials
+   */
+  async signInWithGoogle(): Promise<FirebaseAuthTypes.UserCredential> {
+    try {
+      if (MOCK_AUTH_MODE) {
+        console.log('🔧 MOCK MODE: Google sign-in successful');
+        
+        // Store mock user in MMKV to simulate authentication
+        const mockUser = {
+          uid: 'mock-user-id-google',
+          email: 'user@gmail.com',
+          displayName: 'Google User',
+          phoneNumber: null,
+          photoURL: null,
+          providerId: 'google.com',
+        };
+        
+        storage.set(MOCK_USER_KEY, JSON.stringify(mockUser));
+        storage.set('isLoggedIn', true);
+        storage.set('userId', mockUser.uid);
+        
+        return {
+          user: mockUser as any,
+          additionalUserInfo: {
+            isNewUser: true,
+            profile: {
+              email: 'user@gmail.com',
+              name: 'Google User',
+              given_name: 'Google',
+              family_name: 'User',
+            },
+          },
+        } as any;
+      }
+
+      // Check if Google Play Services are available (Android)
+      await GoogleSignin.hasPlayServices();
+      
+      // Get the user's ID token
+      const { data } = await GoogleSignin.signIn();
+      
+      // Create a Google credential with the token
+      const googleCredential = auth.GoogleAuthProvider.credential(data?.idToken);
+      
+      // Sign-in the user with the credential
+      const userCredential = await auth().signInWithCredential(googleCredential);
+      return userCredential;
+    } catch (error: any) {
+      console.error('Error signing in with Google:', error);
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        throw new Error('Google sign-in was cancelled.');
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        throw new Error('Google sign-in already in progress.');
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        throw new Error('Google Play Services not available.');
+      }
+      throw new Error('Failed to sign in with Google. Please try again.');
+    }
   }
 }
 

@@ -16,7 +16,9 @@ import DrawerContent from '@/navigation/DrawerContent';
 import { 
   Example, 
   Login, 
+  Register,
   Splash,
+  Startup,
   GuruDetailScreen,
   GalleryScreen,
   AlbumDetailScreen,
@@ -116,8 +118,11 @@ function ApplicationNavigator() {
               // Authenticated - show main app with drawer
               <Stack.Screen name="App" component={MainAppNavigator} />
             ) : (
-              // Not authenticated - show login
-              <Stack.Screen component={Login} name={Paths.Login} />
+              // Not authenticated - show login and register
+              <>
+                <Stack.Screen component={Login} name={Paths.Login} />
+                <Stack.Screen component={Register} name={Paths.Register} />
+              </>
             )}
           </Stack.Navigator>
         </NavigationContainer>

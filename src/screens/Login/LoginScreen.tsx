@@ -22,8 +22,10 @@ import Animated, {
   SlideInDown,
 } from 'react-native-reanimated';
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import { firebaseAuth } from '@/services/firebase';
+import { userService } from '@/services/userService';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -43,8 +45,15 @@ const COLORS = {
   grayLight: '#E0E0E0',
   white: '#FFFFFF',
   error: '#C13333',
+  google: '#4285F4',
   pixelDot: 'rgba(201, 162, 39, 0.08)',
 };
+
+// Configure Google Sign-In
+GoogleSignin.configure({
+  webClientId: '305370476744-3jbu9ik0p3jbmg1cjnptj3f9g8b7jc8p.apps.googleusercontent.com', // From your Firebase console
+  offlineAccess: true,
+});
 
 // Pixelated background
 function PixelatedBackground() {
@@ -229,6 +238,10 @@ For questions about these Terms, contact us at support@sodemutt.org`;
 }
 
 function LoginScreen({ navigation }: Readonly<RootScreenProps<'login'>>) {
+  const [loginMethod, setLoginMethod] = useState<'email' | 'phone' | 'google'>('email');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [showOTP, setShowOTP] = useState(false);
   const [otp, setOtp] = useState('');
@@ -242,6 +255,75 @@ function LoginScreen({ navigation }: Readonly<RootScreenProps<'login'>>) {
   const handleOpenPolicy = (type: 'privacy' | 'terms') => {
     setPolicyType(type);
     setShowPolicyModal(true);
+  };
+
+  // Email/Password Sign In
+  const handleEmailPasswordSignIn = async () => {
+    if (!acceptedTerms) {
+      setError('Please accept Terms & Conditions and Privacy Policy');
+      return;
+    }
+    
+    if (!email || !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+      setError('Please enter a valid email address');
+      return;
+    }
+    
+    if (!password) {
+      setError('Please enter your password');
+      return;
+    }
+    
+    setError('');
+    setIsLoading(true);
+    
+    try {
+      await firebaseAuth.signInWithEmail(email, password);
+      setIsLoading(false);
+    } catch (err) {
+      setIsLoading(false);
+      setError(err instanceof Error ? err.message : 'Failed to sign in');
+    }
+  };
+
+  // Google Sign In
+  const handleGoogleSignIn = async () => {
+    try {
+      setIsLoading(true);
+      setError('');
+      
+      const userCredential = await firebaseAuth.signInWithGoogle();
+      
+      // Check if user exists in Firestore, if not create profile
+      if (userCredential.user) {
+        const profile = await userService.getUserProfileAsync(userCredential.user.uid);
+        
+        if (!profile) {
+          // New user - create profile
+          const googleUser = userCredential.user;
+          const additionalInfo = (userCredential as any).additionalUserInfo;
+          
+          const displayName = googleUser.displayName || 
+                            additionalInfo?.profile?.name || 
+                            additionalInfo?.profile?.given_name || 
+                            'User';
+          
+          await userService.createOrUpdateUserProfile(
+            googleUser.uid,
+            googleUser.phoneNumber || '',
+            {
+              name: displayName,
+              email: googleUser.email || '',
+            }
+          );
+        }
+      }
+      
+      setIsLoading(false);
+    } catch (err: any) {
+      setIsLoading(false);
+      setError(err instanceof Error ? err.message : 'Google sign-in failed');
+    }
   };
   
   const handleSendOTP = async () => {
@@ -387,36 +469,134 @@ function LoginScreen({ navigation }: Readonly<RootScreenProps<'login'>>) {
               </TouchableOpacity>
             </View>
           ) : (
-            // Phone Number Input Screen
+            // Login Screen
             <View style={styles.section}>
               <View style={styles.titleSection}>
-                <Text style={styles.titleMain}>Welcome</Text>
+                <Text style={styles.titleMain}>Welcome Back</Text>
                 <Text style={styles.titleAccent}>स्वागतम्</Text>
               </View>
               
               <Text style={styles.subtitle}>
-                Enter your mobile number to begin your spiritual journey
+                Sign in to continue your spiritual journey
               </Text>
               
-              {/* Phone Input */}
-              <View style={styles.phoneInputContainer}>
-                <View style={styles.countryCode}>
-                  <Text style={styles.countryCodeText}>+91</Text>
-                </View>
-                <TextInput
-                  style={styles.phoneInput}
-                  placeholder="Mobile Number"
-                  placeholderTextColor={COLORS.gray}
-                  keyboardType="phone-pad"
-                  maxLength={10}
-                  value={phoneNumber}
-                  onChangeText={(text) => {
-                    setPhoneNumber(text.replaceAll(/\D/g, ''));
-                    setError('');
-                  }}
-                  selectionColor={COLORS.gold}
-                />
+              {/* Login Method Selector */}
+              <View style={styles.authMethodContainer}>
+                <TouchableOpacity
+                  style={[styles.authMethodTab, loginMethod === 'email' && styles.authMethodTabActive]}
+                  onPress={() => setLoginMethod('email')}
+                >
+                  <Text style={[styles.authMethodText, loginMethod === 'email' && styles.authMethodTextActive]}>
+                    Email
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.authMethodTab, loginMethod === 'phone' && styles.authMethodTabActive]}
+                  onPress={() => setLoginMethod('phone')}
+                >
+                  <Text style={[styles.authMethodText, loginMethod === 'phone' && styles.authMethodTextActive]}>
+                    Phone
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.authMethodTab, loginMethod === 'google' && styles.authMethodTabActive]}
+                  onPress={() => setLoginMethod('google')}
+                >
+                  <Text style={[styles.authMethodText, loginMethod === 'google' && styles.authMethodTextActive]}>
+                    Google
+                  </Text>
+                </TouchableOpacity>
               </View>
+
+              {loginMethod === 'google' ? (
+                // Google Sign-In Section
+                <View style={styles.googleSignInContainer}>
+                  <Text style={styles.googleInfoText}>
+                    Sign in instantly with your Google account
+                  </Text>
+                  
+                  <TouchableOpacity
+                    style={styles.googleButton}
+                    onPress={handleGoogleSignIn}
+                    disabled={isLoading || !acceptedTerms}
+                    activeOpacity={0.8}
+                  >
+                    <View style={styles.googleIconContainer}>
+                      <Text style={styles.googleIcon}>G</Text>
+                    </View>
+                    <Text style={styles.googleButtonText}>
+                      {isLoading ? 'Signing in...' : 'Continue with Google'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : loginMethod === 'email' ? (
+                // Email/Password Inputs
+                <>
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.inputLabel}>Email</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      placeholder="Enter your email"
+                      placeholderTextColor={COLORS.gray}
+                      keyboardType="email-address"
+                      value={email}
+                      onChangeText={(text) => {
+                        setEmail(text.toLowerCase());
+                        setError('');
+                      }}
+                      selectionColor={COLORS.gold}
+                      autoCapitalize="none"
+                    />
+                  </View>
+
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.inputLabel}>Password</Text>
+                    <View style={styles.passwordContainer}>
+                      <TextInput
+                        style={styles.passwordInput}
+                        placeholder="Enter your password"
+                        placeholderTextColor={COLORS.gray}
+                        secureTextEntry={!showPassword}
+                        value={password}
+                        onChangeText={(text) => {
+                          setPassword(text);
+                          setError('');
+                        }}
+                        selectionColor={COLORS.gold}
+                        autoCapitalize="none"
+                      />
+                      <TouchableOpacity
+                        style={styles.showPasswordButton}
+                        onPress={() => setShowPassword(!showPassword)}
+                      >
+                        <Text style={styles.showPasswordText}>
+                          {showPassword ? '🙈' : '👁️'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </>
+              ) : (
+                // Phone Input
+                <View style={styles.phoneInputContainer}>
+                  <View style={styles.countryCode}>
+                    <Text style={styles.countryCodeText}>+91</Text>
+                  </View>
+                  <TextInput
+                    style={styles.phoneInput}
+                    placeholder="Mobile Number"
+                    placeholderTextColor={COLORS.gray}
+                    keyboardType="phone-pad"
+                    maxLength={10}
+                    value={phoneNumber}
+                    onChangeText={(text) => {
+                      setPhoneNumber(text.replaceAll(/\D/g, ''));
+                      setError('');
+                    }}
+                    selectionColor={COLORS.gold}
+                  />
+                </View>
+              )}
 
               {error ? (
                 <Animated.Text entering={FadeIn} style={styles.errorText}>
@@ -459,23 +639,41 @@ function LoginScreen({ navigation }: Readonly<RootScreenProps<'login'>>) {
                 </Text>
               </Pressable>
 
-              {/* Send OTP Button */}
-              <TouchableOpacity
-                style={[
-                  styles.button,
-                  (!phoneNumber || isLoading || !acceptedTerms) && styles.buttonDisabled
-                ]}
-                onPress={handleSendOTP}
-                disabled={!phoneNumber || isLoading || !acceptedTerms}
-                activeOpacity={0.8}
-              >
-                <Text style={[
-                  styles.buttonText,
-                  (!phoneNumber || isLoading || !acceptedTerms) && styles.buttonTextDisabled
-                ]}>
-                  {isLoading ? 'Sending...' : 'Send OTP'}
-                </Text>
-              </TouchableOpacity>
+              {/* Login Button - Only show for Email and Phone methods */}
+              {loginMethod !== 'google' && (
+                <TouchableOpacity
+                  style={[
+                    styles.button,
+                    (!acceptedTerms || isLoading || 
+                     (loginMethod === 'email' && (!email || !password)) ||
+                     (loginMethod === 'phone' && !phoneNumber)) && styles.buttonDisabled
+                  ]}
+                  onPress={loginMethod === 'email' ? handleEmailPasswordSignIn : handleSendOTP}
+                  disabled={!acceptedTerms || isLoading || 
+                           (loginMethod === 'email' && (!email || !password)) ||
+                           (loginMethod === 'phone' && !phoneNumber)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[
+                    styles.buttonText,
+                    (!acceptedTerms || isLoading || 
+                     (loginMethod === 'email' && (!email || !password)) ||
+                     (loginMethod === 'phone' && !phoneNumber)) && styles.buttonTextDisabled
+                  ]}>
+                    {isLoading 
+                      ? (loginMethod === 'email' ? 'Signing in...' : 'Sending...') 
+                      : (loginMethod === 'email' ? 'Sign In' : 'Send OTP')}
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {/* New User - Register Link */}
+              <View style={styles.registerContainer}>
+                <Text style={styles.registerText}>New user? </Text>
+                <TouchableOpacity onPress={() => navigation.navigate(Paths.Register)}>
+                  <Text style={styles.registerLink}>Create Account</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           )}
         </Animated.View>
@@ -583,6 +781,122 @@ const styles = StyleSheet.create({
     color: COLORS.brownDark,
     fontWeight: '700',
     letterSpacing: 1,
+  },
+  // Auth Method Selector
+  authMethodContainer: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.cream,
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 20,
+  },
+  authMethodTab: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  authMethodTabActive: {
+    backgroundColor: COLORS.white,
+    shadowColor: COLORS.brownDark,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  authMethodText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: COLORS.gray,
+  },
+  authMethodTextActive: {
+    color: COLORS.maroon,
+    fontWeight: '700',
+  },
+  // Google Sign-In Section
+  googleSignInContainer: {
+    paddingVertical: 20,
+  },
+  googleInfoText: {
+    fontSize: 14,
+    color: COLORS.brown,
+    textAlign: 'center',
+    marginBottom: 16,
+    lineHeight: 20,
+  },
+  googleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.white,
+    borderWidth: 1.5,
+    borderColor: COLORS.grayLight,
+    borderRadius: 14,
+    paddingVertical: 14,
+    marginBottom: 16,
+  },
+  googleIconContainer: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.google,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  googleIcon: {
+    color: COLORS.white,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  googleButtonText: {
+    color: COLORS.brownDark,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  // Form Inputs
+  inputContainer: {
+    marginBottom: 14,
+  },
+  inputLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.brownDark,
+    marginBottom: 6,
+    marginLeft: 4,
+  },
+  textInput: {
+    backgroundColor: COLORS.cream,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 12,
+    fontSize: 15,
+    color: COLORS.brownDeep,
+    borderWidth: 1,
+    borderColor: COLORS.grayLight,
+  },
+  // Password Input
+  passwordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.cream,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.grayLight,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 15,
+    color: COLORS.brownDeep,
+  },
+  showPasswordButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 14,
+  },
+  showPasswordText: {
+    fontSize: 18,
   },
   phoneInputContainer: {
     flexDirection: 'row',
@@ -745,6 +1059,20 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: COLORS.brown,
     fontWeight: '500',
+  },
+  registerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 20,
+  },
+  registerText: {
+    fontSize: 14,
+    color: COLORS.brown,
+  },
+  registerLink: {
+    fontSize: 14,
+    color: COLORS.maroon,
+    fontWeight: '700',
   },
   footer: {
     paddingVertical: 28,
