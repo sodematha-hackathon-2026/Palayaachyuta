@@ -1,4 +1,5 @@
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { storage } from '@/App';
 
 /**
@@ -270,8 +271,12 @@ export class FirebaseAuthService {
       // Get the user's ID token
       const { data } = await GoogleSignin.signIn();
       
+      if (!data?.idToken) {
+        throw new Error('Google sign-in failed: No ID token received.');
+      }
+      
       // Create a Google credential with the token
-      const googleCredential = auth.GoogleAuthProvider.credential(data?.idToken);
+      const googleCredential = auth.GoogleAuthProvider.credential(data.idToken);
       
       // Sign-in the user with the credential
       const userCredential = await auth().signInWithCredential(googleCredential);

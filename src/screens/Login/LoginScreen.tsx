@@ -24,6 +24,7 @@ import Animated, {
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
+import { Paths } from '@/navigation/paths';
 import { firebaseAuth } from '@/services/firebase';
 import { userService } from '@/services/userService';
 

@@ -1,6 +1,5 @@
 import firestore from '@react-native-firebase/firestore';
 import { storage } from '@/App';
-import auth from '@react-native-firebase/auth';
 
 export interface UserProfile {
   uid: string;

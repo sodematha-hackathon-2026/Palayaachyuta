@@ -242,7 +242,7 @@ For questions about these Terms, contact us at support@sodemutt.org`;
 type RegistrationStep = 'register' | 'otp' | 'complete';
 type AuthMethod = 'email' | 'phone' | 'google';
 
-function RegisterScreen({ navigation }: Readonly<RootScreenProps<Paths.Register>>) {
+function RegisterScreen({ navigation }: Readonly<RootScreenProps<'register'>>) {
   // Form state
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

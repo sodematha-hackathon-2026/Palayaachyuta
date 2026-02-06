@@ -11,7 +11,7 @@ import { useTheme } from '@/theme';
 import { AssetByVariant } from '@/components/atoms';
 import { SafeScreen } from '@/components/templates';
 
-function Startup({ navigation }: RootScreenProps<Paths.Startup>) {
+function Startup({ navigation }: RootScreenProps<'startup'>) {
   const { fonts, gutters, layout } = useTheme();
   const { t } = useTranslation();
 
