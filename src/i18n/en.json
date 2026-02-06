@@ -1,0 +1,139 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "done": "Done",
+    "search": "Search",
+    "search_placeholder": "Search...",
+    "view_all": "View All",
+    "read_more": "Read More",
+    "back": "Back",
+    "close": "Close",
+    "submit": "Submit",
+    "confirm": "Confirm"
+  },
+  "tabs": {
+    "home": "Home",
+    "history": "History",
+    "panchanga": "Panchanga",
+    "stotra": "Stotra",
+    "feed": "Feed"
+  },
+  "home": {
+    "title": "Sri Sode Vadiraja Matha",
+    "subtitle": "ಶ್ರೀ ಸೋದೆ ವಾದಿರಾಜ ಮಠ",
+    "updates": "Updates",
+    "quick_actions": "Quick Actions",
+    "latest_news": "Latest News",
+    "darshan_timings": "Darshan Timings",
+    "morning": "Morning",
+    "evening": "Evening",
+    "special": "Special Occasions"
+  },
+  "sevas": {
+    "title": "Sevas",
+    "subtitle": "Divine Services",
+    "book_now": "Book Now",
+    "daily_sevas": "Daily Sevas",
+    "special_sevas": "Special Sevas",
+    "annual_sevas": "Annual Sevas"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "subtitle": "Photo Albums",
+    "photos": "Photos",
+    "albums": "Albums"
+  },
+  "history": {
+    "title": "History",
+    "subtitle": "Matha Parampara",
+    "parampara": "Guru Parampara",
+    "about_matha": "About the Matha",
+    "madhwacharya": "Sri Madhwacharya",
+    "vadiraja": "Sri Vadiraja Swamiji"
+  },
+  "panchanga": {
+    "title": "Panchanga",
+    "subtitle": "Hindu Calendar",
+    "today": "Today",
+    "tithi": "Tithi",
+    "nakshatra": "Nakshatra",
+    "yoga": "Yoga",
+    "karana": "Karana",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "rahu_kala": "Rahu Kala",
+    "special_days": "Special Days"
+  },
+  "stotra": {
+    "title": "Stotras",
+    "subtitle": "Sacred Hymns",
+    "all": "All Stotras",
+    "favorites": "Favorites",
+    "play": "Play",
+    "pause": "Pause",
+    "share": "Share"
+  },
+  "room_booking": {
+    "title": "Room Booking",
+    "subtitle": "Accommodation",
+    "check_in": "Check In",
+    "check_out": "Check Out",
+    "guests": "Guests",
+    "rooms": "Rooms",
+    "book": "Book Now"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Get in Touch",
+    "call": "Call",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "directions": "Directions",
+    "address": "Address"
+  },
+  "quiz": {
+    "title": "Youth Quiz",
+    "subtitle": "Test Your Knowledge",
+    "start": "Start Quiz",
+    "next": "Next",
+    "score": "Score",
+    "correct": "Correct!",
+    "wrong": "Wrong!",
+    "leaderboard": "Leaderboard",
+    "badges": "Badges",
+    "categories": "Categories"
+  },
+  "drawer": {
+    "home": "Home",
+    "branch_directory": "Branch Directory",
+    "youth_quiz": "Youth Quiz",
+    "room_booking": "Room Booking",
+    "devotee_registration": "Devotee Registration",
+    "news": "News & Updates",
+    "gallery": "Gallery",
+    "contact_us": "Contact Us",
+    "about": "About",
+    "settings": "Settings"
+  },
+  "language": {
+    "title": "Language",
+    "select": "Select Language",
+    "english": "English",
+    "kannada": "ಕನ್ನಡ",
+    "tulu": "ತುಳು"
+  },
+  "voice_search": {
+    "listening": "Listening...",
+    "speak_now": "Speak now",
+    "no_results": "No results found",
+    "error": "Could not recognize speech"
+  },
+  "offline": {
+    "title": "You're Offline",
+    "message": "Some features may not be available"
+  }
+}

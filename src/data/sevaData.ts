@@ -267,13 +267,13 @@ export const galleryMedia: GalleryMedia[] = [
   },
 ];
 
-// Artefact Categories
+// Artefact Categories - Using MaterialCommunityIcons names
 export const artefactCategories: ArtefactCategory[] = [
-  { id: 'pravachana', name: 'Pravachana', nameKannada: 'ಪ್ರವಚನ', icon: '🎙️', count: 156 },
-  { id: 'publications', name: 'Publications', nameKannada: 'ಪ್ರಕಟಣೆಗಳು', icon: '📚', count: 42 },
-  { id: 'reference', name: 'Reference Materials', nameKannada: 'ಉಲ್ಲೇಖ ಸಾಮಗ್ರಿ', icon: '📖', count: 28 },
-  { id: 'stotra', name: 'Stotras', nameKannada: 'ಸ್ತೋತ್ರಗಳು', icon: '🕉️', count: 85 },
-  { id: 'other', name: 'Others', nameKannada: 'ಇತರ', icon: '📁', count: 15 },
+  { id: 'pravachana', name: 'Pravachana', nameKannada: 'ಪ್ರವಚನ', icon: 'microphone', count: 156 },
+  { id: 'publications', name: 'Publications', nameKannada: 'ಪ್ರಕಟಣೆಗಳು', icon: 'book-multiple', count: 42 },
+  { id: 'reference', name: 'Reference Materials', nameKannada: 'ಉಲ್ಲೇಖ ಸಾಮಗ್ರಿ', icon: 'book-open-page-variant', count: 28 },
+  { id: 'stotra', name: 'Stotras', nameKannada: 'ಸ್ತೋತ್ರಗಳು', icon: 'music-note', count: 85 },
+  { id: 'other', name: 'Others', nameKannada: 'ಇತರ', icon: 'folder', count: 15 },
 ];
 
 // Artefacts Mock Data
@@ -357,3 +357,8 @@ export const generateReferenceNumber = (prefix: string = 'SVS'): string => {
   const random = Math.random().toString(36).substring(2, 6).toUpperCase();
   return `${prefix}-${timestamp}-${random}`;
 };
+
+// Aliases for convenience
+export const rashis = rashiList;
+export const nakshatras = nakshatraList;
+export const gothras = gothraList;

@@ -8,13 +8,10 @@ import {
   Linking,
   Share,
   ActivityIndicator,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { Artefact } from '@/types/seva';
-
-const { width } = Dimensions.get('window');
 
 interface ArtefactDetailScreenProps {
   route: {
@@ -76,6 +73,19 @@ const ArtefactDetailScreen = ({ route, navigation }: ArtefactDetailScreenProps) 
       month: 'long',
       year: 'numeric',
     });
+  };
+
+  const getDownloadButtonText = (type: string) => {
+    switch (type) {
+      case 'audio':
+        return 'Download Audio';
+      case 'pdf':
+        return 'Open PDF';
+      case 'video':
+        return 'Watch Video';
+      default:
+        return 'View Document';
+    }
   };
 
   const handleDownload = async () => {
@@ -229,9 +239,7 @@ const ArtefactDetailScreen = ({ route, navigation }: ArtefactDetailScreenProps) 
             <>
               <Icon name="download" size={22} color="#FFF" />
               <Text style={styles.downloadButtonText}>
-                {artefact.type === 'audio' ? 'Download Audio' : 
-                 artefact.type === 'pdf' ? 'Open PDF' : 
-                 artefact.type === 'video' ? 'Watch Video' : 'View Document'}
+                {getDownloadButtonText(artefact.type)}
               </Text>
             </>
           )}

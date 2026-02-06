@@ -1,38 +1,50 @@
 import React from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from 'react-native-vector-icons/Feather';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/context/AuthContext';
 import { DarshanTimingsCard, FlashCarousel, MathaHeader, NewsTilesGrid, SocialMediaBar } from '@/components/organisms';
 import { mockDarshanTimings, mockFlashUpdates, mockNewsArticles, mockSocialMediaLinks } from '@/data/mockData';
+import { AppHeader } from '@/components/molecules/AppHeader';
 
-// Quick Action Item Component
+// Quick Action Item Component - Uses Feather icons
+const FEATHER_ICON_MAP: Record<string, string> = {
+  'hand-heart': 'heart',
+  'image-multiple': 'image',
+  'bed': 'home',
+  'phone': 'phone',
+};
+
 const QuickActionItem = ({ 
   icon, 
-  label, 
-  labelKannada, 
+  labelKey,
   onPress, 
   color = '#922B3E' 
 }: {
   icon: string;
-  label: string;
-  labelKannada: string;
+  labelKey: string;
   onPress: () => void;
   color?: string;
-}) => (
-  <TouchableOpacity style={styles.quickAction} onPress={onPress} activeOpacity={0.7}>
-    <View style={[styles.quickActionIcon, { backgroundColor: color }]}>
-      <Icon name={icon} size={24} color="#FFF" />
-    </View>
-    <Text style={styles.quickActionLabel}>{label}</Text>
-    <Text style={styles.quickActionLabelKannada}>{labelKannada}</Text>
-  </TouchableOpacity>
-);
+}) => {
+  const { t } = useTranslation();
+  const featherIcon = FEATHER_ICON_MAP[icon] || 'circle';
+  
+  return (
+    <TouchableOpacity style={styles.quickAction} onPress={onPress} activeOpacity={0.7}>
+      <View style={[styles.quickActionIcon, { backgroundColor: color }]}>
+        <Icon name={featherIcon} size={24} color="#FFF" />
+      </View>
+      <Text style={styles.quickActionLabel}>{t(labelKey)}</Text>
+    </TouchableOpacity>
+  );
+};
 
 export const Home = () => {
   const { signOut, user } = useAuth();
   const navigation = useNavigation<any>();
+  const { t } = useTranslation();
 
   const handleArticlePress = (article: any) => {
     // TODO: Navigate to article detail
@@ -49,15 +61,18 @@ export const Home = () => {
   };
 
   const quickActions = [
-    { icon: 'hand-heart', label: 'Sevas', labelKannada: 'ಸೇವೆಗಳು', route: 'Sevas', color: '#922B3E' },
-    { icon: 'image-multiple', label: 'Gallery', labelKannada: 'ಗ್ಯಾಲರಿ', route: 'Gallery', color: '#4A3728' },
-    { icon: 'book-open-page-variant', label: 'Artefacts', labelKannada: 'ಪ್ರಕಟಣೆ', route: 'Artefacts', color: '#3498DB' },
-    { icon: 'bed', label: 'Room Booking', labelKannada: 'ವಸತಿ', route: 'RoomBooking', color: '#27AE60' },
+    { icon: 'hand-heart', labelKey: 'sevas.title', route: 'Sevas', color: '#922B3E' },
+    { icon: 'image-multiple', labelKey: 'gallery.title', route: 'Gallery', color: '#4A3728' },
+    { icon: 'bed', labelKey: 'room_booking.title', route: 'RoomBooking', color: '#27AE60' },
+    { icon: 'phone', labelKey: 'contact.title', route: 'ContactUs', color: '#3498DB' },
   ];
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFEF7" />
+      
+      {/* App Header with Hamburger Menu */}
+      <AppHeader showLanguageToggle={false} />
       
       <ScrollView 
         style={styles.scrollView}
@@ -76,15 +91,13 @@ export const Home = () => {
 
         {/* Quick Actions Grid */}
         <View style={styles.quickActionsSection}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <Text style={styles.sectionTitleKannada}>ತ್ವರಿತ ಕ್ರಿಯೆಗಳು</Text>
+          <Text style={styles.sectionTitle}>{t('home.quick_actions')}</Text>
           <View style={styles.quickActionsGrid}>
-            {quickActions.map((action, index) => (
+            {quickActions.map((action) => (
               <QuickActionItem
-                key={index}
+                key={action.route}
                 icon={action.icon}
-                label={action.label}
-                labelKannada={action.labelKannada}
+                labelKey={action.labelKey}
                 color={action.color}
                 onPress={() => navigation.navigate(action.route)}
               />
@@ -96,6 +109,7 @@ export const Home = () => {
         <NewsTilesGrid 
           articles={mockNewsArticles} 
           onArticlePress={handleArticlePress}
+          onViewAllPress={() => navigation.navigate('NewsList')}
         />
         
         {/* Darshan Timings */}

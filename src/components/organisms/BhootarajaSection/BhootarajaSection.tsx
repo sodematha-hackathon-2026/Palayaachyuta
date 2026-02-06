@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { bhootarajaInfo } from '@/data/paramparaData';
 
@@ -29,7 +30,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
               />
             ) : (
               <View style={styles.photoPlaceholder}>
-                <Text style={styles.placeholderEmoji}>🙏</Text>
+                <Icon name="hands-pray" size={48} color="#D4AF37" />
               </View>
             )}
           </View>
@@ -48,7 +49,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
       {/* Divine Connection */}
       <View style={styles.connectionSection}>
         <View style={styles.connectionCard}>
-          <Text style={styles.connectionIcon}>✨</Text>
+          <Icon name="star-four-points" size={24} color="#D4AF37" />
           <Text style={styles.connectionTitle}>Divine Origin</Text>
           <Text style={styles.connectionText}>
             Blessed as protector by Sri Vadirajatirtha himself
@@ -56,7 +57,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
         </View>
         
         <View style={styles.connectionCard}>
-          <Text style={styles.connectionIcon}>🛡️</Text>
+          <Icon name="shield-cross" size={24} color="#D4AF37" />
           <Text style={styles.connectionTitle}>Sacred Role</Text>
           <Text style={styles.connectionText}>
             Guardian deity of the Matha and its devotees
@@ -67,7 +68,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
       {/* Story Section */}
       <View style={styles.storySection}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionIcon}>📖</Text>
+          <Icon name="book-open-variant" size={20} color="#922B3E" />
           <Text style={styles.sectionTitle}>The Divine Story</Text>
         </View>
         
@@ -84,7 +85,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
       {/* Significance */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionIcon}>🕉️</Text>
+          <Icon name="om" size={20} color="#922B3E" />
           <Text style={styles.sectionTitle}>Significance</Text>
         </View>
         
@@ -116,7 +117,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
       {bhootarajaInfo.miracles && bhootarajaInfo.miracles.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>⭐</Text>
+            <Icon name="star" size={20} color="#922B3E" />
             <Text style={styles.sectionTitle}>Divine Miracles</Text>
           </View>
           
@@ -135,7 +136,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
       {bhootarajaInfo.templeLocation && (
         <View style={styles.locationSection}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📍</Text>
+            <Icon name="map-marker" size={20} color="#922B3E" />
             <Text style={styles.sectionTitle}>Sri Bhootaraja Sannidhi</Text>
           </View>
           
@@ -145,7 +146,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
             
             {bhootarajaInfo.templeLocation.latitude && (
               <Pressable style={styles.mapButton} onPress={openTempleMap}>
-                <Text style={styles.mapButtonIcon}>🗺️</Text>
+                <Icon name="google-maps" size={18} color="#FFF" />
                 <Text style={styles.mapButtonText}>View on Google Maps</Text>
               </Pressable>
             )}
@@ -155,7 +156,11 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ onLearnMor
 
       {/* Prayer Section */}
       <View style={styles.prayerSection}>
-        <Text style={styles.prayerTitle}>🙏 Bhootaraja Prarthane 🙏</Text>
+        <View style={styles.prayerTitleRow}>
+          <Icon name="hands-pray" size={18} color="#D4AF37" />
+          <Text style={styles.prayerTitle}>Bhootaraja Prarthane</Text>
+          <Icon name="hands-pray" size={18} color="#D4AF37" />
+        </View>
         <View style={styles.prayerCard}>
           <Text style={styles.prayerText}>
             ಶ್ರೀ ಭೂತರಾಜ ದೇವರಿಗೆ ನಮಃ{'\n'}
@@ -415,11 +420,16 @@ const styles = StyleSheet.create({
     margin: 16,
     alignItems: 'center',
   },
+  prayerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
   prayerTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: '#922B3E',
-    marginBottom: 12,
   },
   prayerCard: {
     backgroundColor: '#FFF9E8',

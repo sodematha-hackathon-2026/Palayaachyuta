@@ -14,11 +14,10 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { GalleryAlbum } from '@/types/seva';
 import { galleryAlbums } from '@/data/sevaData';
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 48) / 2;
+const CARD_WIDTH = (Dimensions.get('window').width - 48) / 2;
 
 const GalleryScreen = ({ navigation }: any) => {
-  const [albums, setAlbums] = useState<GalleryAlbum[]>(galleryAlbums);
+  const [albums] = useState<GalleryAlbum[]>(galleryAlbums);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
@@ -41,7 +40,8 @@ const GalleryScreen = ({ navigation }: any) => {
     }, 1500);
   }, []);
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | undefined) => {
+    if (!date) return '';
     return date.toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'short',
@@ -133,6 +133,8 @@ const GalleryScreen = ({ navigation }: any) => {
     </View>
   );
 
+  const ItemSeparator = () => <View style={styles.separator} />;
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {renderHeader()}
@@ -154,7 +156,7 @@ const GalleryScreen = ({ navigation }: any) => {
           />
         }
         ListEmptyComponent={renderEmptyState}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={ItemSeparator}
       />
     </SafeAreaView>
   );

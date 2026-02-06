@@ -1,9 +1,11 @@
-export const enum Paths {
-  Splash = 'splash',
-  Login = 'login',
-  Example = 'example',
-  Startup = 'startup',
-  MainTabs = 'mainTabs',
-  Home = 'home',
-  Panchanga = 'panchanga',
-}
+export const Paths = {
+  Splash: 'splash',
+  Login: 'login',
+  Example: 'example',
+  Startup: 'startup',
+  MainTabs: 'mainTabs',
+  Home: 'home',
+  Panchanga: 'panchanga',
+} as const;
+
+export type PathsType = typeof Paths[keyof typeof Paths];

@@ -14,7 +14,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import type { RoomBookingRequest } from '@/types/seva';
 import { generateReferenceNumber } from '@/data/sevaData';
 
 const RoomBookingScreen = ({ navigation }: any) => {
@@ -99,28 +98,29 @@ const RoomBookingScreen = ({ navigation }: any) => {
           },
         ]
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      console.error('Room booking error:', error);
       Alert.alert('Error', 'Failed to submit booking request. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const onDateChange = (event: any, selectedDate: Date | undefined, isCheckIn: boolean) => {
-    if (isCheckIn) {
-      setShowDatePicker(false);
-      if (selectedDate) {
-        setFormData(prev => ({ 
-          ...prev, 
-          checkInDate: selectedDate,
-          checkOutDate: selectedDate > prev.checkOutDate ? new Date(selectedDate.getTime() + 86400000) : prev.checkOutDate
-        }));
-      }
-    } else {
-      setShowEndDatePicker(false);
-      if (selectedDate) {
-        setFormData(prev => ({ ...prev, checkOutDate: selectedDate }));
-      }
+  const handleCheckInDateChange = (event: any, selectedDate: Date | undefined) => {
+    setShowDatePicker(false);
+    if (selectedDate) {
+      setFormData(prev => ({ 
+        ...prev, 
+        checkInDate: selectedDate,
+        checkOutDate: selectedDate > prev.checkOutDate ? new Date(selectedDate.getTime() + 86400000) : prev.checkOutDate
+      }));
+    }
+  };
+
+  const handleCheckOutDateChange = (event: any, selectedDate: Date | undefined) => {
+    setShowEndDatePicker(false);
+    if (selectedDate) {
+      setFormData(prev => ({ ...prev, checkOutDate: selectedDate }));
     }
   };
 
@@ -150,7 +150,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
         style={[
           styles.input,
           multiline && styles.multilineInput,
-          errors[field] && styles.inputError,
+          Boolean(errors[field]) && styles.inputError,
         ]}
         placeholder={placeholder}
         placeholderTextColor="#8B7355"
@@ -160,7 +160,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
         multiline={multiline}
         numberOfLines={multiline ? 3 : 1}
       />
-      {errors[field] && <Text style={styles.errorText}>{errors[field]}</Text>}
+      {Boolean(errors[field]) && <Text style={styles.errorText}>{errors[field]}</Text>}
     </View>
   );
 
@@ -252,7 +252,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
                 value={formData.checkInDate}
                 mode="date"
                 minimumDate={new Date()}
-                onChange={(e, date) => onDateChange(e, date, true)}
+                onChange={handleCheckInDateChange}
               />
             )}
 
@@ -261,7 +261,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
                 value={formData.checkOutDate}
                 mode="date"
                 minimumDate={new Date(formData.checkInDate.getTime() + 86400000)}
-                onChange={(e, date) => onDateChange(e, date, false)}
+                onChange={handleCheckOutDateChange}
               />
             )}
 
@@ -295,7 +295,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
               I understand that room availability is subject to confirmation and I agree to follow the Matha's guidelines during my stay.
             </Text>
           </TouchableOpacity>
-          {errors.consent && <Text style={styles.errorText}>{errors.consent}</Text>}
+          {Boolean(errors.consent) && <Text style={styles.errorText}>{errors.consent}</Text>}
 
           {/* Contact Info */}
           <View style={styles.contactCard}>

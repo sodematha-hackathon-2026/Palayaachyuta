@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import type { CalendarEvent, PanchangaData } from '@/types';
 import { getPanchangaForDate, mockCalendarEvents } from '@/data/mockData';
@@ -20,10 +21,10 @@ const MONTHS_KN = [
 ];
 
 const FILTER_CHIPS: { key: FilterType; label: string; icon: string }[] = [
-  { key: 'all', label: 'All', icon: '📿' },
-  { key: 'aradhana', label: 'Aradhana', icon: '🙏' },
-  { key: 'ekadashi', label: 'Ekadashi', icon: '🌙' },
-  { key: 'habba', label: 'Festivals', icon: '🎉' },
+  { key: 'all', label: 'All', icon: 'filter-variant' },
+  { key: 'aradhana', label: 'Aradhana', icon: 'hands-pray' },
+  { key: 'ekadashi', label: 'Ekadashi', icon: 'moon-waning-crescent' },
+  { key: 'habba', label: 'Festivals', icon: 'party-popper' },
 ];
 
 export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
@@ -199,7 +200,7 @@ export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
             ]}
             onPress={() => setActiveFilter(chip.key)}
           >
-            <Text style={styles.filterChipIcon}>{chip.icon}</Text>
+            <Icon name={chip.icon} size={16} color={activeFilter === chip.key ? '#FFF' : '#922B3E'} />
             <Text style={[
               styles.filterChipText,
               activeFilter === chip.key && styles.filterChipTextActive,
@@ -227,11 +228,11 @@ export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
         </View>
         <View style={styles.sunriseSunset}>
           <View style={styles.sunTimeItem}>
-            <Text style={styles.sunIcon}>☀️</Text>
+            <Icon name="weather-sunny" size={16} color="#D4AF37" />
             <Text style={styles.sunTime}>{selectedPanchanga.sunriseTime}</Text>
           </View>
           <View style={styles.sunTimeItem}>
-            <Text style={styles.sunIcon}>🌙</Text>
+            <Icon name="moon-waning-crescent" size={16} color="#6B5344" />
             <Text style={styles.sunTime}>{selectedPanchanga.sunsetTime}</Text>
           </View>
         </View>
@@ -243,51 +244,51 @@ export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
         
         <View style={styles.panchangaCardsGrid}>
           <PanchangaInfoCard 
-            icon="🌞" 
+            icon="white-balance-sunny" 
             label="ಆಯನ" 
             labelEn="Ayana"
             value={selectedPanchanga.ayana} 
           />
           <PanchangaInfoCard 
-            icon="🍃" 
+            icon="leaf" 
             label="ಋತು" 
             labelEn="Rutu"
             value={selectedPanchanga.rutu} 
           />
           <PanchangaInfoCard 
-            icon="📅" 
+            icon="calendar-month" 
             label="ಮಾಸ" 
             labelEn="Masa"
             value={selectedPanchanga.masa} 
           />
           <PanchangaInfoCard 
-            icon="🌓" 
+            icon="moon-first-quarter" 
             label="ಪಕ್ಷ" 
             labelEn="Paksha"
             value={selectedPanchanga.paksha} 
           />
           <PanchangaInfoCard 
-            icon="🌛" 
+            icon="moon-waning-crescent" 
             label="ತಿಥಿ" 
             labelEn="Tithi"
             value={selectedPanchanga.tithi} 
             highlight
           />
           <PanchangaInfoCard 
-            icon="📆" 
+            icon="calendar-today" 
             label="ವಾಸರ" 
             labelEn="Vasar"
             value={selectedPanchanga.vasar} 
           />
           <PanchangaInfoCard 
-            icon="⭐" 
+            icon="star-four-points" 
             label="ನಕ್ಷತ್ರ" 
             labelEn="Nakshatra"
             value={selectedPanchanga.nakshatra} 
             highlight
           />
           <PanchangaInfoCard 
-            icon="🕉️" 
+            icon="om" 
             label="ಯೋಗ" 
             labelEn="Yoga"
             value={selectedPanchanga.yoga} 
@@ -298,9 +299,12 @@ export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
       {/* Events Section */}
       {selectedDateEvents.length > 0 && (
         <View style={styles.eventsSection}>
-          <Text style={styles.eventsSectionTitle}>
-            📿 Today's Events ({selectedDateEvents.length})
-          </Text>
+          <View style={styles.eventsSectionHeader}>
+            <Icon name="calendar-check" size={18} color="#922B3E" />
+            <Text style={styles.eventsSectionTitle}>
+              Today's Events ({selectedDateEvents.length})
+            </Text>
+          </View>
           
           {selectedDateEvents.map((event) => (
             <Pressable
@@ -309,7 +313,7 @@ export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
               onPress={() => onEventPress?.(event)}
             >
               <View style={[styles.eventTypeBadge, { backgroundColor: getEventColor(event.type) }]}>
-                <Text style={styles.eventTypeText}>{getEventEmoji(event.type)}</Text>
+                <Icon name={getEventIconName(event.type)} size={16} color="#FFF" />
               </View>
               <View style={styles.eventDetails}>
                 <Text style={styles.eventTitle}>{event.title}</Text>
@@ -318,7 +322,7 @@ export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
                 )}
                 {event.location && (
                   <View style={styles.eventLocationRow}>
-                    <Text style={styles.eventLocationIcon}>📍</Text>
+                    <Icon name="map-marker" size={12} color="#6B5344" />
                     <Text style={styles.eventLocation}>{event.location}</Text>
                   </View>
                 )}
@@ -332,7 +336,7 @@ export const PanchangaCalendar: React.FC<PanchangaCalendarProps> = ({
       {/* No Events Placeholder */}
       {selectedDateEvents.length === 0 && (
         <View style={styles.noEventsContainer}>
-          <Text style={styles.noEventsEmoji}>🕉️</Text>
+          <Icon name="om" size={48} color="#D4AF37" />
           <Text style={styles.noEventsText}>No special events today</Text>
           <Text style={styles.noEventsSubtext}>A blessed day for regular worship</Text>
         </View>
@@ -356,7 +360,7 @@ const PanchangaInfoCard: React.FC<PanchangaInfoCardProps> = ({
   icon, label, labelEn, value, highlight 
 }) => (
   <View style={[styles.panchangaCard, highlight && styles.panchangaCardHighlight]}>
-    <Text style={styles.panchangaCardIcon}>{icon}</Text>
+    <Icon name={icon} size={20} color={highlight ? '#D4AF37' : '#922B3E'} />
     <View style={styles.panchangaCardContent}>
       <Text style={styles.panchangaCardLabel}>{label}</Text>
       <Text style={styles.panchangaCardLabelEn}>{labelEn}</Text>
@@ -378,14 +382,14 @@ const getEventColor = (type: CalendarEvent['type']): string => {
   }
 };
 
-const getEventEmoji = (type: CalendarEvent['type']): string => {
+const getEventIconName = (type: CalendarEvent['type']): string => {
   switch (type) {
-    case 'aradhana': return '🙏';
-    case 'paryaya': return '🛕';
-    case 'utsava': return '🎊';
-    case 'ekadashi': return '🌙';
-    case 'habba': return '🎉';
-    default: return '📿';
+    case 'aradhana': return 'hands-pray';
+    case 'paryaya': return 'temple-hindu';
+    case 'utsava': return 'party-popper';
+    case 'ekadashi': return 'moon-waning-crescent';
+    case 'habba': return 'star-four-points';
+    default: return 'circle-outline';
   }
 };
 
@@ -636,11 +640,16 @@ const styles = StyleSheet.create({
     marginTop: 24,
     paddingHorizontal: 12,
   },
+  eventsSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 8,
+  },
   eventsSectionTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: '#3A2A1E',
-    marginBottom: 12,
   },
   eventCard: {
     flexDirection: 'row',

@@ -1,5 +1,6 @@
 /** @type {import('ts-jest').JestConfigWithTsJest} */
 module.exports = {
+  presets: ['module:@react-native/babel-preset'],
   plugins: [
     [
       'module-resolver',
@@ -14,7 +15,6 @@ module.exports = {
     ],
     'inline-dotenv',
     '@babel/plugin-transform-export-namespace-from',
-    'react-native-worklets/plugin', // need to be the last plugin
+    'react-native-reanimated/plugin', // must be listed last
   ],
-  presets: ['module:@react-native/babel-preset'],
 };

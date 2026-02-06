@@ -1,2 +1,2 @@
 export * from './domain';
-export { useI18n } from './language/useI18n';
+export { useI18n } from './language/useI18n';export { useVoiceSearch } from './useVoiceSearch';

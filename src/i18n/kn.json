@@ -1,0 +1,139 @@
+{
+  "common": {
+    "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+    "error": "ದೋಷ ಸಂಭವಿಸಿದೆ",
+    "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "cancel": "ರದ್ದುಮಾಡಿ",
+    "save": "ಉಳಿಸಿ",
+    "done": "ಮುಗಿದಿದೆ",
+    "search": "ಹುಡುಕಿ",
+    "search_placeholder": "ಹುಡುಕಿ...",
+    "view_all": "ಎಲ್ಲಾ ನೋಡಿ",
+    "read_more": "ಇನ್ನಷ್ಟು ಓದಿ",
+    "back": "ಹಿಂದೆ",
+    "close": "ಮುಚ್ಚಿ",
+    "submit": "ಸಲ್ಲಿಸಿ",
+    "confirm": "ದೃಢೀಕರಿಸಿ"
+  },
+  "tabs": {
+    "home": "ಮುಖಪುಟ",
+    "history": "ಇತಿಹಾಸ",
+    "panchanga": "ಪಂಚಾಂಗ",
+    "stotra": "ಸ್ತೋತ್ರ",
+    "feed": "ಫೀಡ್"
+  },
+  "home": {
+    "title": "ಶ್ರೀ ಸೋದೆ ವಾದಿರಾಜ ಮಠ",
+    "subtitle": "Sri Sode Vadiraja Matha",
+    "updates": "ಪ್ರಕಟಣೆಗಳು",
+    "quick_actions": "ತ್ವರಿತ ಕ್ರಿಯೆಗಳು",
+    "latest_news": "ಇತ್ತೀಚಿನ ಸುದ್ದಿ",
+    "darshan_timings": "ದರ್ಶನ ಸಮಯ",
+    "morning": "ಬೆಳಗ್ಗೆ",
+    "evening": "ಸಂಜೆ",
+    "special": "ವಿಶೇಷ ಸಂದರ್ಭಗಳು"
+  },
+  "sevas": {
+    "title": "ಸೇವೆಗಳು",
+    "subtitle": "ದೈವಿಕ ಸೇವೆಗಳು",
+    "book_now": "ಈಗ ಬುಕ್ ಮಾಡಿ",
+    "daily_sevas": "ದೈನಂದಿನ ಸೇವೆಗಳು",
+    "special_sevas": "ವಿಶೇಷ ಸೇವೆಗಳು",
+    "annual_sevas": "ವಾರ್ಷಿಕ ಸೇವೆಗಳು"
+  },
+  "gallery": {
+    "title": "ಗ್ಯಾಲರಿ",
+    "subtitle": "ಫೋಟೋ ಆಲ್ಬಮ್‌ಗಳು",
+    "photos": "ಫೋಟೋಗಳು",
+    "albums": "ಆಲ್ಬಮ್‌ಗಳು"
+  },
+  "history": {
+    "title": "ಇತಿಹಾಸ",
+    "subtitle": "ಮಠ ಪರಂಪರೆ",
+    "parampara": "ಗುರು ಪರಂಪರೆ",
+    "about_matha": "ಮಠದ ಬಗ್ಗೆ",
+    "madhwacharya": "ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು",
+    "vadiraja": "ಶ್ರೀ ವಾದಿರಾಜ ಸ್ವಾಮಿಗಳು"
+  },
+  "panchanga": {
+    "title": "ಪಂಚಾಂಗ",
+    "subtitle": "ಹಿಂದೂ ಕ್ಯಾಲೆಂಡರ್",
+    "today": "ಇಂದು",
+    "tithi": "ತಿಥಿ",
+    "nakshatra": "ನಕ್ಷತ್ರ",
+    "yoga": "ಯೋಗ",
+    "karana": "ಕರಣ",
+    "sunrise": "ಸೂರ್ಯೋದಯ",
+    "sunset": "ಸೂರ್ಯಾಸ್ತ",
+    "rahu_kala": "ರಾಹು ಕಾಲ",
+    "special_days": "ವಿಶೇಷ ದಿನಗಳು"
+  },
+  "stotra": {
+    "title": "ಸ್ತೋತ್ರಗಳು",
+    "subtitle": "ಪವಿತ್ರ ಸ್ತುತಿಗಳು",
+    "all": "ಎಲ್ಲಾ ಸ್ತೋತ್ರಗಳು",
+    "favorites": "ಮೆಚ್ಚಿನವು",
+    "play": "ಪ್ಲೇ",
+    "pause": "ಪಾಸ್",
+    "share": "ಹಂಚಿಕೊಳ್ಳಿ"
+  },
+  "room_booking": {
+    "title": "ಕೊಠಡಿ ಬುಕಿಂಗ್",
+    "subtitle": "ವಸತಿ",
+    "check_in": "ಚೆಕ್ ಇನ್",
+    "check_out": "ಚೆಕ್ ಔಟ್",
+    "guests": "ಅತಿಥಿಗಳು",
+    "rooms": "ಕೊಠಡಿಗಳು",
+    "book": "ಈಗ ಬುಕ್ ಮಾಡಿ"
+  },
+  "contact": {
+    "title": "ಸಂಪರ್ಕಿಸಿ",
+    "subtitle": "ನಮ್ಮನ್ನು ತಲುಪಿ",
+    "call": "ಕರೆ",
+    "email": "ಇಮೇಲ್",
+    "whatsapp": "ವಾಟ್ಸಾಪ್",
+    "directions": "ನಿರ್ದೇಶನಗಳು",
+    "address": "ವಿಳಾಸ"
+  },
+  "quiz": {
+    "title": "ಯುವ ಪ್ರಶ್ನೋತ್ತರ",
+    "subtitle": "ನಿಮ್ಮ ಜ್ಞಾನವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+    "start": "ಕ್ವಿಜ್ ಪ್ರಾರಂಭಿಸಿ",
+    "next": "ಮುಂದೆ",
+    "score": "ಅಂಕ",
+    "correct": "ಸರಿ!",
+    "wrong": "ತಪ್ಪು!",
+    "leaderboard": "ಲೀಡರ್‌ಬೋರ್ಡ್",
+    "badges": "ಬ್ಯಾಡ್ಜ್‌ಗಳು",
+    "categories": "ವಿಭಾಗಗಳು"
+  },
+  "drawer": {
+    "home": "ಮುಖಪುಟ",
+    "branch_directory": "ಶಾಖಾ ವಿಳಾಸ",
+    "youth_quiz": "ಯುವ ಕ್ವಿಜ್",
+    "room_booking": "ಕೊಠಡಿ ಬುಕಿಂಗ್",
+    "devotee_registration": "ಭಕ್ತರ ನೋಂದಣಿ",
+    "news": "ಸುದ್ದಿ ಮತ್ತು ಪ್ರಕಟಣೆಗಳು",
+    "gallery": "ಗ್ಯಾಲರಿ",
+    "contact_us": "ಸಂಪರ್ಕಿಸಿ",
+    "about": "ಮಾಹಿತಿ",
+    "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+  },
+  "language": {
+    "title": "ಭಾಷೆ",
+    "select": "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ",
+    "english": "English",
+    "kannada": "ಕನ್ನಡ",
+    "tulu": "ತುಳು"
+  },
+  "voice_search": {
+    "listening": "ಕೇಳುತ್ತಿದ್ದೇನೆ...",
+    "speak_now": "ಈಗ ಮಾತನಾಡಿ",
+    "no_results": "ಫಲಿತಾಂಶಗಳು ಸಿಗಲಿಲ್ಲ",
+    "error": "ಮಾತನ್ನು ಗುರುತಿಸಲಾಗಲಿಲ್ಲ"
+  },
+  "offline": {
+    "title": "ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ",
+    "message": "ಕೆಲವು ವೈಶಿಷ್ಟ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ"
+  }
+}

@@ -7,26 +7,23 @@ import {
   TouchableOpacity,
   TextInput,
   RefreshControl,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { Artefact, ArtefactCategory } from '@/types/seva';
 import { artefactsList, artefactCategories } from '@/data/sevaData';
 
-const { width } = Dimensions.get('window');
-
 const ArtefactsScreen = ({ navigation }: any) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [artefacts, setArtefacts] = useState<Artefact[]>(artefactsList);
+  const [artefacts] = useState<Artefact[]>(artefactsList);
   const [refreshing, setRefreshing] = useState(false);
 
   const filteredArtefacts = artefacts.filter(item => {
     const matchesSearch = 
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.titleKannada.includes(searchQuery) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase());
+      (item.titleKannada?.includes(searchQuery) ?? false) ||
+      (item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
     
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
     
@@ -80,6 +77,8 @@ const ArtefactsScreen = ({ navigation }: any) => {
     navigation.navigate('ArtefactDetail', { artefact: item });
   };
 
+  const ItemSeparator = () => <View style={styles.separator} />;
+
   const renderHeader = () => (
     <View style={styles.header}>
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
@@ -124,7 +123,16 @@ const ArtefactsScreen = ({ navigation }: any) => {
       ]}
       onPress={() => setSelectedCategory(selectedCategory === item.id ? 'all' : item.id)}
     >
-      <Text style={styles.categoryIcon}>{item.icon}</Text>
+      <View style={[
+        styles.categoryIconContainer,
+        selectedCategory === item.id && styles.categoryIconContainerActive,
+      ]}>
+        <Icon 
+          name={item.icon} 
+          size={20} 
+          color={selectedCategory === item.id ? '#FFF' : '#922B3E'} 
+        />
+      </View>
       <Text style={[
         styles.categoryName,
         selectedCategory === item.id && styles.categoryNameActive,
@@ -226,7 +234,7 @@ const ArtefactsScreen = ({ navigation }: any) => {
             />
           }
           ListEmptyComponent={renderEmptyState}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ItemSeparatorComponent={ItemSeparator}
         />
       </View>
     </SafeAreaView>
@@ -335,9 +343,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#922B3E',
     borderColor: '#922B3E',
   },
-  categoryIcon: {
-    fontSize: 24,
+  categoryIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFF9E8',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 8,
+  },
+  categoryIconContainerActive: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
   },
   categoryName: {
     fontSize: 12,

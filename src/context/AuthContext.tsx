@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { storage } from '@/App';
+import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { firebaseAuth } from '@/services/firebase';
 
 interface AuthContextType {
@@ -52,12 +51,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const value: AuthContextType = {
+  const value = useMemo<AuthContextType>(() => ({
     user,
     isLoading,
     isAuthenticated: !!user,
     signOut,
-  };
+  }), [user, isLoading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

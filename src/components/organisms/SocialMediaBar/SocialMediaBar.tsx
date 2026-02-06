@@ -1,5 +1,6 @@
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import type { SocialMediaLink } from '@/types';
 
@@ -7,18 +8,18 @@ interface SocialMediaBarProps {
   links: SocialMediaLink[];
 }
 
-const getPlatformIcon = (platform: SocialMediaLink['platform']): string => {
+const getPlatformIconName = (platform: SocialMediaLink['platform']): string => {
   switch (platform) {
     case 'instagram':
-      return '📷';
+      return 'instagram';
     case 'facebook':
-      return '📘';
+      return 'facebook';
     case 'youtube':
-      return '▶️';
+      return 'youtube';
     case 'whatsapp':
-      return '💬';
+      return 'whatsapp';
     default:
-      return '🔗';
+      return 'link';
   }
 };
 
@@ -59,7 +60,7 @@ export const SocialMediaBar: React.FC<SocialMediaBarProps> = ({ links }) => {
             style={[styles.linkButton, { backgroundColor: getPlatformColor(link.platform) }]}
             onPress={() => handlePress(link.url)}
           >
-            <Text style={styles.icon}>{getPlatformIcon(link.platform)}</Text>
+            <Icon name={getPlatformIconName(link.platform)} size={18} color="#FFF" />
             <Text style={styles.handle}>{link.handle}</Text>
           </Pressable>
         ))}

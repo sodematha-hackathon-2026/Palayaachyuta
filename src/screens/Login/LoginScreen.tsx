@@ -23,7 +23,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 
-import { Paths } from '@/navigation/paths';
 import { firebaseAuth } from '@/services/firebase';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -229,7 +228,7 @@ For questions about these Terms, contact us at support@sodemutt.org`;
   );
 }
 
-function LoginScreen({ navigation }: Readonly<RootScreenProps<Paths.Login>>) {
+function LoginScreen({ navigation }: Readonly<RootScreenProps<'login'>>) {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [showOTP, setShowOTP] = useState(false);
   const [otp, setOtp] = useState('');

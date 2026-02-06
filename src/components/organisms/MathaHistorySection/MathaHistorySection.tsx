@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { mathaHistory } from '@/data/paramparaData';
 
@@ -22,13 +23,13 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = () => {
       {/* Quick Facts */}
       <View style={styles.factsRow}>
         <View style={styles.factItem}>
-          <Text style={styles.factIcon}>🏛️</Text>
+          <Icon name="bank" size={24} color="#D4AF37" />
           <Text style={styles.factLabel}>Headquarters</Text>
           <Text style={styles.factValue}>{mathaHistory.location.name}</Text>
         </View>
         <View style={styles.factDivider} />
         <View style={styles.factItem}>
-          <Text style={styles.factIcon}>🙏</Text>
+          <Icon name="hands-pray" size={24} color="#D4AF37" />
           <Text style={styles.factLabel}>Founder</Text>
           <Text style={styles.factValue}>{mathaHistory.founder}</Text>
         </View>
@@ -38,7 +39,7 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = () => {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <View style={styles.sectionIconBg}>
-            <Text style={styles.sectionIcon}>📜</Text>
+            <Icon name="script-text" size={18} color="#922B3E" />
           </View>
           <Text style={styles.sectionTitle}>History & Origin</Text>
         </View>
@@ -50,7 +51,7 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionIconBg}>
-              <Text style={styles.sectionIcon}>⏳</Text>
+              <Icon name="timer-sand" size={18} color="#922B3E" />
             </View>
             <Text style={styles.sectionTitle}>Key Milestones</Text>
           </View>
@@ -76,7 +77,7 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionIconBg}>
-              <Text style={styles.sectionIcon}>✨</Text>
+              <Icon name="star-four-points" size={18} color="#922B3E" />
             </View>
             <Text style={styles.sectionTitle}>Significance</Text>
           </View>
@@ -90,25 +91,25 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = () => {
         
         <View style={styles.featuresGrid}>
           <View style={styles.featureCard}>
-            <Text style={styles.featureEmoji}>🕉️</Text>
+            <Icon name="om" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>Sri Bhoo Varaha</Text>
             <Text style={styles.featureDesc}>Main deity installed by Sri Vadirajatirtha</Text>
           </View>
           
           <View style={styles.featureCard}>
-            <Text style={styles.featureEmoji}>🛕</Text>
+            <Icon name="temple-hindu" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>Vrindavana</Text>
             <Text style={styles.featureDesc}>Sacred brindavana of Sri Vadirajatirtha</Text>
           </View>
           
           <View style={styles.featureCard}>
-            <Text style={styles.featureEmoji}>🐴</Text>
+            <Icon name="horse" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>Ashwatha Katte</Text>
             <Text style={styles.featureDesc}>Sacred Hayagriva worship spot</Text>
           </View>
           
           <View style={styles.featureCard}>
-            <Text style={styles.featureEmoji}>👻</Text>
+            <Icon name="shield-cross" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>Sri Bhootaraja</Text>
             <Text style={styles.featureDesc}>Divine protector of the Matha</Text>
           </View>
@@ -120,7 +121,7 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionIconBg}>
-              <Text style={styles.sectionIcon}>🌳</Text>
+              <Icon name="tree" size={18} color="#922B3E" />
             </View>
             <Text style={styles.sectionTitle}>Matha Branches</Text>
           </View>
@@ -141,7 +142,7 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = () => {
         <Text style={styles.currentPeethaLabel}>Current Peethadhipathi</Text>
         <View style={styles.currentPeethaCard}>
           <View style={styles.peethaPhotoPlaceholder}>
-            <Text style={styles.peethaPhotoEmoji}>🙏</Text>
+            <Icon name="hands-pray" size={32} color="#D4AF37" />
           </View>
           <View style={styles.peethaInfo}>
             <Text style={styles.peethaName}>Sri Vishwavallabha Tirtha</Text>

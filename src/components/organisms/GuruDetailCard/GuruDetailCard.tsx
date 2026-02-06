@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import type { Guru } from '@/data/paramparaData';
 import { paramparaData } from '@/data/paramparaData';
@@ -33,7 +34,7 @@ export const GuruDetailCard: React.FC<GuruDetailCardProps> = ({ guru, onGuruPres
             <Image source={{ uri: guru.photo }} style={styles.photo} resizeMode="cover" />
           ) : (
             <View style={styles.photoPlaceholder}>
-              <Text style={styles.placeholderIcon}>🙏</Text>
+              <Icon name="hands-pray" size={40} color="#D4AF37" />
             </View>
           )}
         </View>
@@ -129,7 +130,8 @@ export const GuruDetailCard: React.FC<GuruDetailCardProps> = ({ guru, onGuruPres
             
             {guru.vrindavanaLocation.latitude && (
               <Pressable style={styles.mapButton} onPress={openMap}>
-                <Text style={styles.mapButtonText}>📍 View on Google Maps</Text>
+                <Icon name="map-marker" size={16} color="#FFF" />
+                <Text style={styles.mapButtonText}>View on Google Maps</Text>
               </Pressable>
             )}
           </View>
@@ -329,7 +331,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 8,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
   mapButtonText: {
     color: '#FFFFFF',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import type { DarshanTiming } from '@/types';
 
@@ -10,7 +11,10 @@ interface DarshanTimingsCardProps {
 export const DarshanTimingsCard: React.FC<DarshanTimingsCardProps> = ({ timings }) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>🙏 Darshan & Prasada Timings</Text>
+      <View style={styles.titleRow}>
+        <Icon name="hands-pray" size={18} color="#922B3E" />
+        <Text style={styles.title}>Darshan & Prasada Timings</Text>
+      </View>
       
       <View style={styles.table}>
         {/* Header */}
@@ -48,11 +52,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
   title: {
     fontSize: 16,
     fontWeight: '700',
     color: '#4A3728',
-    marginBottom: 12,
   },
   table: {
     borderWidth: 1,

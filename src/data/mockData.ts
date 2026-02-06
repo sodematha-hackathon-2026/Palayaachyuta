@@ -43,25 +43,25 @@ export const mockNewsArticles: NewsArticle[] = [
 export const mockFlashUpdates: FlashUpdate[] = [
   {
     id: '1',
-    message: '🪔 Sri Vishwothama Teertharu Aradhana - March 15th',
+    message: 'Sri Vishwothama Teertharu Aradhana - March 15th',
     type: 'aradhana',
     createdAt: new Date('2026-02-04'),
   },
   {
     id: '2',
-    message: '🎉 Maha Shivaratri celebrations on February 26th',
+    message: 'Maha Shivaratri celebrations on February 26th',
     type: 'festival',
     createdAt: new Date('2026-02-04'),
   },
   {
     id: '3',
-    message: '📢 Special Pravachana series starting from Feb 10th',
+    message: 'Special Pravachana series starting from Feb 10th',
     type: 'announcement',
     createdAt: new Date('2026-02-04'),
   },
   {
     id: '4',
-    message: '🛕 Vasanthotsava at Sode Matha - Feb 20th to 25th',
+    message: 'Vasanthotsava at Sode Matha - Feb 20th to 25th',
     type: 'utsava',
     createdAt: new Date('2026-02-03'),
   },

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import type { NewsArticle } from '@/types';
 
@@ -37,15 +38,24 @@ export const NewsTile: React.FC<NewsTileProps> = ({ article, onPress, size = 'sm
 interface NewsTilesGridProps {
   articles: NewsArticle[];
   onArticlePress?: (article: NewsArticle) => void;
+  onViewAllPress?: () => void;
 }
 
-export const NewsTilesGrid: React.FC<NewsTilesGridProps> = ({ articles, onArticlePress }) => {
+export const NewsTilesGrid: React.FC<NewsTilesGridProps> = ({ articles, onArticlePress, onViewAllPress }) => {
   const topArticle = articles[0];
   const otherArticles = articles.slice(1, 5);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Latest News</Text>
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Latest News</Text>
+        {onViewAllPress && (
+          <Pressable style={styles.viewAllButton} onPress={onViewAllPress}>
+            <Text style={styles.viewAllText}>View All</Text>
+            <Icon name="chevron-right" size={18} color="#922B3E" />
+          </Pressable>
+        )}
+      </View>
       
       {/* Featured Article */}
       {topArticle && (
@@ -66,11 +76,25 @@ const styles = StyleSheet.create({
   container: {
     padding: 12,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#4A3728',
-    marginBottom: 12,
+  },
+  viewAllButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  viewAllText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#922B3E',
   },
   tile: {
     backgroundColor: '#FFFFFF',

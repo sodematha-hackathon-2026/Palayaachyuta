@@ -1,0 +1,139 @@
+{
+  "common": {
+    "loading": "ಲೋಡ್ ಆವೊಂದುಂಡು...",
+    "error": "ತಪ್ಪು ಆಂಡ್",
+    "retry": "ಪಿರ ಪ್ರಯತ್ನ ಮಲ್ಪುಲೆ",
+    "cancel": "ರದ್ದು ಮಲ್ಪುಲೆ",
+    "save": "ಕಾಪಾಡ್‌ಲೆ",
+    "done": "ಮುಗಿಂಡ್",
+    "search": "ನಾಡ್‌ಲೆ",
+    "search_placeholder": "ನಾಡ್‌ಲೆ...",
+    "view_all": "ಮಾತಾ ತೂಲೆ",
+    "read_more": "ಇನ್ನನೆ ಓದುಲೆ",
+    "back": "ಪಿರ",
+    "close": "ಮುಚ್ಚುಲೆ",
+    "submit": "ಸಲ್ಲಿಸಲೆ",
+    "confirm": "ಖಚಿತ ಮಲ್ಪುಲೆ"
+  },
+  "tabs": {
+    "home": "ಇಲ್ಲ್",
+    "history": "ಚರಿತ್ರೆ",
+    "panchanga": "ಪಂಚಾಂಗ",
+    "stotra": "ಸ್ತೋತ್ರ",
+    "feed": "ಫೀಡ್"
+  },
+  "home": {
+    "title": "ಶ್ರೀ ಸೋದೆ ವಾದಿರಾಜ ಮಠ",
+    "subtitle": "Sri Sode Vadiraja Matha",
+    "updates": "ಪ್ರಕಟಣೆಲು",
+    "quick_actions": "ಬೇಗೊ ಕೆಲಸೊಲು",
+    "latest_news": "ಪೊಸ ಸುದ್ದಿ",
+    "darshan_timings": "ದರ್ಶನೊ ಸಮಯೊ",
+    "morning": "ಕಾಂಡೆ",
+    "evening": "ಸಂಜೆ",
+    "special": "ವಿಶೇಷ ಸಂದರ್ಭೊಲು"
+  },
+  "sevas": {
+    "title": "ಸೇವೆಲು",
+    "subtitle": "ದೈವಿಕ ಸೇವೆಲು",
+    "book_now": "ಇನಿ ಬುಕ್ ಮಲ್ಪುಲೆ",
+    "daily_sevas": "ದಿನೊಡ್ದಿನ ಸೇವೆಲು",
+    "special_sevas": "ವಿಶೇಷ ಸೇವೆಲು",
+    "annual_sevas": "ವರ್ಷೊದ ಸೇವೆಲು"
+  },
+  "gallery": {
+    "title": "ಗ್ಯಾಲರಿ",
+    "subtitle": "ಫೋಟೋ ಆಲ್ಬಮ್‌ಲು",
+    "photos": "ಫೋಟೋಲು",
+    "albums": "ಆಲ್ಬಮ್‌ಲು"
+  },
+  "history": {
+    "title": "ಚರಿತ್ರೆ",
+    "subtitle": "ಮಠೊ ಪರಂಪರೆ",
+    "parampara": "ಗುರು ಪರಂಪರೆ",
+    "about_matha": "ಮಠೊದ ಬಗ್ಗೆ",
+    "madhwacharya": "ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯೆರ್",
+    "vadiraja": "ಶ್ರೀ ವಾದಿರಾಜ ಸ್ವಾಮಿಕಲು"
+  },
+  "panchanga": {
+    "title": "ಪಂಚಾಂಗ",
+    "subtitle": "ಹಿಂದೂ ಕ್ಯಾಲೆಂಡರ್",
+    "today": "ಇನಿ",
+    "tithi": "ತಿಥಿ",
+    "nakshatra": "ನಕ್ಷತ್ರ",
+    "yoga": "ಯೋಗ",
+    "karana": "ಕರಣ",
+    "sunrise": "ಸೂರ್ಯೋದಯ",
+    "sunset": "ಸೂರ್ಯಾಸ್ತ",
+    "rahu_kala": "ರಾಹು ಕಾಲ",
+    "special_days": "ವಿಶೇಷ ದಿನೊಲು"
+  },
+  "stotra": {
+    "title": "ಸ್ತೋತ್ರೊಲು",
+    "subtitle": "ಪವಿತ್ರ ಸ್ತುತಿಲು",
+    "all": "ಮಾತಾ ಸ್ತೋತ್ರೊಲು",
+    "favorites": "ಇಷ್ಟೊದವು",
+    "play": "ಪ್ಲೇ",
+    "pause": "ಪಾಸ್",
+    "share": "ಹಂಚಲೆ"
+  },
+  "room_booking": {
+    "title": "ರೂಮ್ ಬುಕಿಂಗ್",
+    "subtitle": "ತಂಗುನ ಜಾಗೆ",
+    "check_in": "ಚೆಕ್ ಇನ್",
+    "check_out": "ಚೆಕ್ ಔಟ್",
+    "guests": "ಅತಿಥಿಲು",
+    "rooms": "ರೂಮ್‌ಲು",
+    "book": "ಇನಿ ಬುಕ್ ಮಲ್ಪುಲೆ"
+  },
+  "contact": {
+    "title": "ಸಂಪರ್ಕ ಮಲ್ಪುಲೆ",
+    "subtitle": "ಎಂಕುಲೆನ ತಲುಪುಲೆ",
+    "call": "ಕರೆ",
+    "email": "ಇಮೇಲ್",
+    "whatsapp": "ವಾಟ್ಸಾಪ್",
+    "directions": "ದಾರಿ",
+    "address": "ವಿಳಾಸ"
+  },
+  "quiz": {
+    "title": "ಯುವ ಪ್ರಶ್ನೋತ್ತರ",
+    "subtitle": "ನಿಕುಲೆ ಜ್ಞಾನ ಪರೀಕ್ಷೆ ಮಲ್ಪುಲೆ",
+    "start": "ಕ್ವಿಜ್ ಶುರು ಮಲ್ಪುಲೆ",
+    "next": "ಮುಂದೆ",
+    "score": "ಅಂಕೊ",
+    "correct": "ಸರಿ!",
+    "wrong": "ತಪ್ಪು!",
+    "leaderboard": "ಲೀಡರ್‌ಬೋರ್ಡ್",
+    "badges": "ಬ್ಯಾಡ್ಜ್‌ಲು",
+    "categories": "ವಿಭಾಗೊಲು"
+  },
+  "drawer": {
+    "home": "ಇಲ್ಲ್",
+    "branch_directory": "ಶಾಖೆ ವಿಳಾಸ",
+    "youth_quiz": "ಯುವ ಕ್ವಿಜ್",
+    "room_booking": "ರೂಮ್ ಬುಕಿಂಗ್",
+    "devotee_registration": "ಭಕ್ತೆರ ನೋಂದಣಿ",
+    "news": "ಸುದ್ದಿ ಬುಕ್ಕ ಪ್ರಕಟಣೆಲು",
+    "gallery": "ಗ್ಯಾಲರಿ",
+    "contact_us": "ಸಂಪರ್ಕ ಮಲ್ಪುಲೆ",
+    "about": "ಮಾಹಿತಿ",
+    "settings": "ಸೆಟ್ಟಿಂಗ್‌ಲು"
+  },
+  "language": {
+    "title": "ಭಾಷೆ",
+    "select": "ಭಾಷೆ ಆಯ್ಕೆ ಮಲ್ಪುಲೆ",
+    "english": "English",
+    "kannada": "ಕನ್ನಡ",
+    "tulu": "ತುಳು"
+  },
+  "voice_search": {
+    "listening": "ಕೇನೊಂದುಂಡು...",
+    "speak_now": "ಇನಿ ಪಾತೆರುಲೆ",
+    "no_results": "ಫಲಿತಾಂಶ ತಿಕ್ಕುಜ್ಜಿ",
+    "error": "ಪಾತೆರ ಗುರುತಿಸಲೆ ಆಯಿಜ್ಜಿ"
+  },
+  "offline": {
+    "title": "ನಿಕುಲು ಆಫ್‌ಲೈನ್‌ಡ ಉಲ್ಲೆರ್",
+    "message": "ಕೆಲವು ವೈಶಿಷ್ಟ್ಯೊಲು ಲಭ್ಯ ಇಜ್ಜಿ"
+  }
+}

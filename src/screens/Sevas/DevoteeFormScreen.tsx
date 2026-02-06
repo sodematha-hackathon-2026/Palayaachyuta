@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import type { Seva, DevoteeDetails } from '@/types/seva';
+import type { Seva, DevoteeFormData } from '@/types/seva';
 import { 
   rashiList, 
   nakshatraList, 
@@ -25,8 +25,6 @@ import {
   generateReferenceNumber,
   cancellationPolicy 
 } from '@/data/sevaData';
-// Import auth context for pre-filling
-// import { useAuth } from '@/hooks/useAuth';
 
 interface DevoteeFormScreenProps {
   route: {
@@ -55,7 +53,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
   const [showStatePicker, setShowStatePicker] = useState(false);
   const [showPaymentPicker, setShowPaymentPicker] = useState(false);
 
-  const [formData, setFormData] = useState<DevoteeDetails>({
+  const [formData, setFormData] = useState<DevoteeFormData>({
     name: '',
     phone: '',
     email: '',
@@ -78,19 +76,10 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
 
   // Pre-fill from user profile if logged in
   useEffect(() => {
-    // const { user } = useAuth();
-    // if (user) {
-    //   setFormData(prev => ({
-    //     ...prev,
-    //     name: user.name || '',
-    //     phone: user.phone || '',
-    //     email: user.email || '',
-    //     // ... other fields
-    //   }));
-    // }
+    // Pre-fill logic can be added here when auth is implemented
   }, []);
 
-  const updateField = (field: keyof DevoteeDetails, value: string) => {
+  const updateField = (field: keyof DevoteeFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
@@ -187,7 +176,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
 
   const renderInput = (
     label: string,
-    field: keyof DevoteeDetails,
+    field: keyof DevoteeFormData,
     placeholder: string,
     keyboardType: any = 'default',
     multiline: boolean = false
@@ -202,13 +191,13 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
         ]}
         placeholder={placeholder}
         placeholderTextColor="#8B7355"
-        value={formData[field]}
+        value={formData[field] || ''}
         onChangeText={(value) => updateField(field, value)}
         keyboardType={keyboardType}
         multiline={multiline}
         numberOfLines={multiline ? 3 : 1}
       />
-      {errors[field] && <Text style={styles.errorText}>{errors[field]}</Text>}
+      {Boolean(errors[field]) && <Text style={styles.errorText}>{errors[field]}</Text>}
     </View>
   );
 
@@ -419,7 +408,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
 
             {renderDropdown(
               'Rashi (Zodiac)',
-              formData.rashi,
+              formData.rashi || '',
               'Select Rashi',
               () => setShowRashiPicker(true),
               errors.rashi
@@ -427,7 +416,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
             
             {renderDropdown(
               'Nakshatra (Star)',
-              formData.nakshatra,
+              formData.nakshatra || '',
               'Select Nakshatra',
               () => setShowNakshatraPicker(true),
               errors.nakshatra
@@ -435,7 +424,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
             
             {renderDropdown(
               'Gothra',
-              formData.gothra,
+              formData.gothra || '',
               'Select Gothra',
               () => setShowGothraPicker(true),
               errors.gothra
@@ -509,7 +498,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
                       multiline
                       numberOfLines={3}
                     />
-                    {errors.postalAddress && <Text style={styles.errorText}>{errors.postalAddress}</Text>}
+                    {Boolean(errors.postalAddress) && <Text style={styles.errorText}>{errors.postalAddress}</Text>}
                   </View>
                 )}
               </View>
@@ -532,7 +521,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
               </Text>
             </Text>
           </TouchableOpacity>
-          {errors.consent && <Text style={styles.errorText}>{errors.consent}</Text>}
+          {Boolean(errors.consent) && <Text style={styles.errorText}>{errors.consent}</Text>}
         </ScrollView>
 
         {/* Submit Button */}
@@ -565,7 +554,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
         'Select Rashi',
         rashiList,
         (value) => updateField('rashi', value),
-        formData.rashi
+        formData.rashi || ''
       )}
       
       {renderPickerModal(
@@ -574,7 +563,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
         'Select Nakshatra',
         nakshatraList,
         (value) => updateField('nakshatra', value),
-        formData.nakshatra
+        formData.nakshatra || ''
       )}
       
       {renderPickerModal(
@@ -583,7 +572,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
         'Select Gothra',
         gothraList,
         (value) => updateField('gothra', value),
-        formData.gothra
+        formData.gothra || ''
       )}
       
       {renderPickerModal(

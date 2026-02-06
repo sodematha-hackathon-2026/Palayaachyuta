@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import type { Guru } from '@/data/paramparaData';
 import { paramparaData } from '@/data/paramparaData';
@@ -29,7 +30,7 @@ export const GuruTile: React.FC<GuruTileProps> = ({ guru, index, onPress }) => {
           <Image source={{ uri: guru.photo }} style={styles.photo} resizeMode="cover" />
         ) : (
           <View style={styles.photoPlaceholder}>
-            <Text style={styles.placeholderIcon}>🙏</Text>
+            <Icon name="hands-pray" size={24} color="#D4AF37" />
           </View>
         )}
       </View>

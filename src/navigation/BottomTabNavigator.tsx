@@ -2,18 +2,12 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { Home, Panchanga, HistoryScreen } from '@/screens';
 import { StotraListScreen, StotraDetailScreen } from '@/screens/Stotra';
 
-// Placeholder screens for future implementation
-const VideosScreen = () => (
-  <View style={styles.placeholder}>
-    <Text style={styles.placeholderText}>Videos</Text>
-    <Text style={styles.placeholderSubText}>Coming Soon</Text>
-  </View>
-);
-
+// Placeholder screen for future implementation
 const FeedScreen = () => (
   <View style={styles.placeholder}>
     <Text style={styles.placeholderText}>Feed</Text>
@@ -44,17 +38,19 @@ type TabParamList = {
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const TAB_ICONS: Record<string, string> = {
-  HomeTab: '🏠',
-  HistoryTab: '📜',
-  PanchangaTab: '📅',
-  StotraTab: 'ॐ',
-  FeedTab: '📋',
+  HomeTab: 'home',
+  HistoryTab: 'book-open-page-variant',
+  PanchangaTab: 'calendar-month',
+  StotraTab: 'om',
+  FeedTab: 'view-list',
 };
 
 const renderTabIcon = (routeName: string, focused: boolean) => (
-  <Text style={[styles.tabIcon, focused && styles.tabIconFocused]}>
-    {TAB_ICONS[routeName] || '•'}
-  </Text>
+  <Icon 
+    name={TAB_ICONS[routeName] || 'circle'} 
+    size={24} 
+    color={focused ? '#D4AF37' : '#9E9E9E'} 
+  />
 );
 
 export const BottomTabNavigator = () => {

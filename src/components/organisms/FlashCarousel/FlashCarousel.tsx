@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import type { FlashUpdate } from '@/types';
 
@@ -67,7 +68,8 @@ export const FlashCarousel: React.FC<FlashCarouselProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerText}>📢 Updates</Text>
+        <Icon name="bullhorn" size={16} color="#D4AF37" />
+        <Text style={styles.headerText}>Updates</Text>
       </View>
       
       <ScrollView
@@ -95,9 +97,9 @@ export const FlashCarousel: React.FC<FlashCarouselProps> = ({
       {/* Pagination dots */}
       {updates.length > 1 && (
         <View style={styles.pagination}>
-          {updates.map((_, index) => (
+          {updates.map((update, index) => (
             <Pressable
-              key={index}
+              key={`dot-${update.id}`}
               style={[styles.dot, currentIndex === index && styles.dotActive]}
               onPress={() => {
                 setCurrentIndex(index);
@@ -116,6 +118,9 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingHorizontal: 12,
     marginBottom: 8,
   },

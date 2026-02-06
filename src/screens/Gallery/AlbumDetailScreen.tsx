@@ -13,7 +13,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { GalleryAlbum, GalleryMedia } from '@/types/seva';
-import { galleryMedia } from '@/data/sevaData';
 
 const { width, height } = Dimensions.get('window');
 const IMAGE_SIZE = (width - 48) / 3;
@@ -43,7 +42,6 @@ const AlbumDetailScreen = ({ route, navigation }: AlbumDetailScreenProps) => {
     setLoading(true);
     // In real app, fetch from API
     setTimeout(() => {
-      const albumMedia = galleryMedia.filter(m => m.albumId === album.id);
       // Generate mock data for demo
       const mockMedia: GalleryMedia[] = Array.from({ length: album.mediaCount }, (_, i) => ({
         id: `${album.id}-media-${i}`,
@@ -52,7 +50,7 @@ const AlbumDetailScreen = ({ route, navigation }: AlbumDetailScreenProps) => {
         url: `https://via.placeholder.com/800x600?text=Image+${i + 1}`,
         thumbnailUrl: `https://via.placeholder.com/400x300?text=Thumb+${i + 1}`,
         caption: `Photo ${i + 1} from ${album.title}`,
-        createdAt: album.eventDate,
+        createdAt: album.eventDate || new Date(),
       }));
       setMedia(mockMedia);
       setLoading(false);
@@ -69,7 +67,8 @@ const AlbumDetailScreen = ({ route, navigation }: AlbumDetailScreenProps) => {
     setSelectedMedia(null);
   };
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | undefined) => {
+    if (!date) return '';
     return date.toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'long',

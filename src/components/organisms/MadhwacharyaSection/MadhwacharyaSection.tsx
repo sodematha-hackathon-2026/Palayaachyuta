@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { madhwacharyaInfo } from '@/data/paramparaData';
 
@@ -21,7 +22,7 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onRead
             />
           ) : (
             <View style={styles.photoPlaceholder}>
-              <Text style={styles.placeholderEmoji}>🙏</Text>
+              <Icon name="hands-pray" size={48} color="#D4AF37" />
               <Text style={styles.placeholderText}>Sri Madhwacharya</Text>
             </View>
           )}
@@ -42,22 +43,22 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onRead
       {/* Quick Facts */}
       <View style={styles.factsGrid}>
         <View style={styles.factCard}>
-          <Text style={styles.factIcon}>📍</Text>
+          <Icon name="map-marker" size={20} color="#D4AF37" />
           <Text style={styles.factLabel}>Birthplace</Text>
           <Text style={styles.factValue}>{madhwacharyaInfo.birthPlace}</Text>
         </View>
         <View style={styles.factCard}>
-          <Text style={styles.factIcon}>📚</Text>
+          <Icon name="book-open-page-variant" size={20} color="#D4AF37" />
           <Text style={styles.factLabel}>Philosophy</Text>
           <Text style={styles.factValue}>{madhwacharyaInfo.philosophy}</Text>
         </View>
         <View style={styles.factCard}>
-          <Text style={styles.factIcon}>🙏</Text>
+          <Icon name="hands-pray" size={20} color="#D4AF37" />
           <Text style={styles.factLabel}>Ashrama Guru</Text>
           <Text style={styles.factValue}>{madhwacharyaInfo.asramaGuru}</Text>
         </View>
         <View style={styles.factCard}>
-          <Text style={styles.factIcon}>🕉️</Text>
+          <Icon name="om" size={20} color="#D4AF37" />
           <Text style={styles.factLabel}>Incarnation</Text>
           <Text style={styles.factValue}>Mukhya Prana</Text>
         </View>
@@ -66,7 +67,7 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onRead
       {/* Tatvavada Philosophy Section */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionIcon}>🕉️</Text>
+          <Icon name="om" size={20} color="#922B3E" />
           <Text style={styles.sectionTitle}>Tatvavada Philosophy</Text>
         </View>
         <Text style={styles.sectionText}>
@@ -96,7 +97,7 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onRead
       {madhwacharyaInfo.keyWorks && madhwacharyaInfo.keyWorks.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📜</Text>
+            <Icon name="script-text" size={20} color="#922B3E" />
             <Text style={styles.sectionTitle}>Key Works (Sarva Moola Grantha)</Text>
           </View>
           
@@ -113,7 +114,7 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onRead
       {/* Biography */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionIcon}>📖</Text>
+          <Icon name="book-open-variant" size={20} color="#922B3E" />
           <Text style={styles.sectionTitle}>Biography</Text>
         </View>
         <Text style={styles.biographyText}>{madhwacharyaInfo.description}</Text>
@@ -122,7 +123,7 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onRead
       {/* Influence */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionIcon}>🌟</Text>
+          <Icon name="star-four-points" size={20} color="#922B3E" />
           <Text style={styles.sectionTitle}>Legacy & Influence</Text>
         </View>
         <Text style={styles.sectionText}>

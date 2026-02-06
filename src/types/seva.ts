@@ -49,6 +49,20 @@ export interface DevoteeDetails {
   consentToStore: boolean;
 }
 
+// Form-specific interface for DevoteeFormScreen (uses simpler field names)
+export interface DevoteeFormData {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+  rashi?: string;
+  nakshatra?: string;
+  gothra?: string;
+}
+
 export interface SevaBooking {
   id: string;
   sevas: Seva[];
