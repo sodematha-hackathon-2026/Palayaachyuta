@@ -1,8 +1,10 @@
 import React from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Feather';
 import { useTranslation } from 'react-i18next';
+
+const MathaLogo = require('../../../assets/logo.png');
 
 import { useAuth } from '@/context/AuthContext';
 import { DarshanTimingsCard, FlashCarousel, MathaHeader, NewsTilesGrid, SocialMediaBar } from '@/components/organisms';
@@ -15,6 +17,7 @@ const FEATHER_ICON_MAP: Record<string, string> = {
   'image-multiple': 'image',
   'bed': 'home',
   'phone': 'phone',
+  'head-question': 'help-circle',
 };
 
 const QuickActionItem = ({ 
@@ -62,8 +65,9 @@ export const Home = () => {
 
   const quickActions = [
     { icon: 'hand-heart', labelKey: 'sevas.title', route: 'Sevas', color: '#922B3E' },
-    { icon: 'image-multiple', labelKey: 'gallery.title', route: 'Gallery', color: '#4A3728' },
     { icon: 'bed', labelKey: 'room_booking.title', route: 'RoomBooking', color: '#27AE60' },
+    { icon: 'image-multiple', labelKey: 'gallery.title', route: 'Gallery', color: '#4A3728' },
+    { icon: 'head-question', labelKey: 'home.youth_quiz', route: 'YouthQuiz', color: '#F39C12' },
     { icon: 'phone', labelKey: 'contact.title', route: 'ContactUs', color: '#3498DB' },
   ];
 
@@ -72,7 +76,12 @@ export const Home = () => {
       <StatusBar barStyle="dark-content" backgroundColor="#FFFEF7" />
       
       {/* App Header with Hamburger Menu */}
-      <AppHeader showLanguageToggle={false} />
+      <AppHeader 
+        showLanguageToggle={false} 
+        rightAction={
+          <Image source={MathaLogo} style={styles.headerLogo} resizeMode="contain" />
+        }
+      />
       
       <ScrollView 
         style={styles.scrollView}
@@ -223,6 +232,11 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 14,
+  },
+  headerLogo: {
+    width: 36,
+    height: 36,
+    borderRadius: 6,
   },
 });
 export default Home;

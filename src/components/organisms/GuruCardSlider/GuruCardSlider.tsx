@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
   Image,
@@ -52,11 +52,13 @@ const COLORS = {
 interface GuruCardSliderProps {
   readonly initialGuru: Guru;
   readonly onGuruChange?: (guru: Guru) => void;
+  readonly language?: 'en' | 'kn';
 }
 
 export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
   initialGuru,
   onGuruChange,
+  language = 'en',
 }) => {
   // Find the index of the initial guru in paramparaData
   const initialIndex = paramparaData.findIndex((g) => g.id === initialGuru.id);
@@ -66,6 +68,17 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
   const scrollViewRef = useRef<ScrollView>(null);
   // Animation values
   const translateX = useSharedValue(0);
+
+  // Reset to the selected guru when initialGuru changes (fixes navigation issue)
+  useEffect(() => {
+    const newIndex = paramparaData.findIndex((g) => g.id === initialGuru.id);
+    if (newIndex !== -1 && newIndex !== currentIndex) {
+      setCurrentIndex(newIndex);
+      setCurrentGuru(initialGuru);
+      translateX.value = 0;
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [initialGuru.id]);
 
   // Reset scroll position to top
   const resetScrollPosition = useCallback(() => {
@@ -251,9 +264,13 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
 
         {/* Name on Image */}
         <View style={styles.nameOnImage}>
-          <Text style={styles.guruNameOverlay}>{guru.name}</Text>
-          {guru.nameKannada && (
-            <Text style={styles.guruNameKannadaOverlay}>{guru.nameKannada}</Text>
+          <Text style={styles.guruNameOverlay}>
+            {language === 'kn' && guru.nameKannada ? guru.nameKannada : guru.name}
+          </Text>
+          {Boolean((language === 'kn' && guru.name) || (language === 'en' && guru.nameKannada)) && (
+            <Text style={styles.guruNameKannadaOverlay}>
+              {language === 'kn' ? guru.name : guru.nameKannada}
+            </Text>
           )}
         </View>
       </Animated.View>
@@ -280,7 +297,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
           <View style={styles.timelineContainer}>
             <AppIcon name="calendar" size={18} color={COLORS.gold} />
             <Text style={styles.timelineText}>
-              Peetha: {guru.peethaFrom || '?'} - {guru.peethaTo || 'Present'}
+              {language === 'kn' ? 'ಪೀಠಾಧಿಕಾರ' : 'Peetha'}: {guru.peethaFrom || '?'} - {guru.peethaTo || (language === 'kn' ? 'ಪ್ರಸ್ತುತ' : 'Present')}
             </Text>
           </View>
         )}
@@ -301,7 +318,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             disabled={!guruAsramaGuru && !isMadhwacharyaGuru}
           >
             <AppIcon name="arrow-up-circle" size={22} color={COLORS.gold} />
-            <Text style={styles.lineageLabel}>GURU</Text>
+            <Text style={styles.lineageLabel}>{language === 'kn' ? 'ಗುರು' : 'GURU'}</Text>
             <Text style={[styles.lineageName, (guruAsramaGuru || isMadhwacharyaGuru) && styles.lineageNameClickable]} numberOfLines={1}>
               {guruDisplayName}
             </Text>
@@ -318,7 +335,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
             disabled={!guruAsramaShishya}
           >
             <AppIcon name="arrow-down-circle" size={22} color={COLORS.gold} />
-            <Text style={styles.lineageLabel}>SHISHYA</Text>
+            <Text style={styles.lineageLabel}>{language === 'kn' ? 'ಶಿಷ್ಯ' : 'SHISHYA'}</Text>
             <Text style={[styles.lineageName, guruAsramaShishya && styles.lineageNameClickable]} numberOfLines={1}>
               {guruAsramaShishya?.name || '—'}
             </Text>
@@ -328,18 +345,18 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
         {/* Details Grid */}
         {guru.poorvashramaName && (
           <View style={styles.detailItem}>
-            <Text style={styles.detailLabel}>POORVASHRAMA NAME</Text>
+            <Text style={styles.detailLabel}>{language === 'kn' ? 'ಪೂರ್ವಾಶ್ರಮ ನಾಮ' : 'POORVASHRAMA NAME'}</Text>
             <Text style={styles.detailValue}>{guru.poorvashramaName}</Text>
           </View>
         )}
 
         {guru.aradhana && (
           <View style={styles.detailItem}>
-            <Text style={styles.detailLabel}>AARADHANE</Text>
-            <Text style={styles.detailValue}>{guru.aradhana}</Text>
-            {guru.aradhanaKannada && (
+            <Text style={styles.detailLabel}>{language === 'kn' ? 'ಆರಾಧನೆ' : 'AARADHANE'}</Text>
+            <Text style={styles.detailValue}>{language === 'kn' && guru.aradhanaKannada ? guru.aradhanaKannada : guru.aradhana}</Text>
+            {Boolean((language === 'kn' && guru.aradhana) || (language === 'en' && guru.aradhanaKannada)) && (
               <Text style={styles.detailValueKannada}>
-                {guru.aradhanaKannada}
+                {language === 'kn' ? guru.aradhana : guru.aradhanaKannada}
               </Text>
             )}
           </View>
@@ -348,7 +365,7 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
         {/* Key Works */}
         {guru.keyWorks && guru.keyWorks.length > 0 && (
           <View style={styles.worksContainer}>
-            <Text style={styles.sectionTitle}>Key Works</Text>
+            <Text style={styles.sectionTitle}>{language === 'kn' ? 'ಪ್ರಮುಖ ಕೃತಿಗಳು' : 'Key Works'}</Text>
             {guru.keyWorks.map((work, idx) => (
               <View key={`${work}-${idx}`} style={styles.workItem}>
                 <View style={styles.workBullet} />
@@ -361,9 +378,9 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
         {/* Description */}
         {guru.description && (
           <View style={styles.descriptionContainer}>
-            <Text style={styles.sectionTitle}>About</Text>
+            <Text style={styles.sectionTitle}>{language === 'kn' ? 'ಪರಿಚಯ' : 'About'}</Text>
             <Text style={styles.descriptionText}>
-              {guru.description}
+              {(language === 'kn' && (guru as any).descriptionKannada) || guru.description}
             </Text>
           </View>
         )}
@@ -371,14 +388,14 @@ export const GuruCardSlider: React.FC<GuruCardSliderProps> = ({
         {/* Vrindavana Location */}
         {guru.vrindavanaLocation && (
           <View style={styles.locationContainer}>
-            <Text style={styles.sectionTitle}>Vrindavana</Text>
+            <Text style={styles.sectionTitle}>{language === 'kn' ? 'ವೃಂದಾವನ' : 'Vrindavana'}</Text>
             <Text style={styles.locationName}>
               {guru.vrindavanaLocation.name}
             </Text>
             {guru.vrindavanaLocation.latitude && (
               <Pressable style={styles.mapButton} onPress={openMap}>
                 <AppIcon name="map-pin" size={18} color={COLORS.white} />
-                <Text style={styles.mapButtonText}>View on Map</Text>
+                <Text style={styles.mapButtonText}>{language === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ' : 'View on Map'}</Text>
               </Pressable>
             )}
           </View>

@@ -1,1 +1,1 @@
-export { ParamparaGrid, GuruTile } from './ParamparaGrid';
+export { ParamparaGrid } from './ParamparaGrid';

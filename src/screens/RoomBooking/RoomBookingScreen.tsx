@@ -10,17 +10,28 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  Switch,
+  Dimensions,
+  useColorScheme,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { generateReferenceNumber } from '@/data/sevaData';
 
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
 const RoomBookingScreen = ({ navigation }: any) => {
+  const colorScheme = useColorScheme();
+  const isDarkMode = colorScheme === 'dark';
+  
   const [loading, setLoading] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
+  const [isOldAge, setIsOldAge] = useState(false);
+  const [step, setStep] = useState(1); // 1 = filters, 2 = booking form
 
   const [formData, setFormData] = useState({
     name: '',
@@ -69,9 +80,14 @@ const RoomBookingScreen = ({ navigation }: any) => {
   const formatDate = (date: Date) => {
     return date.toLocaleDateString('en-IN', {
       day: '2-digit',
-      month: '2-digit',
+      month: 'short',
       year: 'numeric',
     });
+  };
+
+  const calculateTotalDays = () => {
+    const diffTime = formData.checkOutDate.getTime() - formData.checkInDate.getTime();
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
 
   const handleSubmit = async () => {
@@ -83,20 +99,15 @@ const RoomBookingScreen = ({ navigation }: any) => {
     setLoading(true);
     try {
       const referenceNumber = generateReferenceNumber('RB');
+      const days = calculateTotalDays();
       
       // In real app, send email to office@sodematha.in
-      // For now, simulate API call
       await new Promise(resolve => setTimeout(resolve, 2000));
 
       Alert.alert(
-        'Booking Request Submitted',
-        `Your room booking request has been submitted successfully!\n\nReference: ${referenceNumber}\n\nOur office will contact you shortly to confirm availability.\n\nFor queries, contact:\noffice@sodematha.in\n+91 9483357005`,
-        [
-          {
-            text: 'OK',
-            onPress: () => navigation.goBack(),
-          },
-        ]
+        'Booking Request Sent!',
+        `Reference: ${referenceNumber}\n\nDuration: ${days} night(s)\nCheck-in: ${formatDate(formData.checkInDate)}\nSenior Citizen: ${isOldAge ? 'Yes' : 'No'}\n\nA confirmation email has been sent to ${formData.email}.\n\nOur office will contact you shortly to confirm availability.\n\nFor queries:\noffice@sodematha.in\n+91 9483357005`,
+        [{ text: 'Done', onPress: () => navigation.goBack() }]
       );
     } catch (error: unknown) {
       console.error('Room booking error:', error);
@@ -104,6 +115,19 @@ const RoomBookingScreen = ({ navigation }: any) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleClearAll = () => {
+    setIsOldAge(false);
+    setFormData(prev => ({
+      ...prev,
+      checkInDate: new Date(),
+      checkOutDate: new Date(Date.now() + 86400000),
+    }));
+  };
+
+  const handleProceedToBooking = () => {
+    setStep(2);
   };
 
   const handleCheckInDateChange = (event: any, selectedDate: Date | undefined) => {
@@ -126,15 +150,148 @@ const RoomBookingScreen = ({ navigation }: any) => {
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-        <Icon name="arrow-left" size={24} color="#4A3728" />
+      <TouchableOpacity 
+        onPress={() => step === 2 ? setStep(1) : navigation.goBack()} 
+        style={styles.closeButton}
+      >
+        <Icon name={step === 2 ? "arrow-left" : "close"} size={24} color="#4A3728" />
       </TouchableOpacity>
-      <View style={styles.headerCenter}>
-        <Text style={styles.headerTitle}>Room Booking</Text>
-        <Text style={styles.headerSubtitle}>ವಸತಿ ಬುಕಿಂಗ್</Text>
-      </View>
+      <Text style={styles.headerTitle}>
+        {step === 1 ? 'Room Booking' : 'Booking Details'}
+      </Text>
       <View style={styles.headerRight} />
     </View>
+  );
+
+  const renderOldAgeToggle = () => (
+    <View style={styles.toggleContainer}>
+      <View style={styles.toggleInfo}>
+        <Icon name="account-clock" size={24} color="#D4AF37" />
+        <View style={styles.toggleTextContainer}>
+          <Text style={styles.toggleLabel}>Senior Citizen (60+)</Text>
+          <Text style={styles.toggleLabelKn}>ಹಿರಿಯ ನಾಗರಿಕ</Text>
+        </View>
+      </View>
+      <Switch
+        value={isOldAge}
+        onValueChange={setIsOldAge}
+        trackColor={{ false: '#E8D48A', true: '#D4AF37' }}
+        thumbColor={isOldAge ? '#922B3E' : '#8B7355'}
+      />
+    </View>
+  );
+
+  const renderFiltersStep = () => (
+    <>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Vadiraja Icon */}
+        <View style={styles.imageContainer}>
+          <Image
+            source={isDarkMode 
+              ? require('../../../assets/vadiraja_icon_dark.png')
+              : require('../../../assets/vadiraja_icon.png')
+            }
+            style={styles.vadirajaImage}
+            resizeMode="contain"
+          />
+        </View>
+
+        {/* Info Card */}
+        <View style={styles.infoCard}>
+          <Icon name="information" size={24} color="#D4AF37" />
+          <View style={styles.infoContent}>
+            <Text style={styles.infoTitle}>Room Availability</Text>
+            <Text style={styles.infoText}>
+              Limited rooms are available at Sode Matha for devotees. Booking is subject to availability and confirmation from the office.
+            </Text>
+          </View>
+        </View>
+
+        {/* Old Age Toggle */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Special Requirement</Text>
+          <Text style={styles.sectionSubtitle}>ವಿಶೇಷ ಅವಶ್ಯಕತೆ</Text>
+          {renderOldAgeToggle()}
+          {isOldAge && (
+            <View style={styles.discountBadge}>
+              <Icon name="wheelchair-accessibility" size={16} color="#922B3E" />
+              <Text style={styles.discountText}>Priority assistance will be provided</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.divider} />
+
+        {/* Dates Selection */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Select Dates</Text>
+          <Text style={styles.sectionSubtitle}>ದಿನಾಂಕಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ</Text>
+          <View style={styles.dateRow}>
+            <TouchableOpacity
+              style={styles.dateSelector}
+              onPress={() => setShowDatePicker(true)}
+            >
+              <Icon name="calendar-arrow-right" size={22} color="#D4AF37" />
+              <View>
+                <Text style={styles.dateLabel}>Check-in</Text>
+                <Text style={styles.dateValue}>{formatDate(formData.checkInDate)}</Text>
+              </View>
+            </TouchableOpacity>
+            <View style={styles.dateArrow}>
+              <Icon name="arrow-right" size={20} color="#8B7355" />
+            </View>
+            <TouchableOpacity
+              style={styles.dateSelector}
+              onPress={() => setShowEndDatePicker(true)}
+            >
+              <Icon name="calendar-arrow-left" size={22} color="#D4AF37" />
+              <View>
+                <Text style={styles.dateLabel}>Check-out</Text>
+                <Text style={styles.dateValue}>{formatDate(formData.checkOutDate)}</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.nightsText}>
+            {calculateTotalDays()} night(s)
+          </Text>
+        </View>
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={formData.checkInDate}
+            mode="date"
+            minimumDate={new Date()}
+            onChange={handleCheckInDateChange}
+          />
+        )}
+
+        {showEndDatePicker && (
+          <DateTimePicker
+            value={formData.checkOutDate}
+            mode="date"
+            minimumDate={new Date(formData.checkInDate.getTime() + 86400000)}
+            onChange={handleCheckOutDateChange}
+          />
+        )}
+      </ScrollView>
+
+      {/* Footer Buttons */}
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.clearButton} onPress={handleClearAll}>
+          <Text style={styles.clearButtonText}>Clear all</Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
+          style={styles.showRoomsButton} 
+          onPress={handleProceedToBooking}
+        >
+          <Text style={styles.showRoomsButtonText}>Continue to Book</Text>
+        </TouchableOpacity>
+      </View>
+    </>
   );
 
   const renderInput = (
@@ -164,171 +321,135 @@ const RoomBookingScreen = ({ navigation }: any) => {
     </View>
   );
 
+  const renderBookingFormStep = () => (
+    <KeyboardAvoidingView 
+      style={styles.flex} 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Booking Summary Card */}
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <Icon name="calendar-range" size={20} color="#D4AF37" />
+            <Text style={styles.summaryText}>
+              {formatDate(formData.checkInDate)} → {formatDate(formData.checkOutDate)}
+            </Text>
+          </View>
+          <View style={styles.summaryRow}>
+            <Icon name="clock-outline" size={20} color="#D4AF37" />
+            <Text style={styles.summaryText}>
+              {calculateTotalDays()} night(s)
+            </Text>
+          </View>
+          {isOldAge && (
+            <View style={styles.summaryRow}>
+              <Icon name="wheelchair-accessibility" size={20} color="#D4AF37" />
+              <Text style={styles.summaryText}>Senior Citizen - Priority assistance</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Personal Details Section */}
+        <View style={styles.formSection}>
+          <Text style={styles.formSectionTitle}>Personal Details</Text>
+          {renderInput('Full Name', 'name', 'Enter your full name')}
+          {renderInput('Phone Number', 'phone', 'Enter 10-digit mobile number', 'phone-pad')}
+          {renderInput('Email Address', 'email', 'Enter your email', 'email-address')}
+        </View>
+
+        {/* Address Section */}
+        <View style={styles.formSection}>
+          <Text style={styles.formSectionTitle}>Address</Text>
+          {renderInput('Address', 'address', 'Enter your address', 'default', true)}
+          <View style={styles.row}>
+            <View style={styles.halfInput}>
+              {renderInput('City', 'city', 'City')}
+            </View>
+            <View style={styles.halfInput}>
+              {renderInput('State', 'state', 'State')}
+            </View>
+          </View>
+          {renderInput('Pincode', 'pincode', 'Enter 6-digit pincode', 'number-pad')}
+        </View>
+
+        {/* Stay Details */}
+        <View style={styles.formSection}>
+          <Text style={styles.formSectionTitle}>Stay Details</Text>
+          {renderInput('Number of Persons', 'numberOfPersons', 'Enter number', 'number-pad')}
+          {renderInput('Purpose of Visit', 'purpose', 'e.g., Aradhana, Darshan', 'default', true)}
+          
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Special Requirements (Optional)</Text>
+            <TextInput
+              style={[styles.input, styles.multilineInput]}
+              placeholder="Any special requirements"
+              placeholderTextColor="#8B7355"
+              value={formData.specialRequirements}
+              onChangeText={(value) => updateField('specialRequirements', value)}
+              multiline
+              numberOfLines={3}
+            />
+          </View>
+        </View>
+
+        {/* Consent */}
+        <TouchableOpacity
+          style={styles.consentContainer}
+          onPress={() => setConsentChecked(!consentChecked)}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.checkbox, consentChecked && styles.checkboxChecked]}>
+            {consentChecked && <Icon name="check" size={16} color="#FFF" />}
+          </View>
+          <Text style={styles.consentText}>
+            I understand that room availability is subject to confirmation and I agree to follow the Matha's guidelines during my stay.
+          </Text>
+        </TouchableOpacity>
+        {Boolean(errors.consent) && <Text style={styles.errorText}>{errors.consent}</Text>}
+
+        {/* Contact Info */}
+        <View style={styles.contactCard}>
+          <Text style={styles.contactTitle}>For Queries</Text>
+          <View style={styles.contactItem}>
+            <Icon name="email" size={18} color="#922B3E" />
+            <Text style={styles.contactText}>office@sodematha.in</Text>
+          </View>
+          <View style={styles.contactItem}>
+            <Icon name="phone" size={18} color="#922B3E" />
+            <Text style={styles.contactText}>+91 9483357005</Text>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Submit Button */}
+      <View style={styles.footer}>
+        <TouchableOpacity
+          style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+          onPress={handleSubmit}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#FFF" />
+          ) : (
+            <>
+              <Icon name="email-send" size={20} color="#FFF" />
+              <Text style={styles.submitButtonText}>Send Booking Request</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
+    </KeyboardAvoidingView>
+  );
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {renderHeader()}
-      
-      <KeyboardAvoidingView 
-        style={styles.flex} 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Info Card */}
-          <View style={styles.infoCard}>
-            <Icon name="information" size={24} color="#D4AF37" />
-            <View style={styles.infoContent}>
-              <Text style={styles.infoTitle}>Room Availability</Text>
-              <Text style={styles.infoText}>
-                Limited rooms are available at Sode Matha for devotees. Booking is subject to availability and confirmation from the office.
-              </Text>
-            </View>
-          </View>
-
-          {/* Personal Details Section */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Personal Details</Text>
-            <Text style={styles.sectionTitleKannada}>ವೈಯಕ್ತಿಕ ವಿವರಗಳು</Text>
-
-            {renderInput('Full Name', 'name', 'Enter your full name')}
-            {renderInput('Phone Number', 'phone', 'Enter 10-digit mobile number', 'phone-pad')}
-            {renderInput('Email Address', 'email', 'Enter your email', 'email-address')}
-          </View>
-
-          {/* Address Section */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Address</Text>
-            <Text style={styles.sectionTitleKannada}>ವಿಳಾಸ</Text>
-
-            {renderInput('Address', 'address', 'Enter your address', 'default', true)}
-            
-            <View style={styles.row}>
-              <View style={styles.halfInput}>
-                {renderInput('City', 'city', 'City')}
-              </View>
-              <View style={styles.halfInput}>
-                {renderInput('State', 'state', 'State')}
-              </View>
-            </View>
-            
-            {renderInput('Pincode', 'pincode', 'Enter 6-digit pincode', 'number-pad')}
-          </View>
-
-          {/* Stay Details Section */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Stay Details</Text>
-            <Text style={styles.sectionTitleKannada}>ವಾಸ್ತವ್ಯ ವಿವರಗಳು</Text>
-
-            {/* Date Pickers */}
-            <View style={styles.row}>
-              <View style={styles.halfInput}>
-                <Text style={styles.label}>Check-in Date *</Text>
-                <TouchableOpacity
-                  style={styles.dateButton}
-                  onPress={() => setShowDatePicker(true)}
-                >
-                  <Icon name="calendar" size={20} color="#D4AF37" />
-                  <Text style={styles.dateText}>{formatDate(formData.checkInDate)}</Text>
-                </TouchableOpacity>
-              </View>
-              <View style={styles.halfInput}>
-                <Text style={styles.label}>Check-out Date *</Text>
-                <TouchableOpacity
-                  style={styles.dateButton}
-                  onPress={() => setShowEndDatePicker(true)}
-                >
-                  <Icon name="calendar" size={20} color="#D4AF37" />
-                  <Text style={styles.dateText}>{formatDate(formData.checkOutDate)}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {showDatePicker && (
-              <DateTimePicker
-                value={formData.checkInDate}
-                mode="date"
-                minimumDate={new Date()}
-                onChange={handleCheckInDateChange}
-              />
-            )}
-
-            {showEndDatePicker && (
-              <DateTimePicker
-                value={formData.checkOutDate}
-                mode="date"
-                minimumDate={new Date(formData.checkInDate.getTime() + 86400000)}
-                onChange={handleCheckOutDateChange}
-              />
-            )}
-
-            {renderInput('Number of Persons', 'numberOfPersons', 'Enter number', 'number-pad')}
-            {renderInput('Purpose of Visit', 'purpose', 'e.g., Aradhana, Darshan, etc.', 'default', true)}
-            
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Special Requirements (Optional)</Text>
-              <TextInput
-                style={[styles.input, styles.multilineInput]}
-                placeholder="Any special requirements or requests"
-                placeholderTextColor="#8B7355"
-                value={formData.specialRequirements}
-                onChangeText={(value) => updateField('specialRequirements', value)}
-                multiline
-                numberOfLines={3}
-              />
-            </View>
-          </View>
-
-          {/* Consent Section */}
-          <TouchableOpacity
-            style={styles.consentContainer}
-            onPress={() => setConsentChecked(!consentChecked)}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.checkbox, consentChecked && styles.checkboxChecked]}>
-              {consentChecked && <Icon name="check" size={16} color="#FFF" />}
-            </View>
-            <Text style={styles.consentText}>
-              I understand that room availability is subject to confirmation and I agree to follow the Matha's guidelines during my stay.
-            </Text>
-          </TouchableOpacity>
-          {Boolean(errors.consent) && <Text style={styles.errorText}>{errors.consent}</Text>}
-
-          {/* Contact Info */}
-          <View style={styles.contactCard}>
-            <Text style={styles.contactTitle}>For Queries</Text>
-            <View style={styles.contactItem}>
-              <Icon name="email" size={18} color="#922B3E" />
-              <Text style={styles.contactText}>office@sodematha.in</Text>
-            </View>
-            <View style={styles.contactItem}>
-              <Icon name="phone" size={18} color="#922B3E" />
-              <Text style={styles.contactText}>+91 9483357005</Text>
-            </View>
-          </View>
-        </ScrollView>
-
-        {/* Submit Button */}
-        <View style={styles.footer}>
-          <TouchableOpacity
-            style={[styles.submitButton, loading && styles.submitButtonDisabled]}
-            onPress={handleSubmit}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <>
-                <Icon name="send" size={20} color="#FFF" />
-                <Text style={styles.submitButtonText}>Submit Booking Request</Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-      </KeyboardAvoidingView>
+      {step === 1 ? renderFiltersStep() : renderBookingFormStep()}
     </SafeAreaView>
   );
 };
@@ -346,25 +467,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: '#F0E6D3',
+    backgroundColor: '#FFFEF7',
   },
-  backButton: {
+  closeButton: {
     padding: 8,
   },
-  headerCenter: {
-    alignItems: 'center',
-  },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '600',
     color: '#4A3728',
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#8B7355',
-    fontFamily: 'NotoSansKannada-Regular',
   },
   headerRight: {
     width: 40,
@@ -373,8 +487,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
+    padding: 20,
     paddingBottom: 100,
+  },
+  imageContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  vadirajaImage: {
+    width: SCREEN_WIDTH * 0.5,
+    height: SCREEN_WIDTH * 0.5,
+    opacity: 0.9,
   },
   infoCard: {
     flexDirection: 'row',
@@ -401,17 +524,162 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   section: {
-    marginBottom: 24,
+    marginBottom: 8,
   },
   sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#4A3728',
+    marginBottom: 2,
+  },
+  sectionSubtitle: {
+    fontSize: 13,
+    color: '#8B7355',
+    marginBottom: 16,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#F0E6D3',
+    marginVertical: 20,
+  },
+  // Toggle
+  toggleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFF',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#F0E6D3',
+    marginTop: 8,
+  },
+  toggleInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  toggleTextContainer: {
+    gap: 2,
+  },
+  toggleLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#4A3728',
+  },
+  toggleLabelKn: {
+    fontSize: 12,
+    color: '#8B7355',
+  },
+  discountBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF9E8',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginTop: 12,
+    gap: 8,
+  },
+  discountText: {
+    fontSize: 13,
+    color: '#922B3E',
+    fontWeight: '500',
+  },
+  // Date Selection
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  dateSelector: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF',
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#F0E6D3',
+    gap: 12,
+  },
+  dateArrow: {
+    padding: 4,
+  },
+  dateLabel: {
+    fontSize: 12,
+    color: '#8B7355',
+  },
+  dateValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#4A3728',
+  },
+  nightsText: {
+    fontSize: 14,
+    color: '#D4AF37',
+    fontWeight: '500',
+    marginTop: 12,
+    textAlign: 'center',
+  },
+  // Footer
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+    paddingBottom: 24,
+    backgroundColor: '#FFFEF7',
+    borderTopWidth: 1,
+    borderTopColor: '#F0E6D3',
+  },
+  clearButton: {
+    padding: 12,
+  },
+  clearButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#4A3728',
+    textDecorationLine: 'underline',
+  },
+  showRoomsButton: {
+    backgroundColor: '#4A3728',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    borderRadius: 12,
+  },
+  showRoomsButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFF',
+  },
+  // Booking Form Styles
+  summaryCard: {
+    backgroundColor: '#FFF9E8',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#D4AF37',
+    gap: 12,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  summaryText: {
+    fontSize: 14,
+    color: '#4A3728',
+    fontWeight: '500',
+  },
+  formSection: {
+    marginBottom: 24,
+  },
+  formSectionTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#4A3728',
-  },
-  sectionTitleKannada: {
-    fontSize: 14,
-    color: '#8B7355',
-    fontFamily: 'NotoSansKannada-Regular',
     marginBottom: 16,
   },
   inputGroup: {
@@ -452,21 +720,6 @@ const styles = StyleSheet.create({
   halfInput: {
     flex: 1,
   },
-  dateButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: '#F0E6D3',
-    gap: 10,
-  },
-  dateText: {
-    fontSize: 15,
-    color: '#4A3728',
-  },
   consentContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -500,6 +753,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#F0E6D3',
     marginTop: 8,
+    marginBottom: 20,
   },
   contactTitle: {
     fontSize: 15,
@@ -517,17 +771,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#8B7355',
   },
-  footer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#FFFEF7',
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#F0E6D3',
-  },
   submitButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -13,6 +13,7 @@ export { SevasScreen, DevoteeFormScreen } from './Sevas';
 export { YouthQuizScreen, QuizPlayScreen } from './YouthQuiz';
 export { ContactUsScreen } from './ContactUs';
 export { NewsListScreen } from './News';
+export { ProfileScreen } from './Profile';
 export * from './Stotra';
 export { default as BranchDirectoryScreen } from './BranchDirectory/BranchDirectoryScreen';
 export { default as DevoteeRegistrationScreen } from './DevoteeRegistration/DevoteeRegistrationScreen';

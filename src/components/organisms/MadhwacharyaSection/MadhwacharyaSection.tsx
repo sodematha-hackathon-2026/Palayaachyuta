@@ -1,104 +1,181 @@
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, ImageBackground, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import LinearGradient from 'react-native-linear-gradient';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 
 import { madhwacharyaInfo } from '@/data/paramparaData';
 
+// Import the actual Madhwacharya image
+const MadhwacharyaImage = require('../../../../assets/photos/madhwacharyaru.jpeg');
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const HERO_HEIGHT = SCREEN_WIDTH * 1.2;
+
 interface MadhwacharyaSectionProps {
+  language?: 'en' | 'kn';
   onReadMore?: () => void;
 }
 
-export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onReadMore }) => {
+// Kannada translation content
+const kannadaContent = {
+  incarnationLabel: 'ಮುಖ್ಯ ಪ್ರಾಣ ಅವತಾರ',
+  founderLabel: 'ತತ್ವವಾದ (ದ್ವೈತ ವೇದಾಂತ) ದ ಸ್ಥಾಪಕರು',
+  birthplaceLabel: 'ಜನ್ಮಸ್ಥಳ',
+  birthplaceValue: 'ಪಾಜಕ, ಉಡುಪಿ ಜಿಲ್ಲೆ, ಕರ್ನಾಟಕ',
+  philosophyLabel: 'ತತ್ವಶಾಸ್ತ್ರ',
+  philosophyValue: 'ತತ್ವವಾದ (ದ್ವೈತ)',
+  asramaGuruLabel: 'ಆಶ್ರಮ ಗುರು',
+  incarnationValue: 'ಮುಖ್ಯ ಪ್ರಾಣ',
+  tatvavadaTitle: 'ತತ್ವವಾದ ತತ್ವಶಾಸ್ತ್ರ',
+  tatvavadaDesc: 'ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು ತತ್ವವಾದ (ದ್ವೈತ) ತತ್ವಶಾಸ್ತ್ರವನ್ನು ಸ್ಥಾಪಿಸಿದರು, ಇದು ಜೀವಾತ್ಮ, ಪರಮಾತ್ಮ (ವಿಷ್ಣು), ಮತ್ತು ಪ್ರಕೃತಿಯ ನಡುವಿನ ಶಾಶ್ವತ ಭೇದವನ್ನು ಒತ್ತಿಹೇಳುತ್ತದೆ. ಈ ಯಥಾರ್ಥವಾದಿ ಬಹುತ್ವವು ವೇದಾಂತ ತತ್ವಶಾಸ್ತ್ರದ ಮೂರು ಪ್ರಮುಖ ಶಾಖೆಗಳಲ್ಲಿ ಒಂದಾಗಿದೆ.',
+  panchaBhedaTitle: 'ಪಂಚ ಭೇದ',
+  panchaBhedaDesc: 'ಜೀವ-ಈಶ್ವರ, ಜೀವ-ಜೀವ, ಜೀವ-ಜಡ, ಈಶ್ವರ-ಜಡ, ಮತ್ತು ಜಡ-ಜಡ ನಡುವಿನ ಶಾಶ್ವತ ಭೇದ',
+  vishnuSarvottamaTitle: 'ವಿಷ್ಣು ಸರ್ವೋತ್ತಮತ್ವ',
+  vishnuSarvottamaDesc: 'ಶ್ರೀ ವಿಷ್ಣು (ನಾರಾಯಣ) ಅನಂತ ಕಲ್ಯಾಣ ಗುಣಗಳೊಂದಿಗೆ ಸರ್ವೋಚ್ಚ, ಸ್ವತಂತ್ರ ಪರಮಾತ್ಮ',
+  keyWorksTitle: 'ಪ್ರಮುಖ ಗ್ರಂಥಗಳು (ಸರ್ವಮೂಲ ಗ್ರಂಥ)',
+  biographyTitle: 'ಜೀವನಚರಿತ್ರೆ',
+  biographyText: `ಆಸ್ತಿಕ ಸಂಪ್ರದಾಯಗಳಲ್ಲಿ, ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು ಗೌರವದ ಪ್ರಮುಖ ಸ್ಥಾನವನ್ನು ಹೊಂದಿದ್ದಾರೆ. ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರ ಮಹಿಮೆಯನ್ನು ನಾರಾಯಣ ಪಂಡಿತರ ಸುಮಧ್ವವಿಜಯದಲ್ಲಿ ಚೆನ್ನಾಗಿ ಕೊಂಡಾಡಲಾಗಿದೆ.
+
+ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು ವಾಯು ದೇವರ ಮೂರನೇ ಅವತಾರವೆಂದು ಪರಿಗಣಿಸಲಾಗಿದೆ. ಕರ್ನಾಟಕದ ಉಡುಪಿ ಜಿಲ್ಲೆಯ ಪವಿತ್ರ ಪಾಜಕದಲ್ಲಿ ಮಧ್ಯಗೇಹಭಟ್ಟ ಮತ್ತು ವೇದಾವತಿ ದಂಪತಿಗಳಿಗೆ ಜನಿಸಿದರು. ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು ಶ್ರೀ ಅಚ್ಯುತಪ್ರೇಕ್ಷತೀರ್ಥರಿಂದ ಸನ್ಯಾಸಾಶ್ರಮವನ್ನು ಸ್ವೀಕರಿಸಿದರು.
+
+ಅವರು ಬಾಲ್ಯ ಮತ್ತು ಯೌವನದಲ್ಲಿ ಅನೇಕ ಪವಾಡಗಳನ್ನು ಮಾಡಿದರು. ಊರ್ಧ್ವಬದರಿಗೆ ಹೋಗಿ ಶ್ರೀ ವೇದವ್ಯಾಸ ಮತ್ತು ನಾರಾಯಣರ ಪವಿತ್ರ ದರ್ಶನವನ್ನು ಪಡೆದ ಮೊದಲಿಗರು. 'ಸರ್ವಮೂಲ' ಎಂದು ಪ್ರಸಿದ್ಧವಾದ 37 ಗ್ರಂಥಗಳನ್ನು ಬರೆದರು.
+
+ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು ಉಡುಪಿಯಲ್ಲಿ ಪ್ರತ್ಯೇಕ ಮಠವನ್ನು ಸ್ಥಾಪಿಸಿ ಶ್ರೀ ಕೃಷ್ಣನ ಸಾಲಿಗ್ರಾಮ ಮೂರ್ತಿಯನ್ನು ಪ್ರತಿಷ್ಠಾಪಿಸಿದರು. ಎಂಟು ಪ್ರಸಿದ್ಧ ಸನ್ಯಾಸಿಗಳನ್ನು ನಾಮಕರಣ ಮಾಡಿ ಶ್ರೀ ಕೃಷ್ಣನ ಪೂಜೆ ಮತ್ತು ಸಿದ್ಧಾಂತ ಪ್ರಚಾರವನ್ನು ಅವರಿಗೆ ವಹಿಸಿದರು. ಹೀಗೆ ಅಷ್ಟಮಠಗಳು ಸ್ಥಾಪನೆಯಾದವು.`,
+  legacyTitle: 'ಪರಂಪರೆ ಮತ್ತು ಪ್ರಭಾವ',
+  legacyText: 'ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು ದ್ವೈತ ತತ್ವಶಾಸ್ತ್ರವನ್ನು ಸಂರಕ್ಷಿಸಲು ಮತ್ತು ಪ್ರಚಾರ ಮಾಡಲು ಉಡುಪಿಯಲ್ಲಿ ಎಂಟು ಮಠಗಳನ್ನು ಸ್ಥಾಪಿಸಿದರು. ಅವರ ನೇರ ಶಿಷ್ಯರು ಕರ್ನಾಟಕದಾದ್ಯಂತ ಹಲವಾರು ಮಠಗಳನ್ನು ಸ್ಥಾಪಿಸಿ ಅವರ ಬೋಧನೆಗಳನ್ನು ಮುಂದುವರಿಸಿದರು. ಸೋದೆ ವಾದಿರಾಜ ಮಠವು ಈ ಪವಿತ್ರ ಪರಂಪರೆಯ ಮೂಲಕ ತನ್ನ ವಂಶವನ್ನು ಹೊಂದಿದೆ, ಶ್ರೀ ವಾದಿರಾಜತೀರ್ಥರು ಈ ಸಂಪ್ರದಾಯದ ಅತ್ಯಂತ ವಿಖ್ಯಾತ ಸಂತರಲ್ಲಿ ಒಬ್ಬರು.',
+  granthasLabel: 'ಗ್ರಂಥಗಳು',
+  udupiMathasLabel: 'ಉಡುಪಿ ಮಠಗಳು',
+  yearsLegacyLabel: 'ವರ್ಷಗಳ ಪರಂಪರೆ',
+};
+
+export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ language = 'en', onReadMore }) => {
+  const isKannada = language === 'kn';
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Hero Section */}
-      <View style={styles.heroSection}>
-        <View style={styles.photoFrame}>
-          {madhwacharyaInfo.photo ? (
-            <Image 
-              source={{ uri: madhwacharyaInfo.photo }} 
-              style={styles.heroPhoto} 
-              resizeMode="cover" 
-            />
-          ) : (
-            <View style={styles.photoPlaceholder}>
-              <Icon name="hands-pray" size={48} color="#D4AF37" />
-              <Text style={styles.placeholderText}>Sri Madhwacharya</Text>
+      {/* Full-Tile Hero Section */}
+      <Animated.View entering={FadeIn.duration(600)} style={styles.heroContainer}>
+        <ImageBackground 
+          source={MadhwacharyaImage} 
+          style={styles.heroImage}
+          resizeMode="cover"
+        >
+          <LinearGradient
+            colors={['transparent', 'rgba(0,0,0,0.3)', 'rgba(58, 42, 30, 0.95)']}
+            locations={[0, 0.5, 1]}
+            style={styles.heroGradient}
+          >
+            <View style={styles.heroContent}>
+              <View style={styles.incarnationBadge}>
+                <Icon name="om" size={14} color="#D4AF37" />
+                <Text style={styles.incarnationText}>
+                  {isKannada ? kannadaContent.incarnationLabel : 'Mukhya Prana Avatara'}
+                </Text>
+              </View>
+              
+              <Text style={styles.heroTitle}>
+                {isKannada ? madhwacharyaInfo.nameKannada : madhwacharyaInfo.name}
+              </Text>
+              {!isKannada && Boolean(madhwacharyaInfo.nameKannada) && (
+                <Text style={styles.heroTitleKannada}>{madhwacharyaInfo.nameKannada}</Text>
+              )}
+              
+              <View style={styles.lifespanRow}>
+                <Icon name="calendar-star" size={16} color="#D4AF37" />
+                <Text style={styles.lifespanText}>
+                  {madhwacharyaInfo.birthYear} - {madhwacharyaInfo.mahasamadhi}
+                </Text>
+              </View>
+              
+              <Text style={styles.heroPhilosophy}>
+                {isKannada ? kannadaContent.founderLabel : 'Founder of Tatvavada (Dvaita Vedanta)'}
+              </Text>
             </View>
-          )}
-        </View>
-        
-        <Text style={styles.title}>{madhwacharyaInfo.name}</Text>
-        {Boolean(madhwacharyaInfo.nameKannada) && (
-          <Text style={styles.titleKannada}>{madhwacharyaInfo.nameKannada}</Text>
-        )}
-        
-        <View style={styles.lifespanBadge}>
-          <Text style={styles.lifespanText}>
-            {madhwacharyaInfo.birthYear} - {madhwacharyaInfo.mahasamadhi}
-          </Text>
-        </View>
-      </View>
+          </LinearGradient>
+        </ImageBackground>
+      </Animated.View>
 
       {/* Quick Facts */}
-      <View style={styles.factsGrid}>
+      <Animated.View entering={FadeInDown.duration(400).delay(100)} style={styles.factsGrid}>
         <View style={styles.factCard}>
           <Icon name="map-marker" size={20} color="#D4AF37" />
-          <Text style={styles.factLabel}>Birthplace</Text>
-          <Text style={styles.factValue}>{madhwacharyaInfo.birthPlace}</Text>
+          <Text style={styles.factLabel}>
+            {isKannada ? kannadaContent.birthplaceLabel : 'Birthplace'}
+          </Text>
+          <Text style={styles.factValue}>
+            {isKannada ? kannadaContent.birthplaceValue : madhwacharyaInfo.birthPlace}
+          </Text>
         </View>
         <View style={styles.factCard}>
           <Icon name="book-open-page-variant" size={20} color="#D4AF37" />
-          <Text style={styles.factLabel}>Philosophy</Text>
-          <Text style={styles.factValue}>{madhwacharyaInfo.philosophy}</Text>
+          <Text style={styles.factLabel}>
+            {isKannada ? kannadaContent.philosophyLabel : 'Philosophy'}
+          </Text>
+          <Text style={styles.factValue}>
+            {isKannada ? kannadaContent.philosophyValue : madhwacharyaInfo.philosophy}
+          </Text>
         </View>
         <View style={styles.factCard}>
           <Icon name="hands-pray" size={20} color="#D4AF37" />
-          <Text style={styles.factLabel}>Ashrama Guru</Text>
+          <Text style={styles.factLabel}>
+            {isKannada ? kannadaContent.asramaGuruLabel : 'Ashrama Guru'}
+          </Text>
           <Text style={styles.factValue}>{madhwacharyaInfo.asramaGuru}</Text>
         </View>
         <View style={styles.factCard}>
           <Icon name="om" size={20} color="#D4AF37" />
-          <Text style={styles.factLabel}>Incarnation</Text>
-          <Text style={styles.factValue}>Mukhya Prana</Text>
+          <Text style={styles.factLabel}>
+            {isKannada ? 'ಅವತಾರ' : 'Incarnation'}
+          </Text>
+          <Text style={styles.factValue}>
+            {isKannada ? kannadaContent.incarnationValue : 'Mukhya Prana'}
+          </Text>
         </View>
-      </View>
+      </Animated.View>
 
       {/* Tatvavada Philosophy Section */}
-      <View style={styles.section}>
+      <Animated.View entering={FadeInDown.duration(400).delay(200)} style={styles.section}>
         <View style={styles.sectionHeader}>
           <Icon name="om" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>Tatvavada Philosophy</Text>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.tatvavadaTitle : 'Tatvavada Philosophy'}
+          </Text>
         </View>
         <Text style={styles.sectionText}>
-          Sri Madhwacharya established the Tatvavada (Dvaita) school of philosophy, 
+          {isKannada ? kannadaContent.tatvavadaDesc : `Sri Madhwacharya established the Tatvavada (Dvaita) school of philosophy, 
           which emphasizes the eternal distinction between the individual soul (Jiva), 
           the Supreme Being (Vishnu), and the material world (Prakriti). This realistic 
-          pluralism stands as one of the three major schools of Vedanta philosophy.
+          pluralism stands as one of the three major schools of Vedanta philosophy.`}
         </Text>
         
         <View style={styles.philosophyHighlights}>
           <View style={styles.highlightItem}>
-            <Text style={styles.highlightTitle}>Five-fold Difference (Pancha Bheda)</Text>
+            <Text style={styles.highlightTitle}>
+              {isKannada ? kannadaContent.panchaBhedaTitle : 'Five-fold Difference (Pancha Bheda)'}
+            </Text>
             <Text style={styles.highlightText}>
-              Eternal distinction between Jiva-Ishwara, Jiva-Jiva, Jiva-Jada, Ishwara-Jada, and Jada-Jada
+              {isKannada ? kannadaContent.panchaBhedaDesc : 'Eternal distinction between Jiva-Ishwara, Jiva-Jiva, Jiva-Jada, Ishwara-Jada, and Jada-Jada'}
             </Text>
           </View>
           <View style={styles.highlightItem}>
-            <Text style={styles.highlightTitle}>Vishnu Sarvottamatva</Text>
+            <Text style={styles.highlightTitle}>
+              {isKannada ? kannadaContent.vishnuSarvottamaTitle : 'Vishnu Sarvottamatva'}
+            </Text>
             <Text style={styles.highlightText}>
-              Lord Vishnu (Narayana) is the supreme, independent being with infinite auspicious qualities
+              {isKannada ? kannadaContent.vishnuSarvottamaDesc : 'Lord Vishnu (Narayana) is the supreme, independent being with infinite auspicious qualities'}
             </Text>
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       {/* Key Works */}
       {madhwacharyaInfo.keyWorks && madhwacharyaInfo.keyWorks.length > 0 && (
-        <View style={styles.section}>
+        <Animated.View entering={FadeInDown.duration(400).delay(300)} style={styles.section}>
           <View style={styles.sectionHeader}>
             <Icon name="script-text" size={20} color="#922B3E" />
-            <Text style={styles.sectionTitle}>Key Works (Sarva Moola Grantha)</Text>
+            <Text style={styles.sectionTitle}>
+              {isKannada ? kannadaContent.keyWorksTitle : 'Key Works (Sarva Moola Grantha)'}
+            </Text>
           </View>
           
           <View style={styles.worksGrid}>
@@ -108,49 +185,61 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ onRead
               </View>
             ))}
           </View>
-        </View>
+        </Animated.View>
       )}
 
       {/* Biography */}
-      <View style={styles.section}>
+      <Animated.View entering={FadeInDown.duration(400).delay(400)} style={styles.section}>
         <View style={styles.sectionHeader}>
           <Icon name="book-open-variant" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>Biography</Text>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.biographyTitle : 'Biography'}
+          </Text>
         </View>
-        <Text style={styles.biographyText}>{madhwacharyaInfo.description}</Text>
-      </View>
+        <Text style={styles.biographyText}>
+          {isKannada ? kannadaContent.biographyText : madhwacharyaInfo.description}
+        </Text>
+      </Animated.View>
 
       {/* Influence */}
-      <View style={styles.section}>
+      <Animated.View entering={FadeInDown.duration(400).delay(500)} style={styles.section}>
         <View style={styles.sectionHeader}>
           <Icon name="star-four-points" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>Legacy & Influence</Text>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.legacyTitle : 'Legacy & Influence'}
+          </Text>
         </View>
         <Text style={styles.sectionText}>
-          Sri Madhwacharya established eight mathas in Udupi to preserve and propagate 
+          {isKannada ? kannadaContent.legacyText : `Sri Madhwacharya established eight mathas in Udupi to preserve and propagate 
           Dvaita philosophy. His direct disciples carried forward his teachings, establishing 
           numerous mathas across Karnataka. The Sode Vadiraja Matha traces its lineage through 
           this sacred parampara, with Sri Vadirajatirtha being one of the most celebrated saints 
-          in this tradition.
+          in this tradition.`}
         </Text>
         
         <View style={styles.statsBanner}>
           <View style={styles.statItem}>
             <Text style={styles.statNumber}>37+</Text>
-            <Text style={styles.statLabel}>Granthas</Text>
+            <Text style={styles.statLabel}>
+              {isKannada ? kannadaContent.granthasLabel : 'Granthas'}
+            </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <Text style={styles.statNumber}>8</Text>
-            <Text style={styles.statLabel}>Udupi Mathas</Text>
+            <Text style={styles.statLabel}>
+              {isKannada ? kannadaContent.udupiMathasLabel : 'Udupi Mathas'}
+            </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <Text style={styles.statNumber}>800+</Text>
-            <Text style={styles.statLabel}>Years of Legacy</Text>
+            <Text style={styles.statLabel}>
+              {isKannada ? kannadaContent.yearsLegacyLabel : 'Years of Legacy'}
+            </Text>
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       <View style={styles.bottomPadding} />
     </ScrollView>
@@ -162,38 +251,70 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFEF7',
   },
-  heroSection: {
-    alignItems: 'center',
-    paddingVertical: 32,
-    paddingHorizontal: 20,
-    backgroundColor: '#FFF9E8',
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-  },
-  photoFrame: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
+  heroContainer: {
+    width: '100%',
+    height: HERO_HEIGHT,
     overflow: 'hidden',
-    borderWidth: 5,
-    borderColor: '#D4AF37',
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 6,
   },
-  heroPhoto: {
+  heroImage: {
     width: '100%',
     height: '100%',
   },
-  photoPlaceholder: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#F5EFE0',
-    justifyContent: 'center',
+  heroGradient: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: 20,
+    paddingBottom: 28,
+  },
+  heroContent: {
+    alignItems: 'flex-start',
+  },
+  incarnationBadge: {
+    flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: 'rgba(212, 175, 55, 0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.5)',
+    marginBottom: 12,
+    gap: 6,
+  },
+  incarnationText: {
+    color: '#D4AF37',
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.3,
+  },
+  heroTitle: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+  },
+  heroTitleKannada: {
+    fontSize: 20,
+    color: 'rgba(255,255,255,0.85)',
+    marginTop: 4,
+    fontWeight: '400',
+  },
+  lifespanRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+    gap: 8,
+  },
+  lifespanText: {
+    color: '#D4AF37',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  heroPhilosophy: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 14,
+    marginTop: 10,
+    fontStyle: 'italic',
   },
   placeholderEmoji: {
     fontSize: 48,
@@ -203,29 +324,6 @@ const styles = StyleSheet.create({
     color: '#6B5344',
     marginTop: 4,
     textAlign: 'center',
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: '#3A2A1E',
-    textAlign: 'center',
-  },
-  titleKannada: {
-    fontSize: 18,
-    color: '#6B5344',
-    marginTop: 4,
-  },
-  lifespanBadge: {
-    marginTop: 16,
-    backgroundColor: '#922B3E',
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  lifespanText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '600',
   },
   factsGrid: {
     flexDirection: 'row',
@@ -338,9 +436,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     alignItems: 'center',
     marginTop: 16,
-    backgroundColor: '#922B3E',
+    backgroundColor: '#FFF9E8',
     padding: 16,
     borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#D4AF37',
   },
   statItem: {
     alignItems: 'center',
@@ -348,18 +448,18 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#D4AF37',
   },
   statLabel: {
     fontSize: 10,
-    color: '#FFD4DC',
+    color: '#8B7355',
     textTransform: 'uppercase',
     marginTop: 2,
   },
   statDivider: {
     width: 1,
     height: 30,
-    backgroundColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: '#E8E0D0',
   },
   bottomPadding: {
     height: 40,
