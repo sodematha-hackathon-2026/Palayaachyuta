@@ -6,15 +6,12 @@ import {
   StyleSheet,
   StatusBar,
   ScrollView,
-  Dimensions,
   ActivityIndicator,
   Alert,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Stotra, StotraLanguage } from '@/types';
 import { downloadManager } from '@/services/downloadManager';
-
-const { width } = Dimensions.get('window');
 
 export const StotraDetailScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -23,7 +20,7 @@ export const StotraDetailScreen: React.FC = () => {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(2849); // 47:29 in seconds
+  const [duration] = useState(2849); // 47:29 in seconds
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [isLooping, setIsLooping] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<StotraLanguage>('kannada');
@@ -273,7 +270,7 @@ export const StotraDetailScreen: React.FC = () => {
             </TouchableOpacity>
           )}
           {isDownloading && (
-            <ActivityIndicator size="small" color="#922B3E" />
+            <ActivityIndicator size="small" color="#D4AF37" />
           )}
           <View style={styles.textSizeControls}>
             <TouchableOpacity onPress={decreaseTextSize} style={styles.textSizeButton}>
@@ -355,14 +352,14 @@ const styles = StyleSheet.create({
   },
   downloadHeaderIcon: {
     fontSize: 22,
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   deleteHeaderButton: {
     padding: 8,
   },
   deleteHeaderIcon: {
     fontSize: 20,
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   downloadingContainer: {
     flexDirection: 'row',
@@ -372,7 +369,7 @@ const styles = StyleSheet.create({
   },
   downloadProgressText: {
     fontSize: 12,
-    color: '#922B3E',
+    color: '#D4AF37',
     fontWeight: '600',
   },
   textSizeControls: {
@@ -415,8 +412,8 @@ const styles = StyleSheet.create({
     borderColor: '#E8E0D0',
   },
   languageButtonActive: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   languageText: {
     fontSize: 14,
@@ -451,10 +448,10 @@ const styles = StyleSheet.create({
   },
   playIcon: {
     fontSize: 36,
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   activeControl: {
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   progressContainer: {
     flexDirection: 'row',
@@ -496,7 +493,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     borderRadius: 2,
   },
   contentContainer: {

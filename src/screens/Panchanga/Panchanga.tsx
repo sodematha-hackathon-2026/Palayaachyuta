@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import {
   Dimensions,
   Image,
@@ -10,15 +10,22 @@ import {
   StyleSheet,
   Text,
   View,
+  FlatList,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 import { getPanchangaForDate } from '@/data/mockData';
 
 const SodeLogo = require('../../../assets/logo.png');
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const DATE_ITEM_SIZE = 52;
-const ARC_RADIUS = SCREEN_WIDTH * 0.45;
+const DATE_ITEM_WIDTH = 56;
+const ITEM_SPACING = 8;
+
+const WEEKDAYS_FULL_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_FULL_KN = ['ಭಾನು', 'ಸೋಮ', 'ಮಂಗಳ', 'ಬುಧ', 'ಗುರು', 'ಶುಕ್ರ', 'ಶನಿ'];
 
 const WEEKDAYS_KN = ['ಭಾ', 'ಸೋ', 'ಮಂ', 'ಬು', 'ಗು', 'ಶು', 'ಶ'];
 const WEEKDAYS_EN = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -30,30 +37,6 @@ const MONTHS_EN = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
-
-// Calculate position on arc for each item
-const getArcPosition = (index: number, selectedIndex: number) => {
-  const offset = index - selectedIndex;
-  const maxOffset = 3;
-  
-  // Clamp offset to visible range
-  const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, offset));
-  
-  // Angle spread: items spread across 120 degrees (-60 to +60)
-  const angle = (clampedOffset / maxOffset) * 60; // degrees from center
-  const angleRad = (angle * Math.PI) / 180;
-  
-  // Calculate x and y position on arc
-  const x = Math.sin(angleRad) * ARC_RADIUS;
-  const y = (1 - Math.cos(angleRad)) * ARC_RADIUS * 0.35; // Flattened arc
-  
-  // Scale and opacity based on distance from center
-  const distanceFactor = Math.abs(clampedOffset) / maxOffset;
-  const scale = 1.1 - distanceFactor * 0.3;
-  const opacity = 1 - distanceFactor * 0.5;
-  
-  return { x, y, scale, opacity, isVisible: Math.abs(offset) <= maxOffset };
-};
 
 // Panchanga Table Cell
 interface TableCellProps {
@@ -70,8 +53,13 @@ const TableCell: React.FC<TableCellProps> = ({ label, value, isLeft }) => (
 );
 
 export const Panchanga = () => {
+  const navigation = useNavigation<any>();
   const [language, setLanguage] = useState<'en' | 'kn'>('en');
   const [showMonthView, setShowMonthView] = useState(false);
+  
+  const openDrawer = () => {
+    navigation.openDrawer();
+  };
   
   const today = useMemo(() => new Date(), []);
   const [viewMonth, setViewMonth] = useState(today.getMonth());
@@ -99,6 +87,20 @@ export const Panchanga = () => {
   const selectedDate = monthDates[selectedIndex] || today;
   const selectedPanchanga = useMemo(() => getPanchangaForDate(selectedDate), [selectedDate]);
 
+  // Ref for the date carousel FlatList
+  const dateListRef = useRef<FlatList>(null);
+
+  // Reset to current date when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      // Reset to today when page is focused
+      const currentDate = new Date();
+      setViewMonth(currentDate.getMonth());
+      setViewYear(currentDate.getFullYear());
+      setSelectedIndex(currentDate.getDate() - 1);
+    }, [])
+  );
+
   // Reset selected index when month changes
   useEffect(() => {
     if (viewMonth === today.getMonth() && viewYear === today.getFullYear()) {
@@ -107,6 +109,24 @@ export const Panchanga = () => {
       setSelectedIndex(0);
     }
   }, [viewMonth, viewYear, today]);
+
+  // Scroll to selected index when it changes
+  useEffect(() => {
+    if (dateListRef.current && monthDates.length > 0) {
+      const offset = selectedIndex * (DATE_ITEM_WIDTH + ITEM_SPACING);
+      dateListRef.current.scrollToOffset({ offset, animated: true });
+    }
+  }, [selectedIndex, monthDates.length]);
+
+  // Handle scroll end to snap to nearest date
+  const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const newIndex = Math.round(offsetX / (DATE_ITEM_WIDTH + ITEM_SPACING));
+    const clampedIndex = Math.max(0, Math.min(monthDates.length - 1, newIndex));
+    if (clampedIndex !== selectedIndex) {
+      setSelectedIndex(clampedIndex);
+    }
+  }, [selectedIndex, monthDates.length]);
 
   const isToday = useCallback((date: Date) => {
     return (
@@ -173,12 +193,13 @@ export const Panchanga = () => {
       
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>
-            {language === 'kn' ? 'ಪಂಚಾಂಗ' : 'Panchanga'}
-          </Text>
-          <View style={styles.goldenAccent} />
-        </View>
+        <Pressable onPress={openDrawer} style={styles.menuButton}>
+          <Icon name="menu" size={24} color="#4A3728" />
+        </Pressable>
+        
+        <Text style={styles.headerTitle}>
+          {language === 'kn' ? 'ಪಂಚಾಂಗ' : 'Panchanga'}
+        </Text>
         
         <View style={styles.headerRight}>
           <View style={styles.languageToggle}>
@@ -312,71 +333,91 @@ export const Panchanga = () => {
         </View>
       </ScrollView>
 
-      {/* Bottom Arc Date Carousel */}
-      <View style={styles.arcContainer}>
-        {/* Arc background - golden curved shelf */}
-        <View style={styles.arcShelf} />
-        
-        {/* Navigation arrows */}
+      {/* Bottom Date Carousel Spinner */}
+      <View style={styles.carouselContainer}>
+        {/* Left navigation arrow */}
         <Pressable 
-          style={[styles.arcNavButton, styles.arcNavLeft]}
-          onPress={() => setSelectedIndex(Math.max(0, selectedIndex - 1))}
+          onPress={() => setSelectedIndex(prev => Math.max(0, prev - 1))}
+          style={[styles.carouselNavBtn, styles.carouselNavLeft]}
+          disabled={selectedIndex === 0}
         >
-          <Icon name="chevron-left" size={28} color="#8B7355" />
+          <Icon name="chevron-left" size={24} color={selectedIndex === 0 ? '#D4C4B0' : '#4A3728'} />
         </Pressable>
-        
-        <Pressable 
-          style={[styles.arcNavButton, styles.arcNavRight]}
-          onPress={() => setSelectedIndex(Math.min(monthDates.length - 1, selectedIndex + 1))}
-        >
-          <Icon name="chevron-right" size={28} color="#8B7355" />
-        </Pressable>
-        
-        {/* Date items positioned on arc */}
-        <View style={styles.arcItemsContainer}>
-          {monthDates.map((date, index) => {
-            const { x, y, scale, opacity, isVisible } = getArcPosition(index, selectedIndex);
-            if (!isVisible) {return null;}
-            
-            const isTodayDate = isToday(date);
-            const isSelectedDate = index === selectedIndex;
-            const hasEvent = date.getDate() === 20;
-            
-            return (
-              <Pressable
-                key={date.toISOString()}
-                onPress={() => setSelectedIndex(index)}
-                style={[
-                  styles.arcDateItem,
-                  {
-                    transform: [
-                      { translateX: x },
-                      { translateY: y },
-                      { scale },
-                    ],
-                    opacity,
-                    zIndex: isSelectedDate ? 10 : 5 - Math.abs(index - selectedIndex),
-                  },
-                  isSelectedDate && styles.arcDateItemSelected,
-                  isTodayDate && !isSelectedDate && styles.arcDateItemToday,
-                ]}
-              >
-                <Text style={[
-                  styles.arcDateNumber,
-                  isSelectedDate && styles.arcDateTextSelected,
-                ]}>
-                  {date.getDate()}
-                </Text>
-                {hasEvent && (
-                  <View style={[
-                    styles.eventDot,
-                    isSelectedDate && styles.eventDotSelected,
-                  ]} />
-                )}
-              </Pressable>
-            );
-          })}
+
+        {/* Date carousel wheel */}
+        <View style={styles.carouselWrapper}>
+          <FlatList
+            ref={dateListRef}
+            data={monthDates}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={DATE_ITEM_WIDTH + ITEM_SPACING}
+            decelerationRate="fast"
+            contentContainerStyle={styles.carouselContent}
+            onMomentumScrollEnd={handleScrollEnd}
+            getItemLayout={(_, index) => ({
+              length: DATE_ITEM_WIDTH + ITEM_SPACING,
+              offset: (DATE_ITEM_WIDTH + ITEM_SPACING) * index,
+              index,
+            })}
+            keyExtractor={(item) => item.toISOString()}
+            renderItem={({ item: date, index }) => {
+              const isTodayDate = isToday(date);
+              const isSelectedDate = index === selectedIndex;
+              const distance = Math.abs(index - selectedIndex);
+              const hasEvent = date.getDate() === 20;
+              
+              // Calculate scale and opacity based on distance from center
+              const scale = isSelectedDate ? 1.15 : Math.max(0.75, 1 - distance * 0.1);
+              const opacity = isSelectedDate ? 1 : Math.max(0.4, 1 - distance * 0.2);
+              
+              return (
+                <Pressable
+                  onPress={() => setSelectedIndex(index)}
+                  style={[
+                    styles.dateItem,
+                    {
+                      transform: [{ scale }],
+                      opacity,
+                    },
+                    isSelectedDate && styles.dateItemSelected,
+                    isTodayDate && !isSelectedDate && styles.dateItemToday,
+                  ]}
+                >
+                  <Text style={[
+                    styles.dateDayName,
+                    isSelectedDate && styles.dateTextSelected,
+                  ]}>
+                    {language === 'kn' 
+                      ? WEEKDAYS_FULL_KN[date.getDay()]?.slice(0, 2) 
+                      : WEEKDAYS_FULL_EN[date.getDay()]}
+                  </Text>
+                  <Text style={[
+                    styles.dateNumber,
+                    isSelectedDate && styles.dateTextSelected,
+                  ]}>
+                    {date.getDate()}
+                  </Text>
+                  {hasEvent && (
+                    <View style={[
+                      styles.eventDot,
+                      isSelectedDate && styles.eventDotSelected,
+                    ]} />
+                  )}
+                </Pressable>
+              );
+            }}
+          />
         </View>
+
+        {/* Right navigation arrow */}
+        <Pressable 
+          onPress={() => setSelectedIndex(prev => Math.min(monthDates.length - 1, prev + 1))}
+          style={[styles.carouselNavBtn, styles.carouselNavRight]}
+          disabled={selectedIndex === monthDates.length - 1}
+        >
+          <Icon name="chevron-right" size={24} color={selectedIndex === monthDates.length - 1 ? '#D4C4B0' : '#4A3728'} />
+        </Pressable>
       </View>
 
       {/* Month View Modal */}
@@ -476,19 +517,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
+    backgroundColor: '#FFFCF5',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E6D3',
   },
-  headerLeft: {},
+  menuButton: {
+    padding: 8,
+  },
   headerTitle: {
-    fontSize: 26,
+    fontSize: 20,
     fontWeight: '700',
     color: '#4A3728',
-  },
-  goldenAccent: {
-    width: 40,
-    height: 3,
-    backgroundColor: '#D4AF37',
-    borderRadius: 2,
-    marginTop: 4,
   },
   headerRight: {
     flexDirection: 'row',
@@ -654,96 +693,91 @@ const styles = StyleSheet.create({
     color: '#8B7355',
   },
   
-  // Arc Container
-  arcContainer: {
-    height: 160,
-    position: 'relative',
-    overflow: 'visible',
-  },
-  arcShelf: {
-    position: 'absolute',
-    bottom: -80,
-    left: -50,
-    right: -50,
-    height: 200,
-    backgroundColor: '#E8D48A',
-    borderTopLeftRadius: 1000,
-    borderTopRightRadius: 1000,
-    shadowColor: '#4A3728',
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 10,
-  },
-  arcNavButton: {
-    position: 'absolute',
-    top: 45,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  // Date Carousel Spinner
+  carouselContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#FFF9E8',
+    paddingVertical: 16,
+    paddingHorizontal: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E8D48A',
+  },
+  carouselNavBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 20,
     shadowColor: '#4A3728',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+    borderWidth: 1,
+    borderColor: '#E8D48A',
   },
-  arcNavLeft: {
-    left: 20,
+  carouselNavLeft: {
+    marginRight: 4,
   },
-  arcNavRight: {
-    right: 20,
+  carouselNavRight: {
+    marginLeft: 4,
   },
-  arcItemsContainer: {
-    position: 'absolute',
-    top: 20,
-    left: 0,
-    right: 0,
-    height: 100,
-    alignItems: 'center',
+  carouselWrapper: {
+    flex: 1,
+    height: 80,
     justifyContent: 'center',
   },
-  arcDateItem: {
-    position: 'absolute',
-    width: DATE_ITEM_SIZE,
-    height: DATE_ITEM_SIZE,
-    borderRadius: DATE_ITEM_SIZE / 2,
+  carouselContent: {
+    paddingHorizontal: (SCREEN_WIDTH - DATE_ITEM_WIDTH - 100) / 2,
+    alignItems: 'center',
+  },
+  dateItem: {
+    width: DATE_ITEM_WIDTH,
+    height: 68,
+    marginHorizontal: ITEM_SPACING / 2,
+    borderRadius: 14,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#4A3728',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
-    borderWidth: 1.5,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+    borderWidth: 1,
     borderColor: '#E8D48A',
   },
-  arcDateItemSelected: {
+  dateItemSelected: {
     backgroundColor: '#D4AF37',
     borderColor: '#D4AF37',
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.15,
     elevation: 4,
   },
-  arcDateItemToday: {
-    borderWidth: 3,
+  dateItemToday: {
+    borderWidth: 2,
     borderColor: '#D4AF37',
     backgroundColor: '#FFF9E8',
   },
-  arcDateNumber: {
-    fontSize: 16,
-    color: '#4A3728',
-    fontWeight: '600',
+  dateDayName: {
+    fontSize: 11,
+    color: '#8B7355',
+    fontWeight: '500',
+    marginBottom: 2,
+    textTransform: 'uppercase',
   },
-  arcDateTextSelected: {
+  dateNumber: {
+    fontSize: 18,
+    color: '#4A3728',
+    fontWeight: '700',
+  },
+  dateTextSelected: {
     color: '#FFFFFF',
   },
   eventDot: {
     position: 'absolute',
-    bottom: 4,
+    bottom: 6,
     width: 5,
     height: 5,
     borderRadius: 3,

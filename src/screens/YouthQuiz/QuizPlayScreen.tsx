@@ -214,7 +214,7 @@ const QuizPlayScreen = ({ navigation }: { navigation: any }) => {
     } else {
       resultMessage = 'Try Again!';
       resultIcon = 'refresh';
-      resultColor = '#922B3E';
+      resultColor = '#C97B2A';
     }
 
     return (

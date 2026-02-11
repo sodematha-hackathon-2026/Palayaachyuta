@@ -60,8 +60,7 @@ export const SocialMediaBar: React.FC<SocialMediaBarProps> = ({ links }) => {
             style={[styles.linkButton, { backgroundColor: getPlatformColor(link.platform) }]}
             onPress={() => handlePress(link.url)}
           >
-            <Icon name={getPlatformIconName(link.platform)} size={18} color="#FFF" />
-            <Text style={styles.handle}>{link.handle}</Text>
+            <Icon name={getPlatformIconName(link.platform)} size={22} color="#FFF" />
           </Pressable>
         ))}
       </View>
@@ -90,27 +89,20 @@ const styles = StyleSheet.create({
   },
   linksRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 10,
+    gap: 16,
   },
   linkButton: {
-    flexDirection: 'row',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    minWidth: 100,
     justifyContent: 'center',
-  },
-  icon: {
-    fontSize: 14,
-    marginRight: 6,
-  },
-  handle: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '600',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
   },
 });
 

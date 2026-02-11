@@ -5,24 +5,39 @@ import { createStackNavigator } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { Home, Panchanga, HistoryScreen, ProfileScreen } from '@/screens';
-import { StotraListScreen, StotraDetailScreen } from '@/screens/Stotra';
+import { StotraListScreen, StotraDetailScreen, StotraPlayerScreen } from '@/screens/Stotra';
+import { 
+  LibraryScreen, 
+  PublicationDetailScreen, 
+  PravachanaPlayerScreen,
+  PravachanaListScreen,
+  PublicationsListScreen,
+  ReferenceListScreen,
+} from '@/screens/Library';
 
-// Stotra Stack Navigator
-const StotraStack = createStackNavigator();
+// Library Stack Navigator (includes Stotras)
+const LibraryStack = createStackNavigator();
 
-const StotraStackNavigator = () => {
+const LibraryStackNavigator = () => {
   return (
-    <StotraStack.Navigator screenOptions={{ headerShown: false }}>
-      <StotraStack.Screen name="StotraList" component={StotraListScreen} />
-      <StotraStack.Screen name="StotraDetail" component={StotraDetailScreen} />
-    </StotraStack.Navigator>
+    <LibraryStack.Navigator screenOptions={{ headerShown: false }}>
+      <LibraryStack.Screen name="LibraryMain" component={LibraryScreen} />
+      <LibraryStack.Screen name="StotraList" component={StotraListScreen} />
+      <LibraryStack.Screen name="StotraDetail" component={StotraDetailScreen} />
+      <LibraryStack.Screen name="StotraPlayer" component={StotraPlayerScreen} />
+      <LibraryStack.Screen name="PravachanaList" component={PravachanaListScreen} />
+      <LibraryStack.Screen name="PravachanaPlayer" component={PravachanaPlayerScreen} />
+      <LibraryStack.Screen name="PublicationsList" component={PublicationsListScreen} />
+      <LibraryStack.Screen name="ReferenceList" component={ReferenceListScreen} />
+      <LibraryStack.Screen name="PublicationDetail" component={PublicationDetailScreen} />
+    </LibraryStack.Navigator>
   );
 };
 
 type TabParamList = {
   HomeTab: undefined;
   PanchangaTab: undefined;
-  StotraTab: undefined;
+  LibraryTab: undefined;
   HistoryTab: undefined;
   ProfileTab: undefined;
 };
@@ -32,7 +47,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const TAB_ICONS: Record<string, string> = {
   HomeTab: 'home',
   PanchangaTab: 'calendar-month',
-  StotraTab: 'script-text',
+  LibraryTab: 'book-open-blank-variant',
   HistoryTab: 'book-open-page-variant',
   ProfileTab: 'account',
 };
@@ -68,9 +83,9 @@ export const BottomTabNavigator = () => {
         options={{ tabBarLabel: 'Panchanga' }}
       />
       <Tab.Screen 
-        name="StotraTab" 
-        component={StotraStackNavigator}
-        options={{ tabBarLabel: 'Stotras' }}
+        name="LibraryTab" 
+        component={LibraryStackNavigator}
+        options={{ tabBarLabel: 'Library' }}
       />
       <Tab.Screen 
         name="HistoryTab" 

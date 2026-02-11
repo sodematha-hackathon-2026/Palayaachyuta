@@ -62,6 +62,22 @@ export interface StotraVerse {
   sanskrit: string;
 }
 
+// Timed lyrics for synced playback
+export interface TimedLyricLine {
+  id: string;
+  startTime: number; // Start time in seconds
+  endTime: number; // End time in seconds
+  text: string; // Lyric text in current language
+  textKannada: string;
+  textEnglish: string;
+  textSanskrit: string;
+}
+
+export interface StotraWithLyrics extends Stotra {
+  timedLyrics?: TimedLyricLine[];
+  durationSeconds: number;
+}
+
 export interface Stotra {
   id: string;
   title: string;

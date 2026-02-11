@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   lineageName: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#922B3E',
+    color: '#D4AF37',
     textAlign: 'center',
     marginTop: 4,
   },
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   },
   mapButton: {
     marginTop: 12,
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 8,

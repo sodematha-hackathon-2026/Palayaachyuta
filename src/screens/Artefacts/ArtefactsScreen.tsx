@@ -55,7 +55,7 @@ const ArtefactsScreen = ({ navigation }: any) => {
   const getTypeColor = (type: string) => {
     switch (type) {
       case 'audio':
-        return '#922B3E';
+        return '#D4AF37';
       case 'pdf':
         return '#E74C3C';
       case 'text':
@@ -130,7 +130,7 @@ const ArtefactsScreen = ({ navigation }: any) => {
         <Icon 
           name={item.icon} 
           size={20} 
-          color={selectedCategory === item.id ? '#FFF' : '#922B3E'} 
+          color={selectedCategory === item.id ? '#FFF' : '#D4AF37'} 
         />
       </View>
       <Text style={[
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -340,8 +340,8 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   categoryCardActive: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   categoryIconContainer: {
     width: 40,

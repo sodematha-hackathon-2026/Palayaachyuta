@@ -51,7 +51,7 @@ export const FlashCarousel: React.FC<FlashCarouselProps> = ({
   const getTypeColor = (type: FlashUpdate['type']) => {
     switch (type) {
       case 'aradhana':
-        return '#922B3E';
+        return '#D4AF37';
       case 'festival':
         return '#D4AF37';
       case 'utsava':
@@ -115,17 +115,17 @@ export const FlashCarousel: React.FC<FlashCarouselProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 8,
+    marginVertical: 4,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    marginBottom: 8,
+    paddingHorizontal: 16,
+    marginBottom: 6,
   },
   headerText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: '#4A3728',
   },
@@ -136,47 +136,46 @@ const styles = StyleSheet.create({
     width: screenWidth - 48,
     marginRight: 12,
     backgroundColor: '#FFF9E8',
-    borderRadius: 10,
-    padding: 14,
-    borderLeftWidth: 4,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderLeftWidth: 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   message: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#3A2A1E',
-    lineHeight: 20,
-    marginBottom: 8,
+    lineHeight: 18,
+    flex: 1,
+    marginRight: 8,
   },
   typeBadge: {
-    alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 4,
   },
   typeText: {
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '700',
     color: '#FFFFFF',
   },
   pagination: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 10,
+    marginTop: 8,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: '#D4C4B0',
-    marginHorizontal: 4,
+    marginHorizontal: 3,
   },
   dotActive: {
     backgroundColor: '#D4AF37',
-    width: 20,
+    width: 16,
   },
 });
 

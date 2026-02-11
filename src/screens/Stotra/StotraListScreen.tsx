@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,31 +8,50 @@ import {
   StyleSheet,
   StatusBar,
   ActivityIndicator,
+  Image,
+  Pressable,
+  Animated,
+  Platform,
+  PermissionsAndroid,
+  Alert,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Stotra } from '@/types';
 import { stotraService } from '@/services/stotraService';
 import { downloadManager } from '@/services/downloadManager';
+import { demoStotraWithLyrics } from '@/data/stotraLyrics';
+
+const SodeLogo = require('../../../assets/logo.png');
 
 export const StotraListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [stotras, setStotras] = useState<Stotra[]>([]);
   const [loading, setLoading] = useState(true);
   const [downloadProgress, setDownloadProgress] = useState<{ [key: string]: number }>({});
+  const [isListening, setIsListening] = useState(false);
+  const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  const categories = ['Lakshmi Stotra', 'Mukhya Prana Stotra', 'Krishna Stotra', 'Vishnu Stotra', 'Dhyana Stotra'];
+  // Categories removed - all stotras are by Sri Vadiraja Tirtha
 
-  useEffect(() => {
-    loadStotras();
-  }, []);
+  const openDrawer = () => {
+    navigation.openDrawer();
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadStotras();
+    }, [])
+  );
 
   const loadStotras = async () => {
     try {
       setLoading(true);
       const allStotras = await stotraService.getAllStotras();
-      setStotras(allStotras);
+      // Add demo stotra with lyrics at the beginning
+      const stotrasWithDemo = [demoStotraWithLyrics as Stotra, ...allStotras.filter(s => s.id !== 'krishna-ashtakam')];
+      setStotras(stotrasWithDemo);
     } catch (error) {
       console.error('Error loading stotras:', error);
     } finally {
@@ -40,9 +59,73 @@ export const StotraListScreen: React.FC = () => {
     }
   };
 
+  // Voice search animation
+  useEffect(() => {
+    if (isListening) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulseAnim, {
+            toValue: 1.3,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+          Animated.timing(pulseAnim, {
+            toValue: 1,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
+    } else {
+      pulseAnim.setValue(1);
+    }
+  }, [isListening]);
+
+  const requestMicrophonePermission = async () => {
+    if (Platform.OS === 'android') {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+          {
+            title: 'Microphone Permission',
+            message: 'App needs access to your microphone for voice search',
+            buttonPositive: 'OK',
+          }
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const startVoiceSearch = async () => {
+    const hasPermission = await requestMicrophonePermission();
+    if (!hasPermission) {
+      Alert.alert('Permission Required', 'Microphone permission is needed for voice search.');
+      return;
+    }
+
+    setIsListening(true);
+    // In a real implementation, you would use react-native-voice or similar
+    // For demo, we'll simulate voice input after 2 seconds
+    setTimeout(() => {
+      setIsListening(false);
+      // Simulate voice recognition result
+      setSearchQuery('Krishna');
+      Alert.alert('Voice Search', 'Voice search feature will be connected to backend. Showing results for "Krishna"');
+    }, 2000);
+  };
+
+  const stopVoiceSearch = () => {
+    setIsListening(false);
+  };
+
   const handleDownload = async (stotra: Stotra) => {
     if (stotra.source === 'local' || stotra.isDownloaded) {
-      return; // Already available locally
+      return;
     }
 
     try {
@@ -52,7 +135,6 @@ export const StotraListScreen: React.FC = () => {
           setDownloadProgress((prev) => ({ ...prev, [stotra.id]: progress }));
         },
       );
-      // Refresh the list to update download status
       await loadStotras();
       setDownloadProgress((prev) => {
         const newProgress = { ...prev };
@@ -64,105 +146,140 @@ export const StotraListScreen: React.FC = () => {
     }
   };
 
+  const handleStotraPress = (stotra: Stotra) => {
+    // All stotras use the new player design
+    navigation.navigate('StotraPlayer', { stotra });
+  };
+
   const filteredStotras = stotras.filter((stotra) => {
-    const matchesSearch =
-      stotra.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    return stotra.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       stotra.titleKannada.includes(searchQuery) ||
       stotra.titleSanskrit.includes(searchQuery);
-
-    const matchesCategory = !selectedCategory || stotra.subcategory === selectedCategory;
-
-    return matchesSearch && matchesCategory;
   });
 
-  const renderStotraItem = ({ item }: { item: Stotra }) => {
+
+
+  const renderStotraItem = ({ item, index }: { item: Stotra; index: number }) => {
     const isDownloading = downloadProgress[item.id] !== undefined;
     const progress = downloadProgress[item.id] || 0;
-    // Check if audio needs to be downloaded (cloud audio that's not downloaded yet)
     const needsDownload = !item.audioUrl.startsWith('bundled://') && !item.isDownloaded;
 
     return (
       <TouchableOpacity
-        style={styles.stotraItem}
-        onPress={() => navigation.navigate('StotraDetail', { stotra: item })}
+        style={styles.stotraRow}
+        onPress={() => handleStotraPress(item)}
+        activeOpacity={0.7}
       >
-        <View style={styles.stotraInfo}>
-          <Text style={styles.stotraTitle}>{item.title}</Text>
-          {isDownloading && (
-            <View style={styles.progressContainer}>
-              <View style={[styles.progressBar, { width: `${progress}%` }]} />
-              <Text style={styles.progressText}>{Math.round(progress)}%</Text>
-            </View>
-          )}
+        {/* Play Icon */}
+        <View style={styles.playIconContainer}>
+          <Icon name="play-circle-outline" size={32} color="#D4AF37" />
         </View>
+
+        {/* Content */}
+        <View style={styles.stotraContent}>
+          <Text style={styles.stotraTitle} numberOfLines={1}>{item.title}</Text>
+          <Text style={styles.stotraTitleKannada} numberOfLines={1}>{item.titleKannada}</Text>
+        </View>
+
+        {/* Duration & Action */}
         <View style={styles.rightSection}>
-          <Text style={styles.duration}>{item.duration}</Text>
-          {needsDownload && !isDownloading && (
+          <Text style={styles.durationText}>{item.duration}</Text>
+          {isDownloading ? (
+            <View style={styles.miniProgress}>
+              <ActivityIndicator size="small" color="#D4AF37" />
+            </View>
+          ) : needsDownload ? (
             <TouchableOpacity
-              style={styles.downloadButton}
               onPress={(e) => {
                 e.stopPropagation();
                 handleDownload(item);
               }}
             >
-              <Text style={styles.downloadIcon}>☁️</Text>
+              <Icon name="cloud-download-outline" size={20} color="#8B7355" />
             </TouchableOpacity>
+          ) : (
+            <Icon name="chevron-right" size={20} color="#C9A227" />
           )}
-          {isDownloading && <ActivityIndicator size="small" color="#5562A4" />}
         </View>
       </TouchableOpacity>
     );
   };
 
-  const renderCategoryChip = (category: string) => (
-    <TouchableOpacity
-      key={category}
-      style={[
-        styles.categoryChip,
-        selectedCategory === category && styles.categoryChipActive,
-      ]}
-      onPress={() => setSelectedCategory(selectedCategory === category ? null : category)}
-    >
-      <Text
-        style={[
-          styles.categoryText,
-          selectedCategory === category && styles.categoryTextActive,
-        ]}
-      >
-        {category}
-      </Text>
-    </TouchableOpacity>
-  );
+
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFEF7" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFCF5" />
       
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Stotras & Songs</Text>
-        <Text style={styles.headerSubtitle}>ಸ್ತೋತ್ರಗಳು ಮತ್ತು ಕೀರ್ತನೆಗಳು</Text>
+        <Pressable onPress={openDrawer} style={styles.menuButton}>
+          <Icon name="menu" size={24} color="#4A3728" />
+        </Pressable>
+        <Text style={styles.headerTitle}>Stotras</Text>
+        <Image source={SodeLogo} style={styles.headerLogo} resizeMode="contain" />
       </View>
 
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Text style={styles.searchIcon}>🔍</Text>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search by title, author, category..."
-          placeholderTextColor="#9E9E9E"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
+      {/* Search Section */}
+      <View style={styles.searchSection}>
+        <View style={styles.searchContainer}>
+          <Icon name="magnify" size={22} color="#8B7355" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search stotras, authors..."
+            placeholderTextColor="#B5A898"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
+              <Icon name="close-circle" size={18} color="#8B7355" />
+            </TouchableOpacity>
+          )}
+          
+          {/* Voice Search Button */}
+          <Pressable
+            onPressIn={startVoiceSearch}
+            onPressOut={stopVoiceSearch}
+            style={styles.voiceButton}
+          >
+            <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
+              <Icon 
+                name={isListening ? 'microphone' : 'microphone-outline'} 
+                size={22} 
+                color={isListening ? '#D4AF37' : '#8B7355'} 
+              />
+            </Animated.View>
+          </Pressable>
+        </View>
       </View>
+
+      {/* Voice Search Overlay */}
+      {isListening && (
+        <View style={styles.listeningOverlay}>
+          <Animated.View style={[styles.listeningIndicator, { transform: [{ scale: pulseAnim }] }]}>
+            <Icon name="microphone" size={48} color="#D4AF37" />
+          </Animated.View>
+          <Text style={styles.listeningText}>Listening...</Text>
+          <Text style={styles.listeningHint}>Speak the stotra name or author</Text>
+        </View>
+      )}
 
       {/* Stotra List */}
-      {loading ? (
+      {loading && (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#5562A4" />
+          <ActivityIndicator size="large" color="#D4AF37" />
           <Text style={styles.loadingText}>Loading stotras...</Text>
         </View>
-      ) : (
+      )}
+      {!loading && filteredStotras.length === 0 && (
+        <View style={styles.emptyContainer}>
+          <Icon name="music-note-off-outline" size={64} color="#D4AF37" />
+          <Text style={styles.emptyTitle}>No stotras found</Text>
+          <Text style={styles.emptyText}>Try searching with a different keyword</Text>
+        </View>
+      )}
+      {!loading && filteredStotras.length > 0 && (
         <FlatList
           data={filteredStotras}
           renderItem={renderStotraItem}
@@ -178,162 +295,110 @@ export const StotraListScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFEF7',
+    backgroundColor: '#FFFCF5',
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 12,
-    backgroundColor: '#FFFEF7',
+    paddingVertical: 12,
+    backgroundColor: '#FFFCF5',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E6D3',
+  },
+  menuButton: {
+    padding: 8,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#3A2A1E',
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#4A3728',
   },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#6B5344',
-    marginTop: 2,
-    fontFamily: 'NotoSansKannada-Regular',
+  headerLogo: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+  },
+  searchSection: {
+    backgroundColor: '#FFFFFF',
+    paddingTop: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E6D3',
   },
   searchContainer: {
-    backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 16,
-    marginVertical: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E8E0D0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: '#FFF9E8',
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: '#E8D48A',
   },
   searchIcon: {
-    fontSize: 18,
-    marginRight: 12,
-    opacity: 0.5,
+    marginRight: 10,
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#3A2A1E',
+    color: '#4A3728',
+    paddingVertical: 0,
   },
-  categoriesScroll: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    gap: 8,
-    marginBottom: 12,
-    flexWrap: 'wrap',
+  clearButton: {
+    padding: 4,
+    marginRight: 8,
   },
-  categoryChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+  voiceButton: {
+    padding: 8,
+    marginLeft: 4,
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    backgroundColor: '#FFF9E8',
     borderWidth: 1,
-    borderColor: '#E8E0D0',
-  },
-  categoryChipActive: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
-  },
-  categoryText: {
-    fontSize: 13,
-    color: '#6B5344',
-    fontWeight: '600',
-  },
-  categoryTextActive: {
-    color: '#FFFFFF',
+    borderColor: '#E8D48A',
   },
   listContainer: {
     paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingTop: 8,
+    paddingBottom: 24,
   },
-  stotraItem: {
-    backgroundColor: '#FFFFFF',
+  stotraRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    marginBottom: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#F0EDE5',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E6D3',
   },
-  stotraIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: '#FFF9E8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
+  playIconContainer: {
+    marginRight: 12,
   },
-  iconText: {
-    fontSize: 20,
-  },
-  stotraInfo: {
+  stotraContent: {
     flex: 1,
   },
   stotraTitle: {
-    fontSize: 16,
-    color: '#3A2A1E',
+    fontSize: 15,
     fontWeight: '600',
-    marginBottom: 2,
+    color: '#4A3728',
   },
-  stotraSubtitle: {
+  stotraTitleKannada: {
     fontSize: 13,
     color: '#8B7355',
     marginTop: 2,
   },
   rightSection: {
     alignItems: 'flex-end',
-    gap: 6,
-    marginLeft: 8,
+    gap: 4,
   },
-  duration: {
-    fontSize: 13,
-    color: '#6B5344',
+  durationText: {
+    fontSize: 11,
     fontWeight: '500',
+    color: '#8B7355',
   },
-  downloadButton: {
-    padding: 4,
-  },
-  downloadIcon: {
-    fontSize: 20,
-  },
-  progressContainer: {
-    marginTop: 6,
-    height: 18,
-    backgroundColor: '#F0EDE5',
-    borderRadius: 9,
-    overflow: 'hidden',
-    position: 'relative',
-    minWidth: 60,
-  },
-  progressBar: {
-    height: '100%',
-    backgroundColor: '#922B3E',
-    borderRadius: 9,
-  },
-  progressText: {
-    position: 'absolute',
-    right: 6,
-    top: 1,
-    fontSize: 10,
-    color: '#3A2A1E',
-    fontWeight: '700',
+  miniProgress: {
+    marginTop: 4,
   },
   loadingContainer: {
     flex: 1,
@@ -343,6 +408,56 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 15,
-    color: '#6B5344',
+    color: '#8B7355',
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 40,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#4A3728',
+    marginTop: 16,
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#8B7355',
+    marginTop: 6,
+    textAlign: 'center',
+  },
+  listeningOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255, 252, 245, 0.95)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 100,
+  },
+  listeningIndicator: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#FFF9E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: '#D4AF37',
+    marginBottom: 24,
+  },
+  listeningText: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#4A3728',
+    marginBottom: 8,
+  },
+  listeningHint: {
+    fontSize: 14,
+    color: '#8B7355',
   },
 });

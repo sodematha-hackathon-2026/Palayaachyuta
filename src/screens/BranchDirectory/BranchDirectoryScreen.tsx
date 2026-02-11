@@ -54,10 +54,7 @@ const BranchDictionaryScreen = ({ navigation }: any) => {
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
         <Icon name="arrow-left" size={24} color="#4A3728" />
       </TouchableOpacity>
-      <View style={styles.headerCenter}>
-        <Text style={styles.headerTitle}>Branch Directory</Text>
-        <Text style={styles.headerSubtitle}>ಶಾಖಾ ಮಾಹಿತಿ</Text>
-      </View>
+      <Text style={styles.headerTitle}>Branch Directory</Text>
       <View style={styles.headerRight} />
     </View>
   );
@@ -120,6 +117,7 @@ const BranchDictionaryScreen = ({ navigation }: any) => {
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <View style={[styles.typeBadge, item.type === 'main' && styles.mainBadge]}>
+          <Icon name={item.type === 'main' ? 'star' : 'map-marker'} size={12} color="#FFF" />
           <Text style={styles.typeBadgeText}>
             {item.type === 'main' ? 'Main Matha' : 'Branch'}
           </Text>
@@ -129,13 +127,19 @@ const BranchDictionaryScreen = ({ navigation }: any) => {
       <Text style={styles.cardTitle}>{item.name}</Text>
       <Text style={styles.cardTitleKannada}>{item.nameKannada}</Text>
       
+      <View style={styles.divider} />
+      
       <View style={styles.infoRow}>
-        <Icon name="map-marker" size={18} color="#922B3E" />
+        <View style={styles.infoIcon}>
+          <Icon name="map-marker-outline" size={16} color="#D4AF37" />
+        </View>
         <Text style={styles.infoText}>{item.address}</Text>
       </View>
       
       <View style={styles.infoRow}>
-        <Icon name="city" size={18} color="#922B3E" />
+        <View style={styles.infoIcon}>
+          <Icon name="city-variant-outline" size={16} color="#D4AF37" />
+        </View>
         <Text style={styles.infoText}>{item.city}, {item.state} - {item.pincode}</Text>
       </View>
       
@@ -146,7 +150,7 @@ const BranchDictionaryScreen = ({ navigation }: any) => {
             style={styles.actionButton}
             onPress={() => callPhone(phone)}
           >
-            <Icon name="phone" size={18} color="#FFF" />
+            <Icon name="phone" size={16} color="#FFF" />
             <Text style={styles.actionButtonText}>{phone}</Text>
           </TouchableOpacity>
         ))}
@@ -157,7 +161,7 @@ const BranchDictionaryScreen = ({ navigation }: any) => {
           style={styles.emailButton}
           onPress={() => sendEmail(item.email!)}
         >
-          <Icon name="email" size={18} color="#922B3E" />
+          <Icon name="email-outline" size={16} color="#D4AF37" />
           <Text style={styles.emailButtonText}>{item.email}</Text>
         </TouchableOpacity>
       )}
@@ -166,8 +170,8 @@ const BranchDictionaryScreen = ({ navigation }: any) => {
         style={styles.mapButton}
         onPress={() => openInMaps(item)}
       >
-        <Icon name="google-maps" size={20} color="#FFF" />
-        <Text style={styles.mapButtonText}>Open in Google Maps</Text>
+        <Icon name="google-maps" size={18} color="#FFF" />
+        <Text style={styles.mapButtonText}>View on Maps</Text>
       </TouchableOpacity>
     </View>
   );
@@ -201,7 +205,7 @@ const BranchDictionaryScreen = ({ navigation }: any) => {
             style={styles.proPhoneButton}
             onPress={() => callPhone(phone)}
           >
-            <Icon name="phone" size={16} color="#922B3E" />
+            <Icon name="phone" size={16} color="#D4AF37" />
             <Text style={styles.proPhoneText}>{phone}</Text>
           </TouchableOpacity>
         ))}
@@ -258,24 +262,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
+    backgroundColor: '#FFFEF7',
     borderBottomWidth: 1,
     borderBottomColor: '#F0E6D3',
   },
   backButton: {
-    padding: 8,
-  },
-  headerCenter: {
+    width: 40,
+    height: 40,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: '#4A3728',
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#8B7355',
+    letterSpacing: 0.3,
   },
   headerRight: {
     width: 40,
@@ -307,7 +309,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -330,8 +332,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tabActive: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   tabText: {
     fontSize: 14,
@@ -346,35 +348,38 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   card: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 20,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#F0E6D3',
     shadowColor: '#4A3728',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowRadius: 12,
+    elevation: 4,
   },
   cardHeader: {
     flexDirection: 'row',
     marginBottom: 12,
   },
   typeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: '#D4AF37',
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: '#8B7355',
+    gap: 4,
   },
   mainBadge: {
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
   },
   typeBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 11,
+    fontWeight: '700',
     color: '#FFF',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   cardTitle: {
     fontSize: 18,
@@ -383,35 +388,49 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   cardTitleKannada: {
-    fontSize: 15,
+    fontSize: 14,
     color: '#8B7355',
-    marginBottom: 16,
+    marginBottom: 12,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#F0E6D3',
+    marginBottom: 12,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 8,
-    gap: 10,
+    marginBottom: 10,
+    gap: 12,
+  },
+  infoIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#FFF9E8',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   infoText: {
     flex: 1,
     fontSize: 14,
     color: '#4A3728',
     lineHeight: 20,
+    paddingTop: 4,
   },
   actionRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginTop: 12,
+    marginTop: 16,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#27AE60',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
+    backgroundColor: '#D4AF37',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
     gap: 6,
   },
   actionButtonText: {
@@ -422,53 +441,60 @@ const styles = StyleSheet.create({
   emailButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: '#FFF9E8',
+    borderRadius: 10,
     gap: 8,
   },
   emailButtonText: {
-    fontSize: 14,
-    color: '#922B3E',
-    textDecorationLine: 'underline',
+    fontSize: 13,
+    color: '#D4AF37',
+    fontWeight: '500',
   },
   mapButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4285F4',
-    paddingVertical: 12,
-    borderRadius: 10,
+    backgroundColor: '#4A3728',
+    paddingVertical: 14,
+    borderRadius: 12,
     marginTop: 16,
     gap: 8,
   },
   mapButtonText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
     color: '#FFF',
   },
   proCard: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 20,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#F0E6D3',
+    shadowColor: '#4A3728',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
   },
   proHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   proAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 52,
+    height: 52,
+    borderRadius: 16,
     backgroundColor: '#D4AF37',
     alignItems: 'center',
     justifyContent: 'center',
   },
   proInfo: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: 14,
   },
   proName: {
     fontSize: 16,
@@ -478,43 +504,46 @@ const styles = StyleSheet.create({
   proRegion: {
     fontSize: 14,
     color: '#8B7355',
-    marginTop: 2,
+    marginTop: 3,
   },
   proRegionKannada: {
     fontSize: 12,
-    color: '#8B7355',
+    color: '#A89880',
+    marginTop: 1,
   },
   proAddressRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 12,
-    gap: 8,
+    marginBottom: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: '#FFF9E8',
+    borderRadius: 10,
+    gap: 10,
   },
   proAddress: {
     flex: 1,
     fontSize: 13,
-    color: '#8B7355',
+    color: '#6B5C4A',
     lineHeight: 18,
   },
   proPhoneRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
   },
   proPhoneButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF9E8',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#D4AF37',
+    backgroundColor: '#D4AF37',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
     gap: 6,
   },
   proPhoneText: {
     fontSize: 13,
-    color: '#922B3E',
+    color: '#FFF',
     fontWeight: '600',
   },
   emptyState: {

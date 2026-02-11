@@ -271,7 +271,7 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
                   )}
                 </View>
                 {selectedValue === item.name && (
-                  <Icon name="check" size={20} color="#922B3E" />
+                  <Icon name="check" size={20} color="#D4AF37" />
                 )}
               </TouchableOpacity>
             )}
@@ -758,7 +758,7 @@ const styles = StyleSheet.create({
   sevaPrice: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#922B3E',
+    color: '#D4AF37',
     marginLeft: 12,
   },
   totalRow: {
@@ -776,7 +776,7 @@ const styles = StyleSheet.create({
   totalAmount: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   radioGroup: {
     flexDirection: 'row',
@@ -797,13 +797,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioSelected: {
-    borderColor: '#922B3E',
+    borderColor: '#D4AF37',
   },
   radioInner: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
   },
   radioLabel: {
     fontSize: 15,
@@ -831,8 +831,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   smallCheckboxChecked: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   checkboxLabel: {
     fontSize: 14,
@@ -854,8 +854,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxChecked: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   consentText: {
     flex: 1,
@@ -864,7 +864,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   linkText: {
-    color: '#922B3E',
+    color: '#D4AF37',
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
@@ -889,12 +889,12 @@ const styles = StyleSheet.create({
   footerAmount: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   submitButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     paddingHorizontal: 24,
     paddingVertical: 14,
     borderRadius: 12,
@@ -955,7 +955,7 @@ const styles = StyleSheet.create({
   },
   modalItemTextSelected: {
     fontWeight: '600',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   modalItemSubtext: {
     fontSize: 13,

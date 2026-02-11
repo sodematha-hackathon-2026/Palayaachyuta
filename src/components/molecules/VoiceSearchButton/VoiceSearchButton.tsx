@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     borderColor: '#D4AF37',
   },
   microphoneCircleActive: {
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
   },
   listeningText: {
     fontSize: 22,

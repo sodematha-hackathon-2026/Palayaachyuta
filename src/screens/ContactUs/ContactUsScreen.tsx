@@ -47,10 +47,7 @@ const ContactUsScreen = ({ navigation }: any) => {
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
         <Icon name="arrow-left" size={24} color="#4A3728" />
       </TouchableOpacity>
-      <View style={styles.headerCenter}>
-        <Text style={styles.headerTitle}>Contact Us</Text>
-        <Text style={styles.headerSubtitle}>ಸಂಪರ್ಕಿಸಿ</Text>
-      </View>
+      <Text style={styles.headerTitle}>Contact Us</Text>
       <View style={styles.headerRight} />
     </View>
   );
@@ -61,7 +58,7 @@ const ContactUsScreen = ({ navigation }: any) => {
         style={styles.quickAction}
         onPress={() => openPhone(contactInfo.mainPhone)}
       >
-        <View style={[styles.quickActionIcon, { backgroundColor: '#27AE60' }]}>
+        <View style={[styles.quickActionIcon, { backgroundColor: '#D4AF37' }]}>
           <Icon name="phone" size={24} color="#FFF" />
         </View>
         <Text style={styles.quickActionText}>Call</Text>
@@ -71,7 +68,7 @@ const ContactUsScreen = ({ navigation }: any) => {
         style={styles.quickAction}
         onPress={() => openEmail(contactInfo.email)}
       >
-        <View style={[styles.quickActionIcon, { backgroundColor: '#E74C3C' }]}>
+        <View style={[styles.quickActionIcon, { backgroundColor: '#D4AF37' }]}>
           <Icon name="email" size={24} color="#FFF" />
         </View>
         <Text style={styles.quickActionText}>Email</Text>
@@ -81,7 +78,7 @@ const ContactUsScreen = ({ navigation }: any) => {
         style={styles.quickAction}
         onPress={() => openWebsite(`https://wa.me/${contactInfo.whatsapp.replace(/[^0-9]/g, '')}`)}
       >
-        <View style={[styles.quickActionIcon, { backgroundColor: '#25D366' }]}>
+        <View style={[styles.quickActionIcon, { backgroundColor: '#D4AF37' }]}>
           <Icon name="whatsapp" size={24} color="#FFF" />
         </View>
         <Text style={styles.quickActionText}>WhatsApp</Text>
@@ -91,7 +88,7 @@ const ContactUsScreen = ({ navigation }: any) => {
         style={styles.quickAction}
         onPress={() => mainMatha && openMaps(mainMatha.latitude, mainMatha.longitude, mainMatha.name)}
       >
-        <View style={[styles.quickActionIcon, { backgroundColor: '#4285F4' }]}>
+        <View style={[styles.quickActionIcon, { backgroundColor: '#D4AF37' }]}>
           <Icon name="map-marker" size={24} color="#FFF" />
         </View>
         <Text style={styles.quickActionText}>Directions</Text>
@@ -114,7 +111,7 @@ const ContactUsScreen = ({ navigation }: any) => {
       {mainMatha && (
         <>
           <View style={styles.contactRow}>
-            <Icon name="map-marker" size={20} color="#922B3E" />
+            <Icon name="map-marker" size={20} color="#D4AF37" />
             <View style={styles.contactInfo}>
               <Text style={styles.contactLabel}>Address</Text>
               <Text style={styles.contactText}>{mainMatha.address}</Text>
@@ -123,7 +120,7 @@ const ContactUsScreen = ({ navigation }: any) => {
           </View>
 
           <View style={styles.contactRow}>
-            <Icon name="phone" size={20} color="#922B3E" />
+            <Icon name="phone" size={20} color="#D4AF37" />
             <View style={styles.contactInfo}>
               <Text style={styles.contactLabel}>Phone</Text>
               {mainMatha.phone.map((phone, idx) => (
@@ -137,7 +134,7 @@ const ContactUsScreen = ({ navigation }: any) => {
       )}
 
       <View style={styles.contactRow}>
-        <Icon name="email" size={20} color="#922B3E" />
+        <Icon name="email" size={20} color="#D4AF37" />
         <View style={styles.contactInfo}>
           <Text style={styles.contactLabel}>Email</Text>
           <TouchableOpacity onPress={() => openEmail(contactInfo.email)}>
@@ -147,7 +144,7 @@ const ContactUsScreen = ({ navigation }: any) => {
       </View>
 
       <View style={styles.contactRow}>
-        <Icon name="web" size={20} color="#922B3E" />
+        <Icon name="web" size={20} color="#D4AF37" />
         <View style={styles.contactInfo}>
           <Text style={styles.contactLabel}>Website</Text>
           <TouchableOpacity onPress={() => openWebsite(contactInfo.website)}>
@@ -218,7 +215,7 @@ const ContactUsScreen = ({ navigation }: any) => {
   const renderSocialMedia = () => (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <View style={[styles.sectionIconContainer, { backgroundColor: '#3498DB' }]}>
+        <View style={[styles.sectionIconContainer, { backgroundColor: '#D4AF37' }]}>
           <Icon name="share-variant" size={24} color="#FFF" />
         </View>
         <View>
@@ -232,7 +229,7 @@ const ContactUsScreen = ({ navigation }: any) => {
           style={styles.socialButton}
           onPress={() => openWebsite(contactInfo.socialMedia.facebook)}
         >
-          <Icon name="facebook" size={28} color="#1877F2" />
+          <Icon name="facebook" size={28} color="#D4AF37" />
           <Text style={styles.socialLabel}>Facebook</Text>
         </TouchableOpacity>
 
@@ -240,7 +237,7 @@ const ContactUsScreen = ({ navigation }: any) => {
           style={styles.socialButton}
           onPress={() => openWebsite(contactInfo.socialMedia.youtube)}
         >
-          <Icon name="youtube" size={28} color="#FF0000" />
+          <Icon name="youtube" size={28} color="#D4AF37" />
           <Text style={styles.socialLabel}>YouTube</Text>
         </TouchableOpacity>
 
@@ -248,7 +245,7 @@ const ContactUsScreen = ({ navigation }: any) => {
           style={styles.socialButton}
           onPress={() => openWebsite(contactInfo.socialMedia.instagram)}
         >
-          <Icon name="instagram" size={28} color="#E4405F" />
+          <Icon name="instagram" size={28} color="#D4AF37" />
           <Text style={styles.socialLabel}>Instagram</Text>
         </TouchableOpacity>
 
@@ -256,7 +253,7 @@ const ContactUsScreen = ({ navigation }: any) => {
           style={styles.socialButton}
           onPress={() => openWebsite(contactInfo.socialMedia.twitter)}
         >
-          <Icon name="twitter" size={28} color="#1DA1F2" />
+          <Icon name="twitter" size={28} color="#D4AF37" />
           <Text style={styles.socialLabel}>Twitter</Text>
         </TouchableOpacity>
       </View>
@@ -266,7 +263,7 @@ const ContactUsScreen = ({ navigation }: any) => {
   const renderOtherContacts = () => (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <View style={[styles.sectionIconContainer, { backgroundColor: '#8E44AD' }]}>
+        <View style={[styles.sectionIconContainer, { backgroundColor: '#D4AF37' }]}>
           <Icon name="account-group" size={24} color="#FFF" />
         </View>
         <View>
@@ -279,7 +276,7 @@ const ContactUsScreen = ({ navigation }: any) => {
         style={styles.viewAllButton}
         onPress={() => navigation.navigate('BranchDirectory')}
       >
-        <Icon name="arrow-right-circle" size={22} color="#922B3E" />
+        <Icon name="arrow-right-circle" size={22} color="#D4AF37" />
         <Text style={styles.viewAllText}>View All PRO Contacts</Text>
       </TouchableOpacity>
 
@@ -294,7 +291,7 @@ const ContactUsScreen = ({ navigation }: any) => {
             <Text style={styles.proRegion}>{pro.region}</Text>
           </View>
           <TouchableOpacity onPress={() => openPhone(pro.phone[0])}>
-            <Icon name="phone" size={22} color="#27AE60" />
+            <Icon name="phone" size={22} color="#D4AF37" />
           </TouchableOpacity>
         </View>
       ))}
@@ -317,12 +314,11 @@ const ContactUsScreen = ({ navigation }: any) => {
         {renderOtherContacts()}
 
         <View style={styles.footer}>
-          <Icon name="om" size={32} color="#D4AF37" />
           <Text style={styles.footerText}>
-            Sri Vishwapriya Tirtha Swamiji's Blessings
+            Sri Vishwavallabha Tirtha Swamiji's Blessings
           </Text>
           <Text style={styles.footerSubtext}>
-            ಶ್ರೀ ವಿಶ್ವಪ್ರಿಯ ತೀರ್ಥ ಶ್ರೀಪಾದರ ಆಶೀರ್ವಾದ
+            ಶ್ರೀ ವಿಶ್ವವಲ್ಲಭ ತೀರ್ಥ ಶ್ರೀಪಾದರ ಆಶೀರ್ವಾದ
           </Text>
         </View>
       </ScrollView>
@@ -340,24 +336,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
+    backgroundColor: '#FFFEF7',
     borderBottomWidth: 1,
     borderBottomColor: '#F0E6D3',
   },
   backButton: {
-    padding: 8,
-  },
-  headerCenter: {
+    width: 40,
+    height: 40,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: '#4A3728',
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#8B7355',
+    letterSpacing: 0.3,
   },
   headerRight: {
     width: 40,
@@ -372,16 +366,25 @@ const styles = StyleSheet.create({
   quickActionsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: 24,
+    gap: 12,
   },
   quickAction: {
     alignItems: 'center',
     flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 16,
+    borderRadius: 16,
+    shadowColor: '#4A3728',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
   quickActionIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -392,29 +395,27 @@ const styles = StyleSheet.create({
     color: '#4A3728',
   },
   section: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 20,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#F0E6D3',
     shadowColor: '#4A3728',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    shadowRadius: 12,
+    elevation: 3,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
-    gap: 12,
+    marginBottom: 20,
+    gap: 14,
   },
   sectionIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: '#922B3E',
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#D4AF37',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -424,7 +425,7 @@ const styles = StyleSheet.create({
     color: '#4A3728',
   },
   sectionSubtitle: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#8B7355',
     marginTop: 2,
   },
@@ -432,17 +433,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     marginBottom: 16,
-    gap: 12,
+    gap: 14,
   },
   contactInfo: {
     flex: 1,
   },
   contactLabel: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 11,
+    fontWeight: '700',
     color: '#8B7355',
-    marginBottom: 4,
+    marginBottom: 6,
     textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   contactText: {
     fontSize: 14,
@@ -451,73 +453,68 @@ const styles = StyleSheet.create({
   },
   contactLink: {
     fontSize: 14,
-    color: '#922B3E',
-    textDecorationLine: 'underline',
-    marginBottom: 2,
+    color: '#D4AF37',
+    fontWeight: '500',
+    marginBottom: 4,
   },
   mapButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4285F4',
-    paddingVertical: 12,
-    borderRadius: 10,
-    marginTop: 8,
+    backgroundColor: '#4A3728',
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginTop: 12,
     gap: 8,
   },
   mapButtonText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
     color: '#FFF',
   },
   socialGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
+    justifyContent: 'space-between',
   },
   socialButton: {
-    width: (width - 80) / 4,
+    width: '23%',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 14,
     backgroundColor: '#FFF9E8',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#F0E6D3',
+    borderRadius: 14,
   },
   socialLabel: {
     fontSize: 10,
-    color: '#8B7355',
-    marginTop: 4,
-    fontWeight: '500',
+    color: '#6B5C4A',
+    marginTop: 6,
+    fontWeight: '600',
   },
   viewAllButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF9E8',
-    paddingVertical: 12,
-    borderRadius: 10,
+    backgroundColor: '#D4AF37',
+    paddingVertical: 14,
+    borderRadius: 12,
     marginBottom: 16,
     gap: 8,
-    borderWidth: 1,
-    borderColor: '#D4AF37',
   },
   viewAllText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#922B3E',
+    color: '#FFF',
   },
   proPreview: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: '#F0E6D3',
   },
   proAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     backgroundColor: '#D4AF37',
     alignItems: 'center',
     justifyContent: 'center',
@@ -534,6 +531,7 @@ const styles = StyleSheet.create({
   proRegion: {
     fontSize: 12,
     color: '#8B7355',
+    marginTop: 2,
   },
   footer: {
     alignItems: 'center',

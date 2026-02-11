@@ -34,6 +34,13 @@ const kannadaContent = {
   vishnuSarvottamaTitle: 'ವಿಷ್ಣು ಸರ್ವೋತ್ತಮತ್ವ',
   vishnuSarvottamaDesc: 'ಶ್ರೀ ವಿಷ್ಣು (ನಾರಾಯಣ) ಅನಂತ ಕಲ್ಯಾಣ ಗುಣಗಳೊಂದಿಗೆ ಸರ್ವೋಚ್ಚ, ಸ್ವತಂತ್ರ ಪರಮಾತ್ಮ',
   keyWorksTitle: 'ಪ್ರಮುಖ ಗ್ರಂಥಗಳು (ಸರ್ವಮೂಲ ಗ್ರಂಥ)',
+  keyWorksKannada: [
+    'ಬ್ರಹ್ಮಸೂತ್ರ ಭಾಷ್ಯ',
+    'ಗೀತಾ ಭಾಷ್ಯ',
+    'ಉಪನಿಷತ್ ಭಾಷ್ಯಗಳು',
+    'ಮಹಾಭಾರತ ತಾತ್ಪರ್ಯ ನಿರ್ಣಯ',
+    'ಸರ್ವಮೂಲ ಎಂದು ಪ್ರಸಿದ್ಧವಾದ ೩೭ ಗ್ರಂಥಗಳು',
+  ],
   biographyTitle: 'ಜೀವನಚರಿತ್ರೆ',
   biographyText: `ಆಸ್ತಿಕ ಸಂಪ್ರದಾಯಗಳಲ್ಲಿ, ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರು ಗೌರವದ ಪ್ರಮುಖ ಸ್ಥಾನವನ್ನು ಹೊಂದಿದ್ದಾರೆ. ಶ್ರೀ ಮಧ್ವಾಚಾರ್ಯರ ಮಹಿಮೆಯನ್ನು ನಾರಾಯಣ ಪಂಡಿತರ ಸುಮಧ್ವವಿಜಯದಲ್ಲಿ ಚೆನ್ನಾಗಿ ಕೊಂಡಾಡಲಾಗಿದೆ.
 
@@ -67,7 +74,7 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ langua
           >
             <View style={styles.heroContent}>
               <View style={styles.incarnationBadge}>
-                <Icon name="om" size={14} color="#D4AF37" />
+                <Icon name="star-four-points" size={14} color="#D4AF37" />
                 <Text style={styles.incarnationText}>
                   {isKannada ? kannadaContent.incarnationLabel : 'Mukhya Prana Avatara'}
                 </Text>
@@ -123,7 +130,7 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ langua
           <Text style={styles.factValue}>{madhwacharyaInfo.asramaGuru}</Text>
         </View>
         <View style={styles.factCard}>
-          <Icon name="om" size={20} color="#D4AF37" />
+          <Icon name="star-four-points" size={20} color="#D4AF37" />
           <Text style={styles.factLabel}>
             {isKannada ? 'ಅವತಾರ' : 'Incarnation'}
           </Text>
@@ -135,12 +142,9 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ langua
 
       {/* Tatvavada Philosophy Section */}
       <Animated.View entering={FadeInDown.duration(400).delay(200)} style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Icon name="om" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>
-            {isKannada ? kannadaContent.tatvavadaTitle : 'Tatvavada Philosophy'}
-          </Text>
-        </View>
+        <Text style={styles.sectionTitle}>
+          {isKannada ? kannadaContent.tatvavadaTitle : 'Tatvavada Philosophy'}
+        </Text>
         <Text style={styles.sectionText}>
           {isKannada ? kannadaContent.tatvavadaDesc : `Sri Madhwacharya established the Tatvavada (Dvaita) school of philosophy, 
           which emphasizes the eternal distinction between the individual soul (Jiva), 
@@ -171,17 +175,16 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ langua
       {/* Key Works */}
       {madhwacharyaInfo.keyWorks && madhwacharyaInfo.keyWorks.length > 0 && (
         <Animated.View entering={FadeInDown.duration(400).delay(300)} style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Icon name="script-text" size={20} color="#922B3E" />
-            <Text style={styles.sectionTitle}>
-              {isKannada ? kannadaContent.keyWorksTitle : 'Key Works (Sarva Moola Grantha)'}
-            </Text>
-          </View>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.keyWorksTitle : 'Key Works (Sarva Moola Grantha)'}
+          </Text>
           
           <View style={styles.worksGrid}>
-            {madhwacharyaInfo.keyWorks.map((work) => (
+            {madhwacharyaInfo.keyWorks.map((work, index) => (
               <View key={work} style={styles.workChip}>
-                <Text style={styles.workChipText}>{work}</Text>
+                <Text style={styles.workChipText}>
+                  {isKannada ? kannadaContent.keyWorksKannada[index] : work}
+                </Text>
               </View>
             ))}
           </View>
@@ -190,12 +193,9 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ langua
 
       {/* Biography */}
       <Animated.View entering={FadeInDown.duration(400).delay(400)} style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Icon name="book-open-variant" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>
-            {isKannada ? kannadaContent.biographyTitle : 'Biography'}
-          </Text>
-        </View>
+        <Text style={styles.sectionTitle}>
+          {isKannada ? kannadaContent.biographyTitle : 'Biography'}
+        </Text>
         <Text style={styles.biographyText}>
           {isKannada ? kannadaContent.biographyText : madhwacharyaInfo.description}
         </Text>
@@ -203,18 +203,11 @@ export const MadhwacharyaSection: React.FC<MadhwacharyaSectionProps> = ({ langua
 
       {/* Influence */}
       <Animated.View entering={FadeInDown.duration(400).delay(500)} style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Icon name="star-four-points" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>
-            {isKannada ? kannadaContent.legacyTitle : 'Legacy & Influence'}
-          </Text>
-        </View>
+        <Text style={styles.sectionTitle}>
+          {isKannada ? kannadaContent.legacyTitle : 'Legacy & Influence'}
+        </Text>
         <Text style={styles.sectionText}>
-          {isKannada ? kannadaContent.legacyText : `Sri Madhwacharya established eight mathas in Udupi to preserve and propagate 
-          Dvaita philosophy. His direct disciples carried forward his teachings, establishing 
-          numerous mathas across Karnataka. The Sode Vadiraja Matha traces its lineage through 
-          this sacred parampara, with Sri Vadirajatirtha being one of the most celebrated saints 
-          in this tradition.`}
+          {isKannada ? kannadaContent.legacyText : 'Sri Madhwacharya established eight mathas in Udupi to preserve and propagate Dvaita philosophy. His direct disciples carried forward his teachings, establishing numerous mathas across Karnataka. The Sode Vadiraja Matha traces its lineage through this sacred parampara, with Sri Vadirajatirtha being one of the most celebrated saints in this tradition.'}
         </Text>
         
         <View style={styles.statsBanner}>
@@ -315,15 +308,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 10,
     fontStyle: 'italic',
-  },
-  placeholderEmoji: {
-    fontSize: 48,
-  },
-  placeholderText: {
-    fontSize: 10,
-    color: '#6B5344',
-    marginTop: 4,
-    textAlign: 'center',
   },
   factsGrid: {
     flexDirection: 'row',

@@ -20,6 +20,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { generateReferenceNumber } from '@/data/sevaData';
 
+const SodeLogo = require('../../../assets/logo.png');
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const RoomBookingScreen = ({ navigation }: any) => {
@@ -159,7 +160,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
       <Text style={styles.headerTitle}>
         {step === 1 ? 'Room Booking' : 'Booking Details'}
       </Text>
-      <View style={styles.headerRight} />
+      <Image source={SodeLogo} style={styles.headerLogo} resizeMode="contain" />
     </View>
   );
 
@@ -176,7 +177,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
         value={isOldAge}
         onValueChange={setIsOldAge}
         trackColor={{ false: '#E8D48A', true: '#D4AF37' }}
-        thumbColor={isOldAge ? '#922B3E' : '#8B7355'}
+        thumbColor={isOldAge ? '#D4AF37' : '#8B7355'}
       />
     </View>
   );
@@ -218,7 +219,7 @@ const RoomBookingScreen = ({ navigation }: any) => {
           {renderOldAgeToggle()}
           {isOldAge && (
             <View style={styles.discountBadge}>
-              <Icon name="wheelchair-accessibility" size={16} color="#922B3E" />
+              <Icon name="wheelchair-accessibility" size={16} color="#D4AF37" />
               <Text style={styles.discountText}>Priority assistance will be provided</Text>
             </View>
           )}
@@ -416,11 +417,11 @@ const RoomBookingScreen = ({ navigation }: any) => {
         <View style={styles.contactCard}>
           <Text style={styles.contactTitle}>For Queries</Text>
           <View style={styles.contactItem}>
-            <Icon name="email" size={18} color="#922B3E" />
+            <Icon name="email" size={18} color="#D4AF37" />
             <Text style={styles.contactText}>office@sodematha.in</Text>
           </View>
           <View style={styles.contactItem}>
-            <Icon name="phone" size={18} color="#922B3E" />
+            <Icon name="phone" size={18} color="#D4AF37" />
             <Text style={styles.contactText}>+91 9483357005</Text>
           </View>
         </View>
@@ -480,8 +481,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#4A3728',
   },
-  headerRight: {
-    width: 40,
+  headerLogo: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
   },
   scrollView: {
     flex: 1,
@@ -583,7 +586,7 @@ const styles = StyleSheet.create({
   },
   discountText: {
     fontSize: 13,
-    color: '#922B3E',
+    color: '#D4AF37',
     fontWeight: '500',
   },
   // Date Selection
@@ -737,8 +740,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxChecked: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   consentText: {
     flex: 1,
@@ -776,7 +779,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     paddingVertical: 16,
     borderRadius: 12,
     gap: 8,

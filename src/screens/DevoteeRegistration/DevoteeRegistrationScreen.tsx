@@ -209,7 +209,7 @@ const DevoteeRegistrationScreen = ({ navigation }: any) => {
                   <Text style={styles.pickerOptionKannada}>{option.labelKannada}</Text>
                 )}
                 {selectedValue === option.id && (
-                  <Icon name="check" size={20} color="#922B3E" />
+                  <Icon name="check" size={20} color="#D4AF37" />
                 )}
               </TouchableOpacity>
             ))}
@@ -573,8 +573,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   checkboxChecked: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   consentText: {
     flex: 1,
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     paddingVertical: 16,
     borderRadius: 12,
     gap: 10,
@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
   },
   pickerOptionTextSelected: {
     fontWeight: '600',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   pickerOptionKannada: {
     fontSize: 13,

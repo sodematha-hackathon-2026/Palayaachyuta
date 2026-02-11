@@ -45,7 +45,7 @@ const ArtefactDetailScreen = ({ route, navigation }: ArtefactDetailScreenProps) 
   const getTypeColor = (type: string) => {
     switch (type) {
       case 'audio':
-        return '#922B3E';
+        return '#D4AF37';
       case 'pdf':
         return '#E74C3C';
       case 'text':
@@ -142,7 +142,7 @@ const ArtefactDetailScreen = ({ route, navigation }: ArtefactDetailScreenProps) 
           <Icon
             name={isPlaying ? 'pause-circle' : 'play-circle'}
             size={64}
-            color="#922B3E"
+            color="#D4AF37"
           />
         </TouchableOpacity>
         <View style={styles.progressContainer}>
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   progress: {
     height: '100%',
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     borderRadius: 3,
   },
   timeContainer: {
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     paddingVertical: 16,
     borderRadius: 12,
     gap: 8,

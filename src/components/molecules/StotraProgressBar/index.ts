@@ -1,0 +1,1 @@
+export { StotraProgressBar } from './StotraProgressBar';

@@ -135,9 +135,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         {/* Left Section */}
         <View style={styles.leftSection}>
           {renderLeftSection()}
-          
-          {title && <Text style={styles.title}>{title}</Text>}
         </View>
+
+        {/* Center Title */}
+        {title && (
+          <View style={styles.centerSection}>
+            <Text style={styles.title}>{title}</Text>
+          </View>
+        )}
 
         {/* Right Section */}
         <View style={styles.rightSection}>
@@ -198,7 +203,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   </Text>
                 </View>
                 {language === option.code && (
-                  <Icon name="check-circle" size={22} color="#922B3E" />
+                  <Icon name="check-circle" size={22} color="#D4AF37" />
                 )}
               </Pressable>
             ))}
@@ -239,15 +244,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    minWidth: 50,
+  },
+  centerSection: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    pointerEvents: 'none',
   },
   rightSection: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    zIndex: 1,
   },
   iconButton: {
     padding: 8,
     borderRadius: 8,
+    zIndex: 2,
   },
   title: {
     color: '#FFF',
@@ -308,7 +323,7 @@ const styles = StyleSheet.create({
   },
   languageOptionActive: {
     backgroundColor: '#FFF9E8',
-    borderColor: '#922B3E',
+    borderColor: '#D4AF37',
   },
   languageOptionContent: {
     flex: 1,
@@ -319,7 +334,7 @@ const styles = StyleSheet.create({
     color: '#3A2A1E',
   },
   languageOptionLabelActive: {
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   languageOptionNative: {
     fontSize: 14,
@@ -327,6 +342,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   languageOptionNativeActive: {
-    color: '#922B3E',
+    color: '#D4AF37',
   },
 });

@@ -39,8 +39,8 @@ const menuSections: MenuSection[] = [
       { id: 'home', title: 'Home', titleKannada: 'ಮುಖಪುಟ', icon: 'home', route: 'MainTabs' },
       { id: 'panchanga', title: 'Panchanga', titleKannada: 'ಪಂಚಾಂಗ', icon: 'calendar-month', route: 'Panchanga' },
       { id: 'sevas', title: 'Sevas', titleKannada: 'ಸೇವೆಗಳು', icon: 'hand-heart', route: 'Sevas' },
-      { id: 'stotras', title: 'Stotras', titleKannada: 'ಸ್ತೋತ್ರಗಳು', icon: 'script-text', route: 'Artefacts' },
-      { id: 'history', title: 'History & Parampara', titleKannada: 'ಇತಿಹಾಸ ಮತ್ತು ಪರಂಪರೆ', icon: 'book-open-page-variant', route: 'History' },
+      { id: 'library', title: 'Library', titleKannada: 'ಗ್ರಂಥಾಲಯ', icon: 'book-open-blank-variant', route: 'Library' },
+      { id: 'history', title: 'About Matha', titleKannada: 'ಮಠದ ಬಗ್ಗೆ', icon: 'book-open-page-variant', route: 'History' },
     ],
   },
   {
@@ -202,7 +202,7 @@ const DrawerContent = ({ navigation }: DrawerContentProps) => {
       {/* Footer */}
       <View style={styles.footer}>
         <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
-          <Icon name="logout" size={18} color="#922B3E" />
+          <Icon name="logout" size={18} color="#D4AF37" />
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
         
@@ -366,13 +366,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF9E8',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#922B3E',
+    borderColor: '#D4AF37',
     gap: 8,
   },
   signOutText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   versionText: {
     fontSize: 11,

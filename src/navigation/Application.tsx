@@ -31,6 +31,8 @@ import {
   DevoteeRegistrationScreen,
   ContactUsScreen,
   NewsListScreen,
+  NewsDetailScreen,
+  LibraryScreen,
 } from '@/screens';
 import { BottomTabNavigator } from '@/navigation/BottomTabNavigator';
 
@@ -74,6 +76,8 @@ function MainAppNavigator() {
       <Drawer.Screen name="DevoteeRegistration" component={DevoteeRegistrationScreen} />
       <Drawer.Screen name="ContactUs" component={ContactUsScreen} />
       <Drawer.Screen name="NewsList" component={NewsListScreen} />
+      <Drawer.Screen name="NewsDetail" component={NewsDetailScreen} />
+      <Drawer.Screen name="Library" component={LibraryScreen} />
       <Drawer.Screen name={Paths.Example} component={Example} />
     </Drawer.Navigator>
   );

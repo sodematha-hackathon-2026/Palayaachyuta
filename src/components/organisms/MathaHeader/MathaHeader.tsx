@@ -11,32 +11,42 @@ interface MathaHeaderProps {
 }
 
 export const MathaHeader: React.FC<MathaHeaderProps> = ({ compact = false }) => {
-  const imageSize = compact ? 60 : 80;
-  const logoSize = compact ? 70 : 100;
+  const imageSize = compact ? 48 : 60;
+  const logoSize = compact ? 56 : 68;
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        {/* Logo */}
-        <Image
-          source={logo}
-          style={[styles.logo, { width: logoSize, height: logoSize }]}
-          resizeMode="contain"
-        />
+        {/* Vishwothama Teertharu - Left */}
+        <View style={styles.imageContainer}>
+          <View style={[styles.imageCircle, { width: imageSize + 8, height: imageSize + 8 }]}>
+            <Image
+              source={vishwottamaTeertharu}
+              style={[styles.swamiji, { width: imageSize, height: imageSize }]}
+              resizeMode="cover"
+            />
+          </View>
+        </View>
         
-        {/* Vishwothama Teertharu */}
-        <Image
-          source={vishwottamaTeertharu}
-          style={[styles.swamiji, { width: imageSize, height: imageSize }]}
-          resizeMode="cover"
-        />
+        {/* Logo - Center */}
+        <View style={styles.logoContainer}>
+          <Image
+            source={logo}
+            style={[styles.logo, { width: logoSize, height: logoSize }]}
+            resizeMode="contain"
+          />
+        </View>
         
-        {/* Vishwavallabha Teertharu */}
-        <Image
-          source={vishwavallabhaTeertharu}
-          style={[styles.swamiji, { width: imageSize, height: imageSize }]}
-          resizeMode="cover"
-        />
+        {/* Vishwavallabha Teertharu - Right */}
+        <View style={styles.imageContainer}>
+          <View style={[styles.imageCircle, { width: imageSize + 8, height: imageSize + 8 }]}>
+            <Image
+              source={vishwavallabhaTeertharu}
+              style={[styles.swamiji, { width: imageSize, height: imageSize }]}
+              resizeMode="cover"
+            />
+          </View>
+        </View>
       </View>
     </View>
   );
@@ -44,22 +54,36 @@ export const MathaHeader: React.FC<MathaHeaderProps> = ({ compact = false }) => 
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 16,
-    paddingHorizontal: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     backgroundColor: '#FFFEF7',
   },
   headerRow: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  imageContainer: {
+    alignItems: 'center',
+  },
+  logoContainer: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  imageCircle: {
+    borderRadius: 100,
+    borderWidth: 2,
+    borderColor: '#D4AF37',
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFF9E8',
   },
   logo: {
     borderRadius: 8,
   },
   swamiji: {
-    borderRadius: 50,
-    borderWidth: 2,
-    borderColor: '#D4AF37',
+    borderRadius: 100,
   },
 });
 

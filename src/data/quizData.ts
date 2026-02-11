@@ -50,7 +50,7 @@ export const quizCategories: QuizCategory[] = [
     icon: 'book-open-page-variant',
     description: 'Questions on Madhwa philosophy and teachings',
     questionsCount: 20,
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   {
     id: 'parampara',
@@ -116,7 +116,7 @@ export const badges: Badge[] = [
     icon: 'book-check',
     description: 'Complete all Siddhanta quizzes',
     requirement: 'Complete all Siddhanta quizzes',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   {
     id: 'guru-devotee',
@@ -231,11 +231,11 @@ export const sampleQuestions: QuizQuestion[] = [
     options: [
       'Sri Vishwavallabha Tirtha',
       'Sri Vidyadheesha Tirtha', 
-      'Sri Vishwapriya Tirtha',
+      'Sri Vishwottama Tirtha',
       'Sri Vedavyasa Tirtha'
     ],
-    correctAnswer: 2,
-    explanation: 'Sri Sri Vishwapriya Tirtha is the current and 36th Peethadhipathi of Sode Vadiraja Matha.',
+    correctAnswer: 0,
+    explanation: 'Sri Sri Vishwavallabha Tirtha is the current and 36th Peethadhipathi of Sode Vadiraja Matha.',
     difficulty: 'easy',
     category: 'parampara',
     points: 10,

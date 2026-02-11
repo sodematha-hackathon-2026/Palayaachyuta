@@ -3,15 +3,21 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
+  ScrollView,
   TouchableOpacity,
-  RefreshControl,
+  Image,
+  Dimensions,
+  useColorScheme,
   Linking,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { Seva } from '@/types/seva';
 import { sevasList } from '@/data/sevaData';
+
+const SodeLogo = require('../../../assets/logo.png');
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface SevasScreenProps {
   route?: {
@@ -23,7 +29,10 @@ interface SevasScreenProps {
 }
 
 const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
+  const colorScheme = useColorScheme();
+  const isDarkMode = colorScheme === 'dark';
   const isParyaya = route?.params?.isParyaya ?? false;
+  
   const [refreshing, setRefreshing] = useState(false);
   const [selectedSevas, setSelectedSevas] = useState<string[]>([]);
 
@@ -34,6 +43,11 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
     }
     return !seva.isParyayaOnly && seva.isActive;
   });
+
+  // Group sevas by category
+  const dailySevas = availableSevas.filter(s => s.category === 'daily');
+  const specialSevas = availableSevas.filter(s => s.category === 'special');
+  const festivalSevas = availableSevas.filter(s => s.category === 'festival');
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -63,9 +77,7 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
   };
 
   const handleProceed = () => {
-    if (selectedSevas.length === 0) {
-      return;
-    }
+    if (selectedSevas.length === 0) return;
     const selected = availableSevas.filter(seva => selectedSevas.includes(seva.id));
     navigation.navigate('DevoteeForm', { 
       sevas: selected, 
@@ -74,129 +86,80 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
     });
   };
 
+  const handleClearAll = () => {
+    setSelectedSevas([]);
+  };
+
   const openCancellationPolicy = () => {
     Linking.openURL('https://sodematha.in/cancellation-refund-policy.pdf');
   };
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeButton}>
         <Icon name="arrow-left" size={24} color="#4A3728" />
       </TouchableOpacity>
-      <View style={styles.headerCenter}>
-        <Text style={styles.headerTitle}>
-          {isParyaya ? 'Paryaya Sevas' : 'Sevas in Sode'}
-        </Text>
-        <Text style={styles.headerSubtitle}>
-          {isParyaya ? 'ಪರ್ಯಾಯ ಸೇವೆಗಳು' : 'ಸೋದೆಯಲ್ಲಿ ಸೇವೆಗಳು'}
-        </Text>
-      </View>
-      <View style={styles.headerRight} />
+      <Text style={styles.headerTitle}>
+        {isParyaya ? 'Paryaya Sevas' : 'Sevas'}
+      </Text>
+      <Image source={SodeLogo} style={styles.headerLogo} resizeMode="contain" />
     </View>
   );
 
-  const renderSevaCard = ({ item }: { item: Seva }) => {
-    const isSelected = selectedSevas.includes(item.id);
+  const renderSevaItem = (seva: Seva) => {
+    const isSelected = selectedSevas.includes(seva.id);
     
     return (
       <TouchableOpacity
-        style={[styles.sevaCard, isSelected && styles.sevaCardSelected]}
-        onPress={() => toggleSevaSelection(item.id)}
+        key={seva.id}
+        style={[styles.sevaRow, isSelected && styles.sevaRowSelected]}
+        onPress={() => toggleSevaSelection(seva.id)}
         activeOpacity={0.7}
       >
-        <View style={styles.sevaContent}>
-          <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
-            {isSelected && <Icon name="check" size={16} color="#FFF" />}
-          </View>
-          <View style={styles.sevaInfo}>
-            <Text style={styles.sevaNameKannada}>{item.nameKannada}</Text>
-            <Text style={styles.sevaName}>{item.name}</Text>
-            {item.description && (
-              <Text style={styles.sevaDescription} numberOfLines={2}>
-                {item.description}
-              </Text>
-            )}
-          </View>
-          <View style={styles.priceContainer}>
-            <Text style={styles.price}>{formatPrice(item.price)}</Text>
-          </View>
+        <View style={[styles.checkbox, isSelected && styles.checkboxChecked]}>
+          {isSelected && <Icon name="check" size={14} color="#FFF" />}
         </View>
+        <View style={styles.sevaInfo}>
+          <Text style={styles.sevaNameKannada}>{seva.nameKannada}</Text>
+          <Text style={styles.sevaName}>{seva.name}</Text>
+        </View>
+        <Text style={styles.sevaPrice}>{formatPrice(seva.price)}</Text>
       </TouchableOpacity>
     );
   };
 
-  const renderParyayaNotice = () => {
-    if (!isParyaya) return null;
+  const renderSevaSection = (title: string, titleKannada: string, sevas: Seva[], icon: string) => {
+    if (sevas.length === 0) return null;
     
-    // Check if Paryaya sevas are available
-    const paryayaActive = availableSevas.length > 0;
-    
-    if (!paryayaActive) {
-      return (
-        <View style={styles.noticeCard}>
-          <Icon name="calendar-clock" size={48} color="#D4AF37" />
-          <Text style={styles.noticeTitle}>Paryaya Sevas Not Available</Text>
-          <Text style={styles.noticeText}>
-            Paryaya sevas are available only during the Paryaya period at Udupi Sri Krishna Matha. Please check back during the next Paryaya.
-          </Text>
-          <View style={styles.noticeInfo}>
-            <Icon name="information" size={18} color="#922B3E" />
-            <Text style={styles.noticeInfoText}>
-              Sode Vadiraja Matha Paryaya: 2028-2030
-            </Text>
-          </View>
+    return (
+      <View style={styles.section}>
+        <View style={styles.sectionTitleContainer}>
+          <Text style={styles.sectionTitle}>{title}</Text>
+          <Text style={styles.sectionSubtitle}>{titleKannada}</Text>
         </View>
-      );
-    }
-    
-    return null;
+        <View style={styles.sevaList}>
+          {sevas.map(renderSevaItem)}
+        </View>
+      </View>
+    );
   };
 
-  const renderEmptyState = () => (
-    <View style={styles.emptyState}>
-      <Icon name="hand-heart" size={64} color="#D4AF37" />
-      <Text style={styles.emptyTitle}>No Sevas Available</Text>
-      <Text style={styles.emptySubtitle}>
-        Please check back later for available sevas
-      </Text>
-    </View>
-  );
-
-  const renderInfoCard = () => (
-    <View style={styles.infoCard}>
-      <View style={styles.infoRow}>
-        <Icon name="shield-check" size={20} color="#27AE60" />
-        <Text style={styles.infoText}>Secure Online Payment</Text>
-      </View>
-      <View style={styles.infoRow}>
-        <Icon name="truck-delivery" size={20} color="#27AE60" />
-        <Text style={styles.infoText}>Prasadam Delivery Available</Text>
-      </View>
-      <TouchableOpacity style={styles.policyLink} onPress={openCancellationPolicy}>
-        <Icon name="file-document" size={18} color="#922B3E" />
-        <Text style={styles.policyText}>View Cancellation & Refund Policy</Text>
-      </TouchableOpacity>
-    </View>
-  );
-
-  const renderFooter = () => {
-    if (selectedSevas.length === 0) return null;
-
+  const renderParyayaNotice = () => {
+    if (!isParyaya || availableSevas.length > 0) return null;
+    
     return (
-      <View style={styles.footer}>
-        <View style={styles.totalContainer}>
-          <Text style={styles.totalLabel}>
-            {selectedSevas.length} seva{selectedSevas.length > 1 ? 's' : ''} selected
+      <View style={styles.noticeCard}>
+        <Icon name="calendar-clock" size={48} color="#D4AF37" />
+        <Text style={styles.noticeTitle}>Paryaya Sevas Not Available</Text>
+        <Text style={styles.noticeText}>
+          Paryaya sevas are available only during the Paryaya period at Udupi Sri Krishna Matha. Please check back during the next Paryaya.
+        </Text>
+        <View style={styles.noticeInfo}>
+          <Icon name="information" size={18} color="#D4AF37" />
+          <Text style={styles.noticeInfoText}>
+            Sode Vadiraja Matha Paryaya: 2028-2030
           </Text>
-          <Text style={styles.totalAmount}>{formatPrice(getSelectedTotal())}</Text>
         </View>
-        <TouchableOpacity
-          style={styles.proceedButton}
-          onPress={handleProceed}
-        >
-          <Text style={styles.proceedButtonText}>Proceed</Text>
-          <Icon name="arrow-right" size={20} color="#FFF" />
-        </TouchableOpacity>
       </View>
     );
   };
@@ -205,30 +168,111 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
     <SafeAreaView style={styles.container} edges={['top']}>
       {renderHeader()}
       
-      {isParyaya && renderParyayaNotice()}
-      
-      {!isParyaya || availableSevas.length > 0 ? (
-        <FlatList
-          data={availableSevas}
-          renderItem={renderSevaCard}
-          keyExtractor={item => item.id}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor="#D4AF37"
-              colors={['#D4AF37']}
-            />
-          }
-          ListHeaderComponent={renderInfoCard}
-          ListEmptyComponent={renderEmptyState}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
-      ) : null}
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#D4AF37"
+            colors={['#D4AF37']}
+          />
+        }
+      >
+        {/* Trivikrama Icon */}
+        <View style={styles.imageContainer}>
+          <Image
+            source={isDarkMode 
+              ? require('../../../assets/rama_trivikrama_icon_dark.png')
+              : require('../../../assets/rama_trivikrama_icon.png')
+            }
+            style={styles.trivikramaImage}
+            resizeMode="contain"
+          />
+        </View>
 
-      {renderFooter()}
+        {/* Info Card */}
+        <View style={styles.infoCard}>
+          <Icon name="hand-heart" size={24} color="#D4AF37" />
+          <View style={styles.infoContent}>
+            <Text style={styles.infoTitle}>Seva Offerings</Text>
+            <Text style={styles.infoText}>
+              Offer sevas at the lotus feet of Sri Trivikrama and receive divine blessings. Prasadam will be delivered to your address.
+            </Text>
+          </View>
+        </View>
+
+        {/* Benefits Card */}
+        <View style={styles.benefitsCard}>
+          <View style={styles.benefitRow}>
+            <Text style={styles.benefitBullet}>•</Text>
+            <Text style={styles.benefitText}>Secure Online Payment (Coming Soon)</Text>
+          </View>
+          <View style={styles.benefitRow}>
+            <Text style={styles.benefitBullet}>•</Text>
+            <Text style={styles.benefitText}>Prasadam Delivery Available</Text>
+          </View>
+          <View style={styles.benefitRow}>
+            <Text style={styles.benefitBullet}>•</Text>
+            <Text style={styles.benefitText}>Receipt & Confirmation via Email</Text>
+          </View>
+        </View>
+
+        {/* Paryaya Notice */}
+        {renderParyayaNotice()}
+
+        {/* Seva Sections */}
+        {renderSevaSection('Daily Sevas', 'ದೈನಂದಿನ ಸೇವೆಗಳು', dailySevas, 'calendar-today')}
+        {renderSevaSection('Special Sevas', 'ವಿಶೇಷ ಸೇವೆಗಳು', specialSevas, 'star-outline')}
+        {renderSevaSection('Festival Sevas', 'ಉತ್ಸವ ಸೇವೆಗಳು', festivalSevas, 'party-popper')}
+
+        {/* Cancellation Policy Link */}
+        <TouchableOpacity style={styles.policyLink} onPress={openCancellationPolicy}>
+          <Icon name="file-document-outline" size={18} color="#D4AF37" />
+          <Text style={styles.policyText}>View Cancellation & Refund Policy</Text>
+        </TouchableOpacity>
+
+        {/* Contact Info */}
+        <View style={styles.contactCard}>
+          <Text style={styles.contactTitle}>For Queries</Text>
+          <View style={styles.contactItem}>
+            <Icon name="email" size={18} color="#D4AF37" />
+            <Text style={styles.contactText}>office@sodematha.in</Text>
+          </View>
+          <View style={styles.contactItem}>
+            <Icon name="phone" size={18} color="#D4AF37" />
+            <Text style={styles.contactText}>+91 9483357005</Text>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Footer */}
+      <View style={styles.footer}>
+        {selectedSevas.length > 0 ? (
+          <>
+            <TouchableOpacity onPress={handleClearAll} style={styles.clearButton}>
+              <Text style={styles.clearButtonText}>Clear all</Text>
+            </TouchableOpacity>
+            <View style={styles.totalSection}>
+              <View style={styles.totalInfo}>
+                <Text style={styles.totalLabel}>{selectedSevas.length} seva{selectedSevas.length > 1 ? 's' : ''}</Text>
+                <Text style={styles.totalAmount}>{formatPrice(getSelectedTotal())}</Text>
+              </View>
+              <TouchableOpacity style={styles.proceedButton} onPress={handleProceed}>
+                <Text style={styles.proceedButtonText}>Proceed</Text>
+                <Icon name="arrow-right" size={20} color="#FFF" />
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : (
+          <View style={styles.emptyFooter}>
+            <Icon name="gesture-tap" size={24} color="#8B7355" />
+            <Text style={styles.emptyFooterText}>Select sevas to proceed</Text>
+          </View>
+        )}
+      </View>
     </SafeAreaView>
   );
 };
@@ -243,163 +287,168 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: '#F0E6D3',
+    backgroundColor: '#FFFEF7',
   },
-  backButton: {
+  closeButton: {
     padding: 8,
   },
-  headerCenter: {
-    alignItems: 'center',
-  },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '600',
     color: '#4A3728',
   },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#8B7355',
-    fontFamily: 'NotoSansKannada-Regular',
+  headerLogo: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
   },
-  headerRight: {
-    width: 40,
+  scrollView: {
+    flex: 1,
   },
-  listContent: {
-    padding: 16,
-    paddingBottom: 120,
+  scrollContent: {
+    padding: 20,
+    paddingBottom: 140,
+  },
+  imageContainer: {
+    alignItems: 'center',
+    paddingVertical: 16,
+  },
+  trivikramaImage: {
+    width: SCREEN_WIDTH * 0.55,
+    height: SCREEN_WIDTH * 0.55,
+    opacity: 0.9,
   },
   infoCard: {
-    backgroundColor: '#F0FFF0',
+    flexDirection: 'row',
+    backgroundColor: '#FFF9E8',
     borderRadius: 12,
     padding: 16,
-    marginBottom: 20,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#D4AF37',
+  },
+  infoContent: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  infoTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#4A3728',
+    marginBottom: 4,
+  },
+  infoText: {
+    fontSize: 13,
+    color: '#8B7355',
+    lineHeight: 18,
+  },
+  benefitsCard: {
+    backgroundColor: '#F8FFF8',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
     borderWidth: 1,
     borderColor: '#27AE60',
+    gap: 10,
   },
-  infoRow: {
+  benefitRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 8,
   },
-  infoText: {
-    fontSize: 14,
+  benefitBullet: {
+    fontSize: 16,
+    color: '#27AE60',
+    fontWeight: '700',
+  },
+  benefitText: {
+    fontSize: 13,
     color: '#4A3728',
   },
-  policyLink: {
+  section: {
+    marginBottom: 24,
+  },
+  sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginTop: 8,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#D4E5D4',
+    marginBottom: 12,
+    gap: 10,
   },
-  policyText: {
-    fontSize: 14,
-    color: '#922B3E',
-    fontWeight: '600',
+  sectionTitleContainer: {
+    flex: 1,
   },
-  sevaCard: {
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#4A3728',
+  },
+  sectionSubtitle: {
+    fontSize: 12,
+    color: '#8B7355',
+    marginTop: 2,
+  },
+  sevaList: {
     backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: '#F0E6D3',
-    shadowColor: '#4A3728',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    overflow: 'hidden',
   },
-  sevaCardSelected: {
-    borderColor: '#D4AF37',
+  sevaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E6D3',
+  },
+  sevaRowSelected: {
     backgroundColor: '#FFFBF0',
   },
-  sevaContent: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
   checkbox: {
-    width: 24,
-    height: 24,
+    width: 22,
+    height: 22,
     borderRadius: 6,
     borderWidth: 2,
     borderColor: '#D4AF37',
     marginRight: 12,
-    marginTop: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxSelected: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+  checkboxChecked: {
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   sevaInfo: {
     flex: 1,
+    marginRight: 8,
   },
   sevaNameKannada: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: '#4A3728',
-    fontFamily: 'NotoSansKannada-Regular',
-    lineHeight: 24,
+    lineHeight: 20,
   },
   sevaName: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#8B7355',
     marginTop: 2,
   },
-  sevaDescription: {
-    fontSize: 12,
-    color: '#8B7355',
-    marginTop: 6,
-    lineHeight: 16,
-  },
-  priceContainer: {
-    marginLeft: 12,
-    backgroundColor: '#922B3E',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  price: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFF',
-  },
-  separator: {
-    height: 12,
-  },
-  emptyState: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 60,
-    paddingHorizontal: 32,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#4A3728',
-    marginTop: 16,
-  },
-  emptySubtitle: {
+  sevaPrice: {
     fontSize: 14,
-    color: '#8B7355',
-    textAlign: 'center',
-    marginTop: 8,
+    fontWeight: '700',
+    color: '#D4AF37',
   },
   noticeCard: {
     backgroundColor: '#FFF9E8',
-    margin: 16,
     borderRadius: 16,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#D4AF37',
+    marginBottom: 24,
   },
   noticeTitle: {
     fontSize: 18,
@@ -428,7 +477,43 @@ const styles = StyleSheet.create({
   noticeInfoText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#922B3E',
+    color: '#D4AF37',
+  },
+  policyLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    marginBottom: 16,
+  },
+  policyText: {
+    fontSize: 14,
+    color: '#D4AF37',
+    fontWeight: '600',
+  },
+  contactCard: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#F0E6D3',
+  },
+  contactTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#4A3728',
+    marginBottom: 12,
+  },
+  contactItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8,
+  },
+  contactText: {
+    fontSize: 14,
+    color: '#8B7355',
   },
   footer: {
     position: 'absolute',
@@ -437,13 +522,25 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: '#FFFEF7',
     padding: 16,
+    paddingBottom: 24,
     borderTopWidth: 1,
     borderTopColor: '#F0E6D3',
+  },
+  clearButton: {
+    marginBottom: 12,
+  },
+  clearButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#4A3728',
+    textDecorationLine: 'underline',
+  },
+  totalSection: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  totalContainer: {
+  totalInfo: {
     flex: 1,
   },
   totalLabel: {
@@ -453,12 +550,12 @@ const styles = StyleSheet.create({
   totalAmount: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   proceedButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     paddingHorizontal: 24,
     paddingVertical: 14,
     borderRadius: 12,
@@ -468,6 +565,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#FFF',
+  },
+  emptyFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    paddingVertical: 8,
+  },
+  emptyFooterText: {
+    fontSize: 15,
+    color: '#8B7355',
   },
 });
 

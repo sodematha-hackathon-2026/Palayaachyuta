@@ -115,10 +115,7 @@ const GalleryScreen = ({ navigation }: any) => {
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
         <Icon name="arrow-left" size={24} color="#4A3728" />
       </TouchableOpacity>
-      <View style={styles.headerCenter}>
-        <Text style={styles.headerTitle}>Gallery</Text>
-        <Text style={styles.headerSubtitle}>ಗ್ಯಾಲರಿ</Text>
-      </View>
+      <Text style={styles.headerTitle}>Gallery</Text>
       <View style={styles.headerRight} />
     </View>
   );
@@ -172,25 +169,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
+    backgroundColor: '#FFFEF7',
     borderBottomWidth: 1,
     borderBottomColor: '#F0E6D3',
   },
   backButton: {
-    padding: 8,
-  },
-  headerCenter: {
+    width: 40,
+    height: 40,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: '#4A3728',
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#8B7355',
-    fontFamily: 'NotoSansKannada-Regular',
+    letterSpacing: 0.3,
   },
   headerRight: {
     width: 40,
@@ -213,8 +207,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   categoryChipActive: {
-    backgroundColor: '#922B3E',
-    borderColor: '#922B3E',
+    backgroundColor: '#D4AF37',
+    borderColor: '#D4AF37',
   },
   categoryText: {
     fontSize: 12,

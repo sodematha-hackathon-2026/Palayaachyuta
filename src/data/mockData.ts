@@ -69,14 +69,14 @@ export const mockFlashUpdates: FlashUpdate[] = [
 
 export const mockDarshanTimings: DarshanTiming[] = [
   {
-    location: 'Sode',
-    darshanTime: '5:00 a.m. to 8:30 a.m.',
-    prasadaTime: 'Noon 11:30 a.m.',
+    location: 'Sode (Morning)',
+    darshanTime: '5:00 a.m. - 8:30 a.m.',
+    prasadaTime: '11:30 a.m.',
   },
   {
-    location: 'Bangalore (Rajajinagar)',
-    darshanTime: '7:00 a.m. to 12:00 p.m.',
-    prasadaTime: '12:30 p.m.',
+    location: 'Sode (Evening)',
+    darshanTime: '5:00 p.m. - 7:30 p.m.',
+    prasadaTime: '7:30 p.m.',
   },
 ];
 

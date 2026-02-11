@@ -12,7 +12,7 @@ export const DarshanTimingsCard: React.FC<DarshanTimingsCardProps> = ({ timings 
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <Icon name="hands-pray" size={18} color="#922B3E" />
+        <Icon name="hands-pray" size={18} color="#D4AF37" />
         <Text style={styles.title}>Darshan & Prasada Timings</Text>
       </View>
       

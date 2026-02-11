@@ -42,6 +42,10 @@ export const HistoryScreen: React.FC = () => {
   const [language, setLanguage] = useState<'en' | 'kn'>('en');
   const navigation = useNavigation<StackNavigationProp<any>>();
 
+  const openDrawer = () => {
+    (navigation as any).openDrawer();
+  };
+
   const handleGuruPress = useCallback((guru: Guru) => {
     navigation.navigate('GuruDetail', { guru, language });
   }, [navigation, language]);
@@ -68,17 +72,12 @@ export const HistoryScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Elegant Header */}
+      {/* Uniform Header */}
       <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>Heritage</Text>
-            <View style={styles.goldenAccent} />
-          </View>
-          <Text style={styles.headerSubtitle}>
-            Sri Sode Vadiraja Matha
-          </Text>
-        </View>
+        <Pressable onPress={openDrawer} style={styles.menuButton}>
+          <Icon name="menu" size={24} color="#4A3728" />
+        </Pressable>
+        <Text style={styles.headerTitle}>Heritage</Text>
         
         {/* Language Toggle + Sode Matha Logo */}
         <View style={styles.headerRightSection}>
@@ -176,65 +175,33 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFEF7',
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 16,
-    backgroundColor: '#FFFEF7',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  headerTitleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#FFFCF5',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E6D3',
+  },
+  menuButton: {
+    padding: 8,
   },
   headerTitle: {
-    fontSize: 32,
-    fontWeight: '300',
-    color: '#3A2A1E',
-    letterSpacing: -0.5,
-  },
-  goldenAccent: {
-    width: 40,
-    height: 2,
-    backgroundColor: '#D4AF37',
-    marginLeft: 12,
-    marginTop: 4,
-  },
-  headerSubtitle: {
-    fontSize: 13,
-    color: '#8B7355',
-    marginTop: 4,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-  },
-  decorativeContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: '#FFF9E8',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: '#D4AF37',
-  },
-  decorativeSymbol: {
-    fontSize: 24,
-    color: '#D4AF37',
-    fontWeight: '300',
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#4A3728',
   },
   logoContainer: {
-    width: 48,
-    height: 48,
+    width: 36,
+    height: 36,
     justifyContent: 'center',
     alignItems: 'center',
   },
   logo: {
-    width: 48,
-    height: 48,
+    width: 36,
+    height: 36,
+    borderRadius: 8,
   },
   tabBarWrapper: {
     position: 'relative',

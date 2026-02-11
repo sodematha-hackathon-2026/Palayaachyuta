@@ -35,7 +35,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 type TabType = 'play' | 'leaderboard' | 'achievements';
 
 // Confetti particle for birthday popper effect
-const CONFETTI_COLORS = ['#D4AF37', '#922B3E', '#4ECDC4', '#E91E63', '#9B59B6', '#FF6B6B', '#FFE66D', '#4CAF50'];
+const CONFETTI_COLORS = ['#D4AF37', '#E8D48A', '#4ECDC4', '#E91E63', '#9B59B6', '#FF6B6B', '#FFE66D', '#4CAF50'];
 
 // Simple animated confetti particle
 const ConfettiParticle: React.FC<{

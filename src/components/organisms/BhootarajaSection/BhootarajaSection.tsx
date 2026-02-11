@@ -121,7 +121,7 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ language =
         </View>
         
         <View style={styles.connectionCard}>
-          <Icon name="shield-cross" size={24} color="#D4AF37" />
+          <Icon name="hand-heart" size={24} color="#D4AF37" />
           <Text style={styles.connectionTitle}>
             {isKannada ? kannadaContent.sacredRole : 'Sacred Role'}
           </Text>
@@ -133,12 +133,9 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ language =
 
       {/* Story Section */}
       <Animated.View entering={FadeInDown.duration(400).delay(200)} style={styles.storySection}>
-        <View style={styles.sectionHeader}>
-          <Icon name="book-open-variant" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>
-            {isKannada ? kannadaContent.divineStory : 'The Divine Story'}
-          </Text>
-        </View>
+        <Text style={styles.sectionTitle}>
+          {isKannada ? kannadaContent.divineStory : 'The Divine Story'}
+        </Text>
         
         <Text style={styles.storyText}>
           {isKannada ? kannadaContent.description : bhootarajaInfo.description}
@@ -154,12 +151,9 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ language =
 
       {/* Significance */}
       <Animated.View entering={FadeInDown.duration(400).delay(300)} style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Icon name="om" size={20} color="#922B3E" />
-          <Text style={styles.sectionTitle}>
-            {isKannada ? kannadaContent.significance : 'Significance'}
-          </Text>
-        </View>
+        <Text style={styles.sectionTitle}>
+          {isKannada ? kannadaContent.significance : 'Significance'}
+        </Text>
         
         <Text style={styles.sectionText}>
           {isKannada ? kannadaContent.significanceDesc : bhootarajaInfo.significance}
@@ -190,12 +184,9 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ language =
       {/* Miracles */}
       {bhootarajaInfo.miracles && bhootarajaInfo.miracles.length > 0 && (
         <Animated.View entering={FadeInDown.duration(400).delay(400)} style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Icon name="star" size={20} color="#922B3E" />
-            <Text style={styles.sectionTitle}>
-              {isKannada ? kannadaContent.divineMiracles : 'Divine Miracles'}
-            </Text>
-          </View>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.divineMiracles : 'Divine Miracles'}
+          </Text>
           
           {(isKannada ? kannadaContent.miracles : bhootarajaInfo.miracles).map((miracle, index) => (
             <View key={`miracle-${index}`} style={styles.miracleCard}>
@@ -211,12 +202,9 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ language =
       {/* Temple Location */}
       {bhootarajaInfo.templeLocation && (
         <Animated.View entering={FadeInDown.duration(400).delay(500)} style={styles.locationSection}>
-          <View style={styles.sectionHeader}>
-            <Icon name="map-marker" size={20} color="#922B3E" />
-            <Text style={styles.sectionTitle}>
-              {isKannada ? kannadaContent.templeTitle : 'Sri Bhootaraja Sannidhi'}
-            </Text>
-          </View>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.templeTitle : 'Sri Bhootaraja Sannidhi'}
+          </Text>
           
           <View style={styles.locationCard}>
             <Text style={styles.locationName}>{bhootarajaInfo.templeLocation.name}</Text>
@@ -245,8 +233,11 @@ export const BhootarajaSection: React.FC<BhootarajaSectionProps> = ({ language =
         </View>
         <View style={styles.prayerCard}>
           <Text style={styles.prayerText}>
-            ಶ್ರೀ ಭೂತರಾಜ ದೇವರಿಗೆ ನಮಃ{'\n'}
-            Sri Bhootaraja Devara namaha
+            {isKannada ? (
+              <>ಭೂತರಾಜ ನಮಸ್ತುಭ್ಯಂ ವಾದಿರಾಜ ಗುರೋಪ್ರಿಯ{'\n'}ವಿದ್ರಾವ್ಯ ಸರ್ವಬಾಧಾಂನಃ ಸದಾತ್ವಂ ರಕ್ಷನಂಕುರು</>
+            ) : (
+              <>Bhootaraja Namastubhyam Vadiraja Guropriya{'\n'}Vidravya Sarvabadhamnah Sadatvam Rakshanankuru</>
+            )}
           </Text>
         </View>
       </Animated.View>
@@ -325,16 +316,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '500',
     fontStyle: 'italic',
-  },
-  photoPlaceholder: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#FFFEF7',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  placeholderEmoji: {
-    fontSize: 56,
   },
   connectionSection: {
     flexDirection: 'row',
@@ -453,7 +434,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#922B3E',
+    backgroundColor: '#D4AF37',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -525,7 +506,7 @@ const styles = StyleSheet.create({
   prayerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   prayerCard: {
     backgroundColor: '#FFF9E8',

@@ -1,8 +1,10 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { mathaHistory } from '@/data/paramparaData';
+
+const VishwavallabhaImage = require('../../../../assets/vishwavallabha_teertharu.jpg');
 
 interface MathaHistorySectionProps {
   language?: 'en' | 'kn';
@@ -105,14 +107,9 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
 
       {/* Origin Story */}
       <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionIconBg}>
-            <Icon name="script-text" size={18} color="#922B3E" />
-          </View>
-          <Text style={styles.sectionTitle}>
-            {isKannada ? kannadaContent.historyTitle : 'History & Origin'}
-          </Text>
-        </View>
+        <Text style={styles.sectionTitle}>
+          {isKannada ? kannadaContent.historyTitle : 'History & Origin'}
+        </Text>
         <Text style={styles.descriptionText}>
           {isKannada ? kannadaContent.description : mathaHistory.description}
         </Text>
@@ -121,14 +118,9 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
       {/* Key Milestones */}
       {milestones && milestones.length > 0 && (
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIconBg}>
-              <Icon name="timer-sand" size={18} color="#922B3E" />
-            </View>
-            <Text style={styles.sectionTitle}>
-              {isKannada ? kannadaContent.milestonesTitle : 'Key Milestones'}
-            </Text>
-          </View>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.milestonesTitle : 'Key Milestones'}
+          </Text>
           
           <View style={styles.timeline}>
             {milestones.map((milestone, index) => (
@@ -149,14 +141,9 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
       {/* Significance */}
       {(mathaHistory.significance || isKannada) && (
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIconBg}>
-              <Icon name="star-four-points" size={18} color="#922B3E" />
-            </View>
-            <Text style={styles.sectionTitle}>
-              {isKannada ? kannadaContent.significanceTitle : 'Significance'}
-            </Text>
-          </View>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.significanceTitle : 'Significance'}
+          </Text>
           <Text style={styles.descriptionText}>
             {isKannada ? kannadaContent.significanceDesc : mathaHistory.significance}
           </Text>
@@ -171,7 +158,6 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
         
         <View style={styles.featuresGrid}>
           <View style={styles.featureCard}>
-            <Icon name="om" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>
               {isKannada ? kannadaContent.features.bhooVaraha : 'Sri Bhoo Varaha'}
             </Text>
@@ -181,7 +167,6 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
           </View>
           
           <View style={styles.featureCard}>
-            <Icon name="temple-hindu" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>
               {isKannada ? kannadaContent.features.vrindavana : 'Vrindavana'}
             </Text>
@@ -191,7 +176,6 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
           </View>
           
           <View style={styles.featureCard}>
-            <Icon name="horse" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>
               {isKannada ? kannadaContent.features.ashwathaKatte : 'Ashwatha Katte'}
             </Text>
@@ -201,7 +185,6 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
           </View>
           
           <View style={styles.featureCard}>
-            <Icon name="shield-cross" size={28} color="#D4AF37" />
             <Text style={styles.featureTitle}>
               {isKannada ? kannadaContent.features.bhootaraja : 'Sri Bhootaraja'}
             </Text>
@@ -215,14 +198,9 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
       {/* Branches */}
       {branches && branches.length > 0 && (
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIconBg}>
-              <Icon name="tree" size={18} color="#922B3E" />
-            </View>
-            <Text style={styles.sectionTitle}>
-              {isKannada ? kannadaContent.branchesTitle : 'Matha Branches'}
-            </Text>
-          </View>
+          <Text style={styles.sectionTitle}>
+            {isKannada ? kannadaContent.branchesTitle : 'Matha Branches'}
+          </Text>
           
           <View style={styles.branchesList}>
             {branches.map((branch, index) => (
@@ -241,9 +219,11 @@ export const MathaHistorySection: React.FC<MathaHistorySectionProps> = ({ langua
           {isKannada ? kannadaContent.currentPeethaLabel : 'Current Peethadhipathi'}
         </Text>
         <View style={styles.currentPeethaCard}>
-          <View style={styles.peethaPhotoPlaceholder}>
-            <Icon name="hands-pray" size={32} color="#D4AF37" />
-          </View>
+          <Image 
+            source={VishwavallabhaImage} 
+            style={styles.peethaPhoto}
+            resizeMode="cover"
+          />
           <View style={styles.peethaInfo}>
             <Text style={styles.peethaName}>
               {isKannada ? kannadaContent.peethaName : 'Sri Vishwavallabha Tirtha'}
@@ -420,7 +400,7 @@ const styles = StyleSheet.create({
   milestoneYear: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#922B3E',
+    color: '#D4AF37',
   },
   milestoneText: {
     fontSize: 13,
@@ -520,19 +500,13 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 4,
   },
-  peethaPhotoPlaceholder: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: '#FFF9E8',
-    justifyContent: 'center',
-    alignItems: 'center',
+  peethaPhoto: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     marginRight: 16,
     borderWidth: 2,
     borderColor: '#D4AF37',
-  },
-  peethaPhotoEmoji: {
-    fontSize: 32,
   },
   peethaInfo: {
     flex: 1,

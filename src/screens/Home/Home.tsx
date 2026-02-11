@@ -1,74 +1,70 @@
 import React from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Feather';
-import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-const MathaLogo = require('../../../assets/logo.png');
+const { width } = Dimensions.get('window');
 
-import { useAuth } from '@/context/AuthContext';
 import { DarshanTimingsCard, FlashCarousel, MathaHeader, NewsTilesGrid, SocialMediaBar } from '@/components/organisms';
 import { mockDarshanTimings, mockFlashUpdates, mockNewsArticles, mockSocialMediaLinks } from '@/data/mockData';
 import { AppHeader } from '@/components/molecules/AppHeader';
 
-// Quick Action Item Component - Uses Feather icons
-const FEATHER_ICON_MAP: Record<string, string> = {
-  'hand-heart': 'heart',
-  'image-multiple': 'image',
-  'bed': 'home',
-  'phone': 'phone',
-  'head-question': 'help-circle',
-};
-
+// Quick Action Item Component with better aesthetics
 const QuickActionItem = ({ 
   icon, 
-  labelKey,
+  label,
   onPress, 
-  color = '#922B3E' 
+  color = '#D4AF37',
+  isCompact = false,
 }: {
   icon: string;
-  labelKey: string;
+  label: string;
   onPress: () => void;
   color?: string;
+  isCompact?: boolean;
 }) => {
-  const { t } = useTranslation();
-  const featherIcon = FEATHER_ICON_MAP[icon] || 'circle';
+  if (isCompact) {
+    // Floating action button style (no label)
+    return (
+      <TouchableOpacity 
+        style={[styles.quickActionCompact, { backgroundColor: color }]} 
+        onPress={onPress} 
+        activeOpacity={0.8}
+      >
+        <Icon name={icon} size={24} color="#FFF" />
+      </TouchableOpacity>
+    );
+  }
   
   return (
-    <TouchableOpacity style={styles.quickAction} onPress={onPress} activeOpacity={0.7}>
-      <View style={[styles.quickActionIcon, { backgroundColor: color }]}>
-        <Icon name={featherIcon} size={24} color="#FFF" />
+    <TouchableOpacity style={styles.quickActionCard} onPress={onPress} activeOpacity={0.7}>
+      <View style={[styles.quickActionIconWrapper, { backgroundColor: `${color}15` }]}>
+        <View style={[styles.quickActionIconInner, { backgroundColor: color }]}>
+          <Icon name={icon} size={22} color="#FFF" />
+        </View>
       </View>
-      <Text style={styles.quickActionLabel}>{t(labelKey)}</Text>
+      <Text style={styles.quickActionLabel} numberOfLines={1}>{label}</Text>
     </TouchableOpacity>
   );
 };
 
 export const Home = () => {
-  const { signOut, user } = useAuth();
   const navigation = useNavigation<any>();
-  const { t } = useTranslation();
 
   const handleArticlePress = (article: any) => {
-    // TODO: Navigate to article detail
-    console.log('Article pressed:', article.title);
+    navigation.navigate('NewsDetail', { article });
   };
 
   const handleUpdatePress = (update: any) => {
-    // TODO: Handle flash update press
-    console.log('Update pressed:', update.message);
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
+    // Navigate to news list when update is pressed
+    navigation.navigate('NewsList');
   };
 
   const quickActions = [
-    { icon: 'hand-heart', labelKey: 'sevas.title', route: 'Sevas', color: '#922B3E' },
-    { icon: 'bed', labelKey: 'room_booking.title', route: 'RoomBooking', color: '#27AE60' },
-    { icon: 'image-multiple', labelKey: 'gallery.title', route: 'Gallery', color: '#4A3728' },
-    { icon: 'head-question', labelKey: 'home.youth_quiz', route: 'YouthQuiz', color: '#F39C12' },
-    { icon: 'phone', labelKey: 'contact.title', route: 'ContactUs', color: '#3498DB' },
+    { icon: 'hand-heart', label: 'Sevas', route: 'Sevas', color: '#D4AF37' },
+    { icon: 'bed-outline', label: 'Room Booking', route: 'RoomBooking', color: '#8B7355' },
+    { icon: 'image-multiple', label: 'Gallery', route: 'Gallery', color: '#4A3728' },
+    { icon: 'head-question-outline', label: 'Youth Quiz', route: 'YouthQuiz', color: '#C4A35A' },
   ];
 
   return (
@@ -76,12 +72,7 @@ export const Home = () => {
       <StatusBar barStyle="dark-content" backgroundColor="#FFFEF7" />
       
       {/* App Header with Hamburger Menu */}
-      <AppHeader 
-        showLanguageToggle={false} 
-        rightAction={
-          <Image source={MathaLogo} style={styles.headerLogo} resizeMode="contain" />
-        }
-      />
+      <AppHeader showLanguageToggle={false} title="श्री सोदे मठ" />
       
       <ScrollView 
         style={styles.scrollView}
@@ -100,13 +91,15 @@ export const Home = () => {
 
         {/* Quick Actions Grid */}
         <View style={styles.quickActionsSection}>
-          <Text style={styles.sectionTitle}>{t('home.quick_actions')}</Text>
-          <View style={styles.quickActionsGrid}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Quick Actions</Text>
+          </View>
+          <View style={styles.quickActionsRow}>
             {quickActions.map((action) => (
               <QuickActionItem
                 key={action.route}
                 icon={action.icon}
-                labelKey={action.labelKey}
+                label={action.label}
                 color={action.color}
                 onPress={() => navigation.navigate(action.route)}
               />
@@ -126,19 +119,18 @@ export const Home = () => {
         
         {/* Social Media Links */}
         <SocialMediaBar links={mockSocialMediaLinks} />
-
-        {/* Temporary Sign Out Button for testing */}
-        <View style={styles.signOutSection}>
-          <Text style={styles.userInfo}>
-            Logged in: {user?.phoneNumber || 'Unknown'}
-          </Text>
-          <Pressable style={styles.signOutButton} onPress={handleSignOut}>
-            <Text style={styles.signOutText}>Sign Out (Test)</Text>
-          </Pressable>
-        </View>
         
         <View style={styles.bottomPadding} />
       </ScrollView>
+      
+      {/* Floating Contact Button */}
+      <TouchableOpacity 
+        style={styles.floatingContactButton}
+        onPress={() => navigation.navigate('ContactUs')}
+        activeOpacity={0.85}
+      >
+        <Icon name="phone" size={24} color="#FFF" />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -154,89 +146,93 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 20,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#4A3728',
-    marginHorizontal: 16,
-  },
-  sectionTitleKannada: {
-    fontSize: 14,
-    color: '#8B7355',
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginHorizontal: 16,
     marginBottom: 12,
-    fontFamily: 'NotoSansKannada-Regular',
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#4A3728',
   },
   quickActionsSection: {
-    marginTop: 16,
+    marginTop: 20,
     marginBottom: 8,
   },
-  quickActionsGrid: {
+  quickActionsRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     paddingHorizontal: 12,
     justifyContent: 'space-between',
   },
-  quickAction: {
-    width: '23%',
+  quickActionCard: {
+    width: (width - 48) / 4,
     alignItems: 'center',
-    marginBottom: 16,
+    backgroundColor: '#FFF',
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 6,
+    shadowColor: '#4A3728',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#F0EBE0',
   },
-  quickActionIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
+  quickActionIconWrapper: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  },
+  quickActionIconInner: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   quickActionLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
     color: '#4A3728',
     textAlign: 'center',
   },
-  quickActionLabelKannada: {
-    fontSize: 10,
-    color: '#8B7355',
-    textAlign: 'center',
-    fontFamily: 'NotoSansKannada-Regular',
+  quickActionCompact: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 5,
   },
   bottomPadding: {
-    height: 80,
+    height: 100,
   },
-  signOutSection: {
-    margin: 12,
-    padding: 16,
-    backgroundColor: '#FFF9E8',
-    borderRadius: 12,
+  floatingContactButton: {
+    position: 'absolute',
+    bottom: 100,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#D4AF37',
     alignItems: 'center',
-  },
-  userInfo: {
-    fontSize: 12,
-    color: '#6B5344',
-    marginBottom: 10,
-  },
-  signOutButton: {
-    backgroundColor: '#922B3E',
-    paddingVertical: 10,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-  },
-  signOutText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  headerLogo: {
-    width: 36,
-    height: 36,
-    borderRadius: 6,
+    justifyContent: 'center',
+    shadowColor: '#4A3728',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
 });
 export default Home;
