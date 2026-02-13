@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,7 @@ import {
   generateReferenceNumber,
   cancellationPolicy 
 } from '@/data/sevaData';
+import { useUserProfile, AutoFillData } from '@/hooks/useUserProfile';
 
 interface DevoteeFormScreenProps {
   route: {
@@ -45,6 +46,13 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
   const [loading, setLoading] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showPolicyModal, setShowPolicyModal] = useState(false);
+  
+  // Use user profile hook for auto-fill
+  const { autoFillData, hasProfileData, updateProfileWithPermission, isLoading: profileLoading } = useUserProfile();
+  
+  // Store original auto-fill data to detect changes
+  const originalDataRef = useRef<AutoFillData | null>(null);
+  const hasAutoFilled = useRef(false);
   
   // Dropdown modals
   const [showRashiPicker, setShowRashiPicker] = useState(false);
@@ -74,10 +82,26 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
   const [consentChecked, setConsentChecked] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Pre-fill from user profile if logged in
+  // Pre-fill from user profile if logged in (only once)
   useEffect(() => {
-    // Pre-fill logic can be added here when auth is implemented
-  }, []);
+    if (!profileLoading && hasProfileData && !hasAutoFilled.current) {
+      hasAutoFilled.current = true;
+      // Store original data for comparison later
+      originalDataRef.current = { ...autoFillData };
+      
+      // Auto-fill the form with user profile data
+      setFormData(prev => ({
+        ...prev,
+        name: autoFillData.name || prev.name,
+        phone: autoFillData.phone || prev.phone,
+        email: autoFillData.email || prev.email,
+        address: autoFillData.address || prev.address,
+        city: autoFillData.city || prev.city,
+        state: autoFillData.state || prev.state,
+        pincode: autoFillData.pincode || prev.pincode,
+      }));
+    }
+  }, [profileLoading, hasProfileData, autoFillData]);
 
   const updateField = (field: keyof DevoteeFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -132,6 +156,23 @@ const DevoteeFormScreen = ({ route, navigation }: DevoteeFormScreenProps) => {
     setLoading(true);
     try {
       const referenceNumber = generateReferenceNumber(isParyaya ? 'PS' : 'SVS');
+      
+      // Check if user has changed any profile information
+      const changedData: Partial<AutoFillData> = {};
+      if (originalDataRef.current) {
+        if (formData.name !== originalDataRef.current.name) changedData.name = formData.name;
+        if (formData.phone !== originalDataRef.current.phone) changedData.phone = formData.phone;
+        if (formData.email !== originalDataRef.current.email) changedData.email = formData.email;
+        if (formData.address !== originalDataRef.current.address) changedData.address = formData.address;
+        if (formData.city !== originalDataRef.current.city) changedData.city = formData.city;
+        if (formData.state !== originalDataRef.current.state) changedData.state = formData.state;
+        if (formData.pincode !== originalDataRef.current.pincode) changedData.pincode = formData.pincode;
+      }
+      
+      // If profile data changed, ask user if they want to update their profile
+      if (Object.keys(changedData).length > 0 && hasProfileData) {
+        await updateProfileWithPermission(changedData);
+      }
       
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 2000));
@@ -654,6 +695,23 @@ const styles = StyleSheet.create({
     color: '#8B7355',
     fontFamily: 'NotoSansKannada-Regular',
     marginBottom: 16,
+  },
+  autoFillBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E8F5E9',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#C8E6C9',
+  },
+  autoFillText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#4A9960',
+    marginLeft: 8,
   },
   inputGroup: {
     marginBottom: 16,

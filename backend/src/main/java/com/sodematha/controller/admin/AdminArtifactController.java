@@ -1,15 +1,17 @@
 package com.sodematha.controller.admin;
 
 import com.sodematha.dto.ApiResponse;
-import com.sodematha.dto.ArtifactDTO;
 import com.sodematha.dto.ArtifactRequest;
 import com.sodematha.dto.PageResponse;
+import com.sodematha.entity.Artifact;
 import com.sodematha.service.ArtifactService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -29,41 +31,43 @@ public class AdminArtifactController {
 
     @GetMapping
     @Operation(summary = "Get all artifacts", description = "Retrieve paginated list of artifacts")
-    public ResponseEntity<ApiResponse<PageResponse<ArtifactDTO>>> getAllArtifacts(
+    public ResponseEntity<ApiResponse<PageResponse<Artifact>>> getAllArtifacts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String category) {
         
-        PageResponse<ArtifactDTO> artifacts = artifactService.getAllArtifacts(page, size, category);
-        return ResponseEntity.ok(ApiResponse.success(artifacts));
+        Page<Artifact> artifacts = category != null && !category.isEmpty() ?
+            artifactService.getArtifactsByCategory(category, PageRequest.of(page, size)) :
+            artifactService.getAllArtifacts(PageRequest.of(page, size), null);
+        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(artifacts)));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get artifact by ID")
-    public ResponseEntity<ApiResponse<ArtifactDTO>> getArtifactById(@PathVariable Long id) {
-        ArtifactDTO artifact = artifactService.getArtifactById(id);
+    public ResponseEntity<ApiResponse<Artifact>> getArtifactById(@PathVariable Long id) {
+        Artifact artifact = artifactService.getArtifactById(id);
         return ResponseEntity.ok(ApiResponse.success(artifact));
     }
 
     @PostMapping
     @Operation(summary = "Create new artifact")
-    public ResponseEntity<ApiResponse<ArtifactDTO>> createArtifact(
+    public ResponseEntity<ApiResponse<Artifact>> createArtifact(
             @Valid @RequestBody ArtifactRequest request,
             Authentication authentication) {
         
-        String createdBy = (String) authentication.getPrincipal(); // Firebase UID
-        ArtifactDTO created = artifactService.createArtifact(request, createdBy);
+        String createdBy = authentication != null ? authentication.getName() : null;
+        Artifact created = artifactService.createArtifact(request, createdBy);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Artifact created successfully", created));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Update artifact")
-    public ResponseEntity<ApiResponse<ArtifactDTO>> updateArtifact(
+    public ResponseEntity<ApiResponse<Artifact>> updateArtifact(
             @PathVariable Long id,
             @Valid @RequestBody ArtifactRequest request) {
         
-        ArtifactDTO updated = artifactService.updateArtifact(id, request);
+        Artifact updated = artifactService.updateArtifact(id, request);
         return ResponseEntity.ok(ApiResponse.success("Artifact updated successfully", updated));
     }
 
@@ -76,12 +80,12 @@ public class AdminArtifactController {
 
     @GetMapping("/search")
     @Operation(summary = "Search artifacts", description = "Full-text search across artifacts")
-    public ResponseEntity<ApiResponse<PageResponse<ArtifactDTO>>> searchArtifacts(
+    public ResponseEntity<ApiResponse<PageResponse<Artifact>>> searchArtifacts(
             @RequestParam String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         
-        PageResponse<ArtifactDTO> results = artifactService.searchArtifacts(q, page, size);
-        return ResponseEntity.ok(ApiResponse.success(results));
+        Page<Artifact> results = artifactService.searchArtifacts(q, PageRequest.of(page, size));
+        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(results)));
     }
 }

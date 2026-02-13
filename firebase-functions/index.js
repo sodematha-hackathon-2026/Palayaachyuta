@@ -9,11 +9,13 @@ admin.initializeApp();
 
 // Configure your email service
 // Option 1: Gmail (recommended for testing)
+// IMPORTANT: Use Gmail App Password, not regular password
+// Get it from: https://myaccount.google.com/apppasswords
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: 'your-email@gmail.com', // Replace with your Gmail
-    pass: 'your-app-password' // Use App Password, not regular password
+    user: 'samanthabburr3333@gmail.com',
+    pass: 'osalwkpdpxszsvww' // App Password without spaces
   }
 });
 

@@ -15,6 +15,8 @@ public interface ArtifactRepository extends JpaRepository<Artifact, Long> {
     
     Page<Artifact> findByCategoryAndIsActiveTrue(String category, Pageable pageable);
     
+    Page<Artifact> findByLanguageAndIsActiveTrue(String language, Pageable pageable);
+    
     @Query(value = "SELECT * FROM artifacts WHERE " +
             "search_vector @@ plainto_tsquery('english', :query) " +
             "AND is_active = true " +

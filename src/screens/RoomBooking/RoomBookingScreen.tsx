@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { generateReferenceNumber } from '@/data/sevaData';
+import { useUserProfile, AutoFillData } from '@/hooks/useUserProfile';
+import { bookingService } from '@/services/bookingService';
 
 const SodeLogo = require('../../../assets/logo.png');
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -26,6 +28,13 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const RoomBookingScreen = ({ navigation }: any) => {
   const colorScheme = useColorScheme();
   const isDarkMode = colorScheme === 'dark';
+  
+  // Use user profile hook for auto-fill
+  const { autoFillData, hasProfileData, updateProfileWithPermission, isLoading: profileLoading } = useUserProfile();
+  
+  // Store original auto-fill data to detect changes
+  const originalDataRef = useRef<AutoFillData | null>(null);
+  const hasAutoFilled = useRef(false);
   
   const [loading, setLoading] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -48,6 +57,27 @@ const RoomBookingScreen = ({ navigation }: any) => {
     purpose: '',
     specialRequirements: '',
   });
+  
+  // Pre-fill from user profile if logged in (only once)
+  useEffect(() => {
+    if (!profileLoading && hasProfileData && !hasAutoFilled.current) {
+      hasAutoFilled.current = true;
+      // Store original data for comparison later
+      originalDataRef.current = { ...autoFillData };
+      
+      // Auto-fill the form with user profile data
+      setFormData(prev => ({
+        ...prev,
+        name: autoFillData.name || prev.name,
+        phone: autoFillData.phone || prev.phone,
+        email: autoFillData.email || prev.email,
+        address: autoFillData.address || prev.address,
+        city: autoFillData.city || prev.city,
+        state: autoFillData.state || prev.state,
+        pincode: autoFillData.pincode || prev.pincode,
+      }));
+    }
+  }, [profileLoading, hasProfileData, autoFillData]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -102,12 +132,55 @@ const RoomBookingScreen = ({ navigation }: any) => {
       const referenceNumber = generateReferenceNumber('RB');
       const days = calculateTotalDays();
       
-      // In real app, send email to office@sodematha.in
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Check if user has changed any profile information
+      const changedData: Partial<AutoFillData> = {};
+      if (originalDataRef.current) {
+        if (formData.name !== originalDataRef.current.name) changedData.name = formData.name;
+        if (formData.phone !== originalDataRef.current.phone) changedData.phone = formData.phone;
+        if (formData.email !== originalDataRef.current.email) changedData.email = formData.email;
+        if (formData.address !== originalDataRef.current.address) changedData.address = formData.address;
+        if (formData.city !== originalDataRef.current.city) changedData.city = formData.city;
+        if (formData.state !== originalDataRef.current.state) changedData.state = formData.state;
+        if (formData.pincode !== originalDataRef.current.pincode) changedData.pincode = formData.pincode;
+      }
+      
+      // If profile data changed, ask user if they want to update their profile
+      if (Object.keys(changedData).length > 0 && hasProfileData) {
+        await updateProfileWithPermission(changedData);
+      }
+      
+      // Submit booking to Firestore - this automatically triggers email to admin
+      // Note: Firestore doesn't support undefined values, so we only include specialRequirements if it has a value
+      const bookingPayload: Parameters<typeof bookingService.submitRoomBooking>[0] = {
+        referenceNumber,
+        guestDetails: {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          state: formData.state,
+          pincode: formData.pincode,
+        },
+        stayDetails: {
+          checkInDate: formData.checkInDate,
+          checkOutDate: formData.checkOutDate,
+          numberOfPersons: formData.numberOfPersons,
+          numberOfDays: days,
+        },
+        purposeOfVisit: formData.purpose,
+      };
+      
+      // Only add specialRequirements if it has a value (Firestore doesn't accept undefined)
+      if (formData.specialRequirements && formData.specialRequirements.trim()) {
+        bookingPayload.specialRequirements = formData.specialRequirements.trim();
+      }
+      
+      await bookingService.submitRoomBooking(bookingPayload);
 
       Alert.alert(
         'Booking Request Sent!',
-        `Reference: ${referenceNumber}\n\nDuration: ${days} night(s)\nCheck-in: ${formatDate(formData.checkInDate)}\nSenior Citizen: ${isOldAge ? 'Yes' : 'No'}\n\nA confirmation email has been sent to ${formData.email}.\n\nOur office will contact you shortly to confirm availability.\n\nFor queries:\noffice@sodematha.in\n+91 9483357005`,
+        `Reference: ${referenceNumber}\n\nDuration: ${days} night(s)\nCheck-in: ${formatDate(formData.checkInDate)}\nSenior Citizen: ${isOldAge ? 'Yes' : 'No'}\n\nYour booking request has been sent to the admin.\n\nOur office will contact you shortly to confirm availability.\n\nFor queries:\noffice@sodematha.in\n+91 9483357005`,
         [{ text: 'Done', onPress: () => navigation.goBack() }]
       );
     } catch (error: unknown) {
@@ -684,6 +757,23 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#4A3728',
     marginBottom: 16,
+  },
+  autoFillBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E8F5E9',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#C8E6C9',
+  },
+  autoFillText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#4A9960',
+    marginLeft: 8,
   },
   inputGroup: {
     marginBottom: 16,

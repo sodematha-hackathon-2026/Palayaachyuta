@@ -40,6 +40,8 @@ public class SevaBookingDTO {
     private String paymentStatus; // PENDING, PAID, FAILED, REFUNDED
     private String paymentId;
     private String orderId;
+    private String razorpayPaymentId;
+    private String razorpayOrderId;
     
     // Booking status
     private String status; // PENDING, CONFIRMED, COMPLETED, CANCELLED

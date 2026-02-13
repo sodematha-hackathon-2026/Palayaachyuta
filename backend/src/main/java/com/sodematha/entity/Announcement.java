@@ -43,6 +43,12 @@ public class Announcement {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
+    @Column(name = "is_pinned", nullable = false)
+    private Boolean isPinned = false;
+
+    @Column(length = 50)
+    private String category;
+
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
 

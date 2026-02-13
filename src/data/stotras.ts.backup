@@ -134,7 +134,7 @@ export const stotrasData: Stotra[] = [
     ],
   },
   {
-    id: '1',
+    id: '6',
     title: 'Navagraha Stotra',
     titleKannada: 'ನವಗ್ರಹಸ್ತೋತ್ರಂ',
     titleSanskrit: '',
@@ -182,7 +182,7 @@ export const stotrasData: Stotra[] = [
     ],
   },
   {
-    id: '2',
+    id: '7',
     title: 'Hayagreeva Sampada Stotra',
     titleKannada: 'ಹಯಗ್ರೀವಸಂಪದಾಸ್ತೋತ್ರಮ್',
     titleSanskrit: '',
@@ -230,7 +230,7 @@ export const stotrasData: Stotra[] = [
     ],
   },
   {
-    id: '3',
+    id: '8',
     title: 'Sri Krishna ashtakam',
     titleKannada: 'ಶ್ರೀಕೃಷ್ಣಾಷ್ಟಕಮ್ ',
     titleSanskrit: '',
@@ -314,7 +314,7 @@ export const stotrasData: Stotra[] = [
     ],
   },
   {
-    id: '4',
+    id: '9',
     title: 'srisrisagunadarpana',
     titleKannada: 'ಶ್ರೀಶ್ರೀಶಗುಣದರ್ಪಣ',
     titleSanskrit: '',
@@ -452,7 +452,7 @@ export const stotrasData: Stotra[] = [
     ],
   },
   {
-    id: '5',
+    id: '10',
     title: 'Durga Stava',
     titleKannada: 'ದುರ್ಗಾಸ್ತವಃ',
     titleSanskrit: '',
@@ -632,5 +632,3 @@ export const stotrasData: Stotra[] = [
     ],
   },
 ];
-    id: '1',
-    title: 'Navagraha Stotra',

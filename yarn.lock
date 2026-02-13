@@ -7932,6 +7932,11 @@ react-native-mmkv@^3.3.0:
   resolved "https://registry.npmjs.org/react-native-mmkv/-/react-native-mmkv-3.3.0.tgz"
   integrity sha512-2iPjIJ+IAODXN35wm53EN6nv+hR/0NXLLiLWOdPA/0gXDB2dYVrr6MqvoiFpxhLhdj0B8fkf5ARNVavJaSvuuQ==
 
+react-native-razorpay@^2.3.1:
+  version "2.3.1"
+  resolved "https://registry.npmjs.org/react-native-razorpay/-/react-native-razorpay-2.3.1.tgz"
+  integrity sha512-aEod2YigiWx9Vik+2YRpTh9kNKK9KZbfhrRpk5tU8z8ZPDdLt57rRsqd7lVuDybqqO6nLY6ughPjMN+FPyX8Ag==
+
 react-native-reanimated@^3.19.5:
   version "3.19.5"
   resolved "https://registry.npmjs.org/react-native-reanimated/-/react-native-reanimated-3.19.5.tgz"

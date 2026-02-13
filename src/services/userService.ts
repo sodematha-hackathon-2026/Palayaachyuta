@@ -1,11 +1,20 @@
 import firestore from '@react-native-firebase/firestore';
 import { storage } from '@/App';
 
+export interface UserAddress {
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}
+
 export interface UserProfile {
   uid: string;
   phoneNumber: string;
   name?: string;
   email?: string;
+  // Address fields for auto-fill
+  address?: UserAddress;
   createdAt: Date;
   lastLoginAt: Date;
   isFirstTimeUser: boolean;
@@ -29,6 +38,7 @@ export class UserService {
     additionalData?: {
       name?: string;
       email?: string;
+      address?: UserAddress;
     }
   ): Promise<UserProfile> {
     try {
@@ -41,6 +51,7 @@ export class UserService {
           phoneNumber,
           name: additionalData?.name || existingProfile?.name || '',
           email: additionalData?.email || existingProfile?.email || '',
+          address: additionalData?.address || existingProfile?.address || {},
           createdAt: existingProfile?.createdAt || new Date(),
           lastLoginAt: new Date(),
           isFirstTimeUser: !existingProfile,
@@ -68,6 +79,7 @@ export class UserService {
         phoneNumber,
         name: additionalData?.name || '',
         email: additionalData?.email || '',
+        address: additionalData?.address || {},
         createdAt: isFirstTime ? new Date() : userDoc.data()?.createdAt?.toDate() || new Date(),
         lastLoginAt: new Date(),
         isFirstTimeUser: isFirstTime,
@@ -136,6 +148,7 @@ export class UserService {
         phoneNumber: data?.phoneNumber || '',
         name: data?.name || '',
         email: data?.email || '',
+        address: data?.address || {},
         createdAt: data?.createdAt?.toDate() || new Date(),
         lastLoginAt: data?.lastLoginAt?.toDate() || new Date(),
         isFirstTimeUser: false,
@@ -155,6 +168,7 @@ export class UserService {
     updates: {
       name?: string;
       email?: string;
+      address?: UserAddress;
       preferences?: UserProfile['preferences'];
     }
   ): Promise<void> {
@@ -164,7 +178,12 @@ export class UserService {
         if (currentProfile) {
           const updatedProfile: UserProfile = {
             ...currentProfile,
-            ...updates,
+            name: updates.name ?? currentProfile.name,
+            email: updates.email ?? currentProfile.email,
+            address: updates.address ? {
+              ...currentProfile.address,
+              ...updates.address,
+            } : currentProfile.address,
             preferences: {
               ...currentProfile.preferences,
               ...updates.preferences,

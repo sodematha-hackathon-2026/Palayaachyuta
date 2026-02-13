@@ -20,4 +20,8 @@ public interface PanchangaRepository extends JpaRepository<Panchanga, Long> {
     @Query("SELECT p FROM Panchanga p WHERE p.festivalName IS NOT NULL " +
            "AND p.panchangaDate >= :fromDate ORDER BY p.panchangaDate ASC")
     List<Panchanga> findUpcomingFestivals(LocalDate fromDate);
+    
+    @Query("SELECT p FROM Panchanga p WHERE p.festivalName IS NOT NULL " +
+           "AND p.panchangaDate BETWEEN :fromDate AND :toDate ORDER BY p.panchangaDate ASC")
+    List<Panchanga> findUpcomingFestivals(LocalDate fromDate, LocalDate toDate);
 }

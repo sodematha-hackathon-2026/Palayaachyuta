@@ -25,7 +25,17 @@ public class ArtifactService {
     private final ArtifactRepository artifactRepository;
 
     /**
-     * Get all artifacts with pagination
+     * Get all artifacts with pagination (for controller - returns Page<Artifact>)
+     */
+    public Page<Artifact> getAllArtifacts(Pageable pageable, String language) {
+        if (language != null && !language.isEmpty()) {
+            return artifactRepository.findByLanguageAndIsActiveTrue(language, pageable);
+        }
+        return artifactRepository.findByIsActiveTrue(pageable);
+    }
+
+    /**
+     * Get all artifacts with pagination (legacy - returns PageResponse<ArtifactDTO>)
      */
     public PageResponse<ArtifactDTO> getAllArtifacts(int page, int size, String category) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
@@ -41,20 +51,40 @@ public class ArtifactService {
     }
 
     /**
-     * Get artifact by ID
+     * Get artifact by ID (returns entity for controller)
      */
-    public ArtifactDTO getArtifactById(Long id) {
-        Artifact artifact = artifactRepository.findById(id)
+    public Artifact getArtifactById(Long id) {
+        return artifactRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Artifact not found: " + id));
-        
+    }
+
+    /**
+     * Get artifact DTO by ID
+     */
+    public ArtifactDTO getArtifactDTOById(Long id) {
+        Artifact artifact = getArtifactById(id);
         return mapToDTO(artifact);
+    }
+
+    /**
+     * Get artifacts by category with pagination
+     */
+    public Page<Artifact> getArtifactsByCategory(String category, Pageable pageable) {
+        return artifactRepository.findByCategoryAndIsActiveTrue(category, pageable);
+    }
+
+    /**
+     * Search artifacts (for controller - returns Page<Artifact>)
+     */
+    public Page<Artifact> searchArtifacts(String query, Pageable pageable) {
+        return artifactRepository.searchArtifacts(query, pageable);
     }
 
     /**
      * Create new artifact
      */
     @Transactional
-    public ArtifactDTO createArtifact(ArtifactRequest request, String createdBy) {
+    public Artifact createArtifact(ArtifactRequest request, String createdBy) {
         Artifact artifact = Artifact.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
@@ -70,14 +100,14 @@ public class ArtifactService {
         
         Artifact saved = artifactRepository.save(artifact);
         log.info("Created artifact: {} by {}", saved.getId(), createdBy);
-        return mapToDTO(saved);
+        return saved;
     }
 
     /**
      * Update artifact
      */
     @Transactional
-    public ArtifactDTO updateArtifact(Long id, ArtifactRequest request) {
+    public Artifact updateArtifact(Long id, ArtifactRequest request) {
         Artifact artifact = artifactRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Artifact not found: " + id));
         
@@ -96,7 +126,7 @@ public class ArtifactService {
         
         Artifact updated = artifactRepository.save(artifact);
         log.info("Updated artifact: {}", id);
-        return mapToDTO(updated);
+        return updated;
     }
 
     /**

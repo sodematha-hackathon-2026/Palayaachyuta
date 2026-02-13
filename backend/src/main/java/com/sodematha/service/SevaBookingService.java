@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutionException;
 public class SevaBookingService {
 
     private final Firestore firestore;
+    private final EmailService emailService;
     private static final String COLLECTION_BOOKINGS = "seva_bookings";
 
     /**
@@ -230,6 +231,46 @@ public class SevaBookingService {
     }
 
     /**
+     * Complete payment and update booking with Razorpay details
+     * Also sends confirmation emails to user and admin
+     */
+    public SevaBookingDTO completePaymentAndSendEmails(String bookingId, 
+                                                        String razorpayPaymentId, 
+                                                        String razorpayOrderId) {
+        try {
+            DocumentReference docRef = firestore.collection(COLLECTION_BOOKINGS).document(bookingId);
+            
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("paymentStatus", "PAID");
+            updates.put("status", "CONFIRMED");
+            updates.put("razorpayPaymentId", razorpayPaymentId);
+            updates.put("razorpayOrderId", razorpayOrderId);
+            updates.put("confirmedAt", LocalDateTime.now().toString());
+            updates.put("updatedAt", LocalDateTime.now().toString());
+            
+            docRef.update(updates).get();
+            log.info("Payment completed for seva booking: {} with payment: {}", bookingId, razorpayPaymentId);
+            
+            // Get updated booking
+            SevaBookingDTO booking = getBooking(bookingId);
+            
+            // Send confirmation emails to both user and admin
+            try {
+                emailService.sendSevaBookingEmails(booking);
+                log.info("Confirmation emails sent for booking: {}", bookingId);
+            } catch (Exception e) {
+                log.error("Failed to send confirmation emails for booking: {}", bookingId, e);
+                // Don't fail the booking completion if email fails
+            }
+            
+            return booking;
+        } catch (InterruptedException | ExecutionException e) {
+            log.error("Error completing payment for seva booking: {}", bookingId, e);
+            throw new RuntimeException("Failed to complete payment", e);
+        }
+    }
+
+    /**
      * Mark seva as completed
      */
     public SevaBookingDTO completeSeva(String bookingId, String prasadDetails) {
@@ -295,6 +336,8 @@ public class SevaBookingService {
                 .paymentStatus((String) data.get("paymentStatus"))
                 .paymentId((String) data.get("paymentId"))
                 .orderId((String) data.get("orderId"))
+                .razorpayPaymentId((String) data.get("razorpayPaymentId"))
+                .razorpayOrderId((String) data.get("razorpayOrderId"))
                 .status((String) data.get("status"))
                 .cancellationReason((String) data.get("cancellationReason"))
                 .specialInstructions((String) data.get("specialInstructions"))
