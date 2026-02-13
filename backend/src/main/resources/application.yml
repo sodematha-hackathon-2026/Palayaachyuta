@@ -1,0 +1,140 @@
+spring:
+  application:
+    name: sode-matha-backend
+  
+  profiles:
+    active: ${SPRING_PROFILE:dev}
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sodematha}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+  
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    schemas: public
+  
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+
+# Firebase Configuration
+firebase:
+  credentials-path: ${FIREBASE_CREDENTIALS_PATH:C:/Users/SAMANTH/Desktop/BOSSSS/backend/firebase-service-account.json}
+  database-url: ${FIREBASE_DATABASE_URL:https://sodematha-default-rtdb.firebaseio.com}
+  storage-bucket: ${FIREBASE_STORAGE_BUCKET:sodematha.appspot.com}
+
+# Google Cloud Storage
+gcs:
+  project-id: ${GCS_PROJECT_ID:sodematha}
+  bucket-name: ${GCS_BUCKET_NAME:sodematha-media}
+  credentials-path: ${GCS_CREDENTIALS_PATH:./gcs-service-account.json}
+
+# Razorpay Configuration
+razorpay:
+  key-id: ${RAZORPAY_KEY_ID:}
+  key-secret: ${RAZORPAY_KEY_SECRET:}
+  webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+
+# CORS Configuration
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:19006}
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS,PATCH
+  allowed-headers: "*"
+  exposed-headers: Authorization
+  allow-credentials: true
+  max-age: 3600
+
+# JWT Configuration (for internal services)
+jwt:
+  secret: ${JWT_SECRET:sodematha-secret-key-change-in-production}
+  expiration: 86400000 # 24 hours
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.sodematha: DEBUG
+    org.springframework.web: INFO
+    org.hibernate: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/application.log
+    max-size: 10MB
+    max-history: 30
+
+# Swagger/OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  show-actuator: true
+
+# Application Custom Properties
+app:
+  admin:
+    default-email: samanthabburr3333@gmail.com
+  notification:
+    fcm:
+      enabled: true
+  search:
+    max-results: 100
+    default-limit: 20
+  file-upload:
+    allowed-audio-types: audio/mpeg,audio/mp3,audio/wav
+    allowed-image-types: image/jpeg,image/jpg,image/png,image/webp
+    allowed-video-types: video/mp4,video/webm
+    allowed-document-types: application/pdf
+    max-audio-size: 20971520 # 20MB
+    max-image-size: 5242880 # 5MB
+    max-video-size: 52428800 # 50MB
+    max-document-size: 10485760 # 10MB

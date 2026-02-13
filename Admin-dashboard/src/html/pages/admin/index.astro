@@ -1,0 +1,563 @@
+---
+/**
+ * Sode Matha Admin Dashboard - Main Page
+ * Protected dashboard with role-based access
+ */
+import Head from "@components/_head.astro"
+import Footer from "@components/dashboard/_footer.astro"
+import Topbar from "@components/dashboard/_topbar-sodematha.astro"
+import Sidenav from "@components/dashboard/_sidenav-sodematha.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "Sode Matha Admin | Dashboard"
+const path = "../../dist"
+const mainPage = "dashboard"
+const page = "index";
+
+// Smart path resolution
+const pathname = Astro.url.pathname;
+const pathSegments = pathname.split('/').filter(segment => segment !== '');
+const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0;
+const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+
+    <!-- ApexCharts for Analytics -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+      integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0="
+      crossorigin="anonymous"
+    />
+    
+    <style>
+      .auth-loading {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .stat-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      }
+      .quick-action-btn {
+        transition: all 0.2s;
+      }
+      .quick-action-btn:hover {
+        transform: scale(1.05);
+      }
+    </style>
+  </head>
+  
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <!-- Auth Loading Overlay -->
+    <div id="auth-loading" class="position-fixed top-0 start-0 w-100 h-100 bg-white d-flex align-items-center justify-content-center" style="z-index: 9999;">
+      <div class="text-center">
+        <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted">Loading dashboard...</p>
+      </div>
+    </div>
+
+    <div class="app-wrapper">
+      <Topbar path={path} />
+      <Sidenav path={path} mainPage={mainPage} page={page} />
+      
+      <main class="app-main">
+        <!--begin::App Content Header-->
+        <div class="app-content-header">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0">
+                  <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item"><a href="#">Home</a></li>
+                  <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!--end::App Content Header-->
+        
+        <!--begin::App Content-->
+        <div class="app-content">
+          <div class="container-fluid">
+            <!-- Welcome Banner -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <div class="card bg-gradient-primary text-white">
+                  <div class="card-body">
+                    <div class="row align-items-center">
+                      <div class="col-md-8">
+                        <h4 class="mb-1">Welcome back, <span data-admin-name>Admin</span>!</h4>
+                        <p class="mb-0 opacity-75">Here's what's happening at Sode Matha today.</p>
+                      </div>
+                      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <span class="badge bg-light text-primary fs-6" data-admin-role-badge>Role</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row" data-require-permission="view_analytics">
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-primary stat-card">
+                  <div class="inner">
+                    <h3 id="stat-devotees">--</h3>
+                    <p>Registered Devotees</p>
+                  </div>
+                  <div class="icon">
+                    <i class="bi bi-people-fill"></i>
+                  </div>
+                  <a href="./devotees/registration.html" class="small-box-footer">
+                    View All <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+              
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-success stat-card">
+                  <div class="inner">
+                    <h3 id="stat-sevas">--</h3>
+                    <p>Sevas This Month</p>
+                  </div>
+                  <div class="icon">
+                    <i class="bi bi-flower1"></i>
+                  </div>
+                  <a href="./sevas/bookings.html" class="small-box-footer">
+                    View Bookings <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+              
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-warning stat-card">
+                  <div class="inner">
+                    <h3 id="stat-amount">₹--</h3>
+                    <p>Collections This Month</p>
+                  </div>
+                  <div class="icon">
+                    <i class="bi bi-currency-rupee"></i>
+                  </div>
+                  <a href="./analytics/collections.html" class="small-box-footer">
+                    View Report <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+              
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-info stat-card">
+                  <div class="inner">
+                    <h3 id="stat-volunteers">--</h3>
+                    <p>Pending Volunteers</p>
+                  </div>
+                  <div class="icon">
+                    <i class="bi bi-person-check"></i>
+                  </div>
+                  <a href="./devotees/volunteers.html" class="small-box-footer" data-require-permission="approve_volunteers">
+                    Review <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="card-title mb-0">
+                      <i class="bi bi-lightning-fill me-2"></i>Quick Actions
+                    </h5>
+                  </div>
+                  <div class="card-body">
+                    <div class="row g-3">
+                      <div class="col-6 col-md-3" data-require-permission="send_notifications">
+                        <a href="./notifications/send.html" class="btn btn-outline-primary w-100 py-3 quick-action-btn">
+                          <i class="bi bi-send fs-4 d-block mb-2"></i>
+                          Send Notification
+                        </a>
+                      </div>
+                      <div class="col-6 col-md-3" data-require-permission="manage_content">
+                        <a href="./media/announcements.html" class="btn btn-outline-success w-100 py-3 quick-action-btn">
+                          <i class="bi bi-megaphone fs-4 d-block mb-2"></i>
+                          New Announcement
+                        </a>
+                      </div>
+                      <div class="col-6 col-md-3" data-require-permission="manage_content">
+                        <a href="./media/gallery.html" class="btn btn-outline-info w-100 py-3 quick-action-btn">
+                          <i class="bi bi-image fs-4 d-block mb-2"></i>
+                          Upload Photos
+                        </a>
+                      </div>
+                      <div class="col-6 col-md-3" data-require-permission="export_data">
+                        <a href="./devotees/export.html" class="btn btn-outline-warning w-100 py-3 quick-action-btn">
+                          <i class="bi bi-download fs-4 d-block mb-2"></i>
+                          Export Data
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row" data-require-permission="view_analytics">
+              <!-- Seva Bookings Chart -->
+              <div class="col-lg-8">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h5 class="card-title mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Seva Bookings Overview
+                      </h5>
+                      <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-primary active" data-chart-period="week">Week</button>
+                        <button type="button" class="btn btn-outline-primary" data-chart-period="month">Month</button>
+                        <button type="button" class="btn btn-outline-primary" data-chart-period="year">Year</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div id="sevaBookingsChart" style="height: 350px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Collections Pie Chart -->
+              <div class="col-lg-4">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="card-title mb-0">
+                      <i class="bi bi-pie-chart me-2"></i>Collections by Seva Type
+                    </h5>
+                  </div>
+                  <div class="card-body">
+                    <div id="collectionsChart" style="height: 350px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity & App Sections -->
+            <div class="row mt-4">
+              <!-- Recent Activity -->
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="card-title mb-0">
+                      <i class="bi bi-clock-history me-2"></i>Recent Activity
+                    </h5>
+                  </div>
+                  <div class="card-body p-0">
+                    <ul class="list-group list-group-flush" id="recent-activity-list">
+                      <li class="list-group-item text-center text-muted py-4">
+                        <div class="spinner-border spinner-border-sm me-2"></div>
+                        Loading activity...
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="card-footer text-center">
+                    <a href="#" class="text-decoration-none">View All Activity</a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- App Sections Status -->
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                      <i class="bi bi-grid me-2"></i>App Sections Status
+                    </h5>
+                    <a href="./sections/manage.html" class="btn btn-sm btn-primary" data-require-permission="manage_sections">
+                      Manage
+                    </a>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0" id="sections-status-table">
+                        <thead>
+                          <tr>
+                            <th>Section</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td colspan="3" class="text-center text-muted py-4">
+                              <div class="spinner-border spinner-border-sm me-2"></div>
+                              Loading sections...
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!--end::App Content-->
+      </main>
+      
+      <Footer />
+    </div>
+
+    <Scripts path={path} />
+    
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js" integrity="sha256-+q856qt7yZ8AqSsD1UUvHMDNABXCoHiL8U9bLKnGdFg=" crossorigin="anonymous"></script>
+    
+    <script type="module">
+      import { initAuthGuard } from '../ts/auth-guard.js';
+      import { onAdminAuthStateChanged } from '../ts/firebase/auth.js';
+      
+      // Initialize auth guard
+      const unsubscribe = initAuthGuard({
+        redirectUrl: './auth/login.html',
+        onAuthSuccess: (admin) => {
+          // Hide loading overlay
+          document.getElementById('auth-loading').style.display = 'none';
+          
+          // Load dashboard data
+          loadDashboardData();
+        },
+        onAuthFailure: (reason) => {
+          console.log('Auth failed:', reason);
+        }
+      });
+      
+      // Load dashboard statistics
+      async function loadDashboardData() {
+        try {
+          // Import Firestore functions
+          const { getDashboardStats, getSections, getRecentActivity } = await import('../ts/firebase/firestore.js');
+          
+          // Load statistics (will be implemented)
+          // For now, show sample data
+          document.getElementById('stat-devotees').textContent = '1,234';
+          document.getElementById('stat-sevas').textContent = '456';
+          document.getElementById('stat-amount').textContent = '₹2.5L';
+          document.getElementById('stat-volunteers').textContent = '12';
+          
+          // Load sections status
+          loadSectionsStatus();
+          
+          // Load recent activity
+          loadRecentActivity();
+          
+          // Initialize charts
+          initCharts();
+        } catch (error) {
+          console.error('Error loading dashboard data:', error);
+        }
+      }
+      
+      // Load app sections status
+      async function loadSectionsStatus() {
+        try {
+          const { getSections } = await import('../ts/firebase/firestore.js');
+          const sections = await getSections();
+          
+          const tbody = document.querySelector('#sections-status-table tbody');
+          if (sections.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">No sections configured</td>
+              </tr>
+            `;
+            return;
+          }
+          
+          tbody.innerHTML = sections.slice(0, 6).map(section => `
+            <tr>
+              <td>
+                <i class="bi bi-${section.icon || 'circle'} me-2"></i>
+                ${section.displayName || section.name}
+              </td>
+              <td>
+                <span class="badge ${section.isEnabled ? 'bg-success' : 'bg-secondary'}">
+                  ${section.isEnabled ? 'Enabled' : 'Disabled'}
+                </span>
+              </td>
+              <td class="text-muted small">
+                ${section.lastModified ? new Date(section.lastModified).toLocaleDateString() : 'N/A'}
+              </td>
+            </tr>
+          `).join('');
+        } catch (error) {
+          console.error('Error loading sections:', error);
+          document.querySelector('#sections-status-table tbody').innerHTML = `
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">
+                <i class="bi bi-exclamation-triangle me-2"></i>Failed to load sections
+              </td>
+            </tr>
+          `;
+        }
+      }
+      
+      // Load recent activity
+      async function loadRecentActivity() {
+        // Sample activity data
+        const activities = [
+          { icon: 'person-plus', color: 'primary', text: 'New devotee registered', time: '5 min ago' },
+          { icon: 'flower1', color: 'success', text: 'Seva booking confirmed', time: '15 min ago' },
+          { icon: 'image', color: 'info', text: 'Gallery updated', time: '1 hour ago' },
+          { icon: 'bell', color: 'warning', text: 'Notification sent', time: '2 hours ago' },
+          { icon: 'newspaper', color: 'secondary', text: 'News article published', time: '3 hours ago' }
+        ];
+        
+        const list = document.getElementById('recent-activity-list');
+        list.innerHTML = activities.map(activity => `
+          <li class="list-group-item d-flex align-items-center">
+            <span class="rounded-circle bg-${activity.color} bg-opacity-10 p-2 me-3">
+              <i class="bi bi-${activity.icon} text-${activity.color}"></i>
+            </span>
+            <div class="flex-grow-1">
+              <span>${activity.text}</span>
+              <small class="text-muted d-block">${activity.time}</small>
+            </div>
+          </li>
+        `).join('');
+      }
+      
+      // Initialize charts
+      function initCharts() {
+        // Seva Bookings Line Chart
+        const sevaChartOptions = {
+          series: [{
+            name: 'Bookings',
+            data: [31, 40, 28, 51, 42, 109, 100]
+          }, {
+            name: 'Collections (₹K)',
+            data: [11, 32, 45, 32, 34, 52, 41]
+          }],
+          chart: {
+            height: 350,
+            type: 'area',
+            toolbar: {
+              show: false
+            }
+          },
+          colors: ['#667eea', '#28a745'],
+          dataLabels: {
+            enabled: false
+          },
+          stroke: {
+            curve: 'smooth',
+            width: 2
+          },
+          xaxis: {
+            categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+          },
+          tooltip: {
+            x: {
+              format: 'dd/MM/yy'
+            },
+          },
+        };
+        
+        const sevaChart = new ApexCharts(document.querySelector("#sevaBookingsChart"), sevaChartOptions);
+        sevaChart.render();
+        
+        // Collections Pie Chart
+        const pieChartOptions = {
+          series: [44, 55, 13, 43, 22],
+          chart: {
+            type: 'donut',
+            height: 350
+          },
+          labels: ['Archana', 'Abhisheka', 'Annadana', 'Special Puja', 'Others'],
+          colors: ['#667eea', '#764ba2', '#28a745', '#ffc107', '#17a2b8'],
+          legend: {
+            position: 'bottom'
+          },
+          responsive: [{
+            breakpoint: 480,
+            options: {
+              chart: {
+                width: 200
+              },
+              legend: {
+                position: 'bottom'
+              }
+            }
+          }]
+        };
+        
+        const pieChart = new ApexCharts(document.querySelector("#collectionsChart"), pieChartOptions);
+        pieChart.render();
+        
+        // Handle chart period buttons
+        document.querySelectorAll('[data-chart-period]').forEach(btn => {
+          btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-chart-period]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            // Update chart data based on period (implement as needed)
+          });
+        });
+      }
+      
+      // Update admin info from session
+      document.addEventListener('DOMContentLoaded', () => {
+        const adminName = sessionStorage.getItem('adminName');
+        const adminRole = sessionStorage.getItem('adminRole');
+        
+        if (adminName) {
+          document.querySelectorAll('[data-admin-name]').forEach(el => {
+            el.textContent = adminName;
+          });
+        }
+        
+        if (adminRole) {
+          const roleNames = {
+            super_admin: 'Super Admin',
+            admin: 'Administrator',
+            content_manager: 'Content Manager',
+            analytics_viewer: 'Analytics Viewer'
+          };
+          const roleBadgeClasses = {
+            super_admin: 'bg-danger',
+            admin: 'bg-primary',
+            content_manager: 'bg-success',
+            analytics_viewer: 'bg-info'
+          };
+          
+          document.querySelectorAll('[data-admin-role-badge]').forEach(el => {
+            el.textContent = roleNames[adminRole] || adminRole;
+            el.className = `badge ${roleBadgeClasses[adminRole] || 'bg-secondary'} fs-6`;
+          });
+        }
+        
+        // Hide elements based on permissions
+        const permissions = JSON.parse(sessionStorage.getItem('adminPermissions') || '[]');
+        document.querySelectorAll('[data-require-permission]').forEach(el => {
+          const permission = el.getAttribute('data-require-permission');
+          if (permission && !permissions.includes(permission)) {
+            el.style.display = 'none';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

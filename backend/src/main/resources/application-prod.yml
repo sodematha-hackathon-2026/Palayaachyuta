@@ -1,0 +1,25 @@
+spring:
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+  
+  datasource:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+logging:
+  level:
+    root: WARN
+    com.sodematha: INFO
+    org.springframework.web: WARN
+
+server:
+  compression:
+    enabled: true
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized

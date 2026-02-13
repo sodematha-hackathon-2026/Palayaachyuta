@@ -1,0 +1,348 @@
+---
+import Head from "@components/_head.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "Sode Matha Admin - Login"
+const path = "../../../dist"
+
+// Smart path resolution
+const pathname = Astro.url.pathname;
+const pathSegments = pathname.split('/').filter(segment => segment !== '');
+const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0;
+const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+    <style>
+      .login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .login-box {
+        width: 420px;
+      }
+      .login-logo {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .login-logo img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      }
+      .login-logo h1 {
+        color: #fff;
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin-top: 15px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+      }
+      .login-logo p {
+        color: rgba(255,255,255,0.9);
+        font-size: 0.95rem;
+      }
+      .card {
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        border: none;
+      }
+      .card-body {
+        padding: 2rem;
+      }
+      .form-control {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #e0e0e0;
+      }
+      .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 20px;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+      .input-group-text {
+        background: #f8f9fa;
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+      }
+      .input-group .form-control {
+        border-left: none;
+        border-radius: 0 8px 8px 0;
+      }
+      .alert {
+        border-radius: 8px;
+      }
+      .spinner-border {
+        width: 1.2rem;
+        height: 1.2rem;
+      }
+      #loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,0.9);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      #loading-overlay.show {
+        display: flex;
+      }
+    </style>
+  </head>
+  <body class="login-page">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+      <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-3 text-muted">Authenticating...</p>
+    </div>
+
+    <div class="login-box">
+      <!-- Logo -->
+      <div class="login-logo">
+        <img src={deploymentPath + "assets/img/sode-matha-logo.png"} alt="Sode Matha Logo" onerror="this.src='https://via.placeholder.com/80/667eea/ffffff?text=SM'" />
+        <h1>Sode Matha</h1>
+        <p>Admin Dashboard</p>
+      </div>
+      
+      <!-- Login Card -->
+      <div class="card">
+        <div class="card-body">
+          <p class="text-center text-muted mb-4">Sign in to manage your temple portal</p>
+          
+          <!-- Error Alert -->
+          <div id="error-alert" class="alert alert-danger d-none" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span id="error-message"></span>
+          </div>
+          
+          <!-- Login Form -->
+          <form id="login-form">
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-envelope"></i>
+                </span>
+                <input 
+                  type="email" 
+                  id="email" 
+                  name="email"
+                  class="form-control" 
+                  placeholder="admin@sodematha.org" 
+                  required
+                  autocomplete="email"
+                />
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-lock"></i>
+                </span>
+                <input 
+                  type="password" 
+                  id="password" 
+                  name="password"
+                  class="form-control" 
+                  placeholder="Enter your password" 
+                  required
+                  autocomplete="current-password"
+                />
+                <button class="btn btn-outline-secondary" type="button" id="toggle-password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="remember-me" />
+                <label class="form-check-label" for="remember-me">Remember me</label>
+              </div>
+              <a href="#" id="forgot-password-link" class="text-decoration-none">Forgot password?</a>
+            </div>
+            
+            <button type="submit" id="login-btn" class="btn btn-primary w-100">
+              <span id="btn-text">Sign In</span>
+              <span id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+            </button>
+          </form>
+          
+          <!-- Forgot Password Form (Hidden by default) -->
+          <form id="forgot-password-form" class="d-none">
+            <p class="text-muted mb-3">Enter your email address and we'll send you a password reset link.</p>
+            
+            <div class="mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-envelope"></i>
+                </span>
+                <input 
+                  type="email" 
+                  id="reset-email" 
+                  class="form-control" 
+                  placeholder="your@email.com" 
+                  required
+                />
+              </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 mb-3">
+              Send Reset Link
+            </button>
+            
+            <button type="button" id="back-to-login" class="btn btn-link w-100">
+              Back to Login
+            </button>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Footer -->
+      <p class="text-center text-white mt-4" style="opacity: 0.8;">
+        <small>&copy; 2024 Sode Matha. All rights reserved.</small>
+      </p>
+    </div>
+
+    <Scripts path={path} />
+    
+    <script type="module">
+      import { loginAdmin, sendAdminPasswordReset, onAdminAuthStateChanged } from '@admin/firebase/auth';
+      
+      // DOM Elements
+      const loginForm = document.getElementById('login-form');
+      const forgotPasswordForm = document.getElementById('forgot-password-form');
+      const errorAlert = document.getElementById('error-alert');
+      const errorMessage = document.getElementById('error-message');
+      const loginBtn = document.getElementById('login-btn');
+      const btnText = document.getElementById('btn-text');
+      const btnSpinner = document.getElementById('btn-spinner');
+      const loadingOverlay = document.getElementById('loading-overlay');
+      const togglePassword = document.getElementById('toggle-password');
+      const passwordInput = document.getElementById('password');
+      
+      // Check if already logged in
+      onAdminAuthStateChanged((admin) => {
+        if (admin) {
+          window.location.href = '../index.html';
+        }
+      });
+      
+      // Toggle password visibility
+      togglePassword?.addEventListener('click', () => {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+        togglePassword.querySelector('i').classList.toggle('bi-eye');
+        togglePassword.querySelector('i').classList.toggle('bi-eye-slash');
+      });
+      
+      // Show/hide forgot password form
+      document.getElementById('forgot-password-link')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        loginForm.classList.add('d-none');
+        forgotPasswordForm.classList.remove('d-none');
+        hideError();
+      });
+      
+      document.getElementById('back-to-login')?.addEventListener('click', () => {
+        forgotPasswordForm.classList.add('d-none');
+        loginForm.classList.remove('d-none');
+        hideError();
+      });
+      
+      // Show error message
+      function showError(message) {
+        errorMessage.textContent = message;
+        errorAlert.classList.remove('d-none');
+      }
+      
+      // Hide error message
+      function hideError() {
+        errorAlert.classList.add('d-none');
+      }
+      
+      // Set loading state
+      function setLoading(loading) {
+        loginBtn.disabled = loading;
+        btnText.textContent = loading ? 'Signing in...' : 'Sign In';
+        btnSpinner.classList.toggle('d-none', !loading);
+      }
+      
+      // Handle login form submission
+      loginForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideError();
+        setLoading(true);
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        
+        try {
+          const admin = await loginAdmin(email, password);
+          
+          // Store admin role in session
+          sessionStorage.setItem('adminRole', admin.role);
+          sessionStorage.setItem('adminName', admin.displayName);
+          sessionStorage.setItem('adminPermissions', JSON.stringify(admin.permissions));
+          
+          // Redirect to dashboard
+          loadingOverlay.classList.add('show');
+          window.location.href = '../index.html';
+        } catch (error) {
+          console.error('Login error:', error);
+          showError(error.message || 'Failed to login. Please check your credentials.');
+          setLoading(false);
+        }
+      });
+      
+      // Handle forgot password form submission
+      forgotPasswordForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideError();
+        
+        const email = document.getElementById('reset-email').value;
+        const submitBtn = forgotPasswordForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+        
+        try {
+          await sendAdminPasswordReset(email);
+          showError('Password reset email sent! Check your inbox.');
+          errorAlert.classList.remove('alert-danger');
+          errorAlert.classList.add('alert-success');
+        } catch (error) {
+          showError(error.message || 'Failed to send reset email.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Reset Link';
+        }
+      });
+    </script>
+  </body>
+</html>

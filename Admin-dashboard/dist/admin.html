@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en" data-astro-cid-6uknyihr>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Sode Matha Admin | Dashboard</title>
+
+    <!--begin::Accessibility Meta Tags-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+    <!--end::Accessibility Meta Tags-->
+
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="Sode Matha Admin | Dashboard" />
+    <meta name="author" content="ColorlibHQ" />
+    <meta
+      name="description"
+      content="AdminLTE is a Free Bootstrap 5 Admin Dashboard, 30 example pages using Vanilla JS. Fully accessible with WCAG 2.1 AA compliance."
+    />
+    <meta
+      name="keywords"
+      content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard, accessible admin panel, WCAG compliant"
+    />
+    <!--end::Primary Meta Tags-->
+
+    <!--begin::Accessibility Features-->
+    <!-- Skip links will be dynamically added by accessibility.js -->
+    <meta name="supported-color-schemes" content="light dark" />
+    <link rel="preload" href="./css/adminlte.css" as="style" />
+    <!--end::Accessibility Features-->
+
+    <!--begin::Fonts-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+      integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q="
+      crossorigin="anonymous"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <!--end::Fonts-->
+
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(OverlayScrollbars)-->
+
+    <!--begin::Third Party Plugin(Bootstrap Icons)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(Bootstrap Icons)-->
+
+    <!--begin::Required Plugin(AdminLTE)-->
+    <link rel="stylesheet" href="./css/adminlte.css" />
+    <!--end::Required Plugin(AdminLTE)-->
+
+    <!-- ApexCharts for Analytics -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+      integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0="
+      crossorigin="anonymous"
+    />
+
+    <style>
+      .auth-loading[data-astro-cid-6uknyihr] {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .stat-card[data-astro-cid-6uknyihr] {
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .stat-card[data-astro-cid-6uknyihr]:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px #0000001a;
+      }
+      .quick-action-btn[data-astro-cid-6uknyihr] {
+        transition: all 0.2s;
+      }
+      .quick-action-btn[data-astro-cid-6uknyihr]:hover {
+        transform: scale(1.05);
+      }
+    </style>
+  </head>
+
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary" data-astro-cid-6uknyihr>
+    <!-- Auth Loading Overlay -->
+    <div
+      id="auth-loading"
+      class="position-fixed top-0 start-0 w-100 h-100 bg-white d-flex align-items-center justify-content-center"
+      style="z-index: 9999"
+      data-astro-cid-6uknyihr
+    >
+      <div class="text-center" data-astro-cid-6uknyihr>
+        <div
+          class="spinner-border text-primary mb-3"
+          style="width: 3rem; height: 3rem"
+          role="status"
+          data-astro-cid-6uknyihr
+        >
+          <span class="visually-hidden" data-astro-cid-6uknyihr>Loading...</span>
+        </div>
+        <p class="text-muted" data-astro-cid-6uknyihr>Loading dashboard...</p>
+      </div>
+    </div>
+
+    <div class="app-wrapper" data-astro-cid-6uknyihr>
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <div class="container-fluid">
+          <!--begin::Start Navbar Links-->
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <a href="./index.html" class="nav-link">Dashboard</a>
+            </li>
+            <li class="nav-item d-none d-md-block">
+              <span class="nav-link text-muted" id="current-date-time"></span>
+            </li>
+          </ul>
+          <!--end::Start Navbar Links-->
+
+          <!--begin::End Navbar Links-->
+          <ul class="navbar-nav ms-auto">
+            <!--begin::Quick Actions-->
+            <li class="nav-item dropdown" data-require-permission="send_notifications">
+              <a class="nav-link" href="./notifications/send.html" title="Send Notification">
+                <i class="bi bi-send"></i>
+              </a>
+            </li>
+            <!--end::Quick Actions-->
+
+            <!--begin::Notifications Dropdown-->
+            <li class="nav-item dropdown">
+              <a class="nav-link" data-bs-toggle="dropdown" href="#" title="Notifications">
+                <i class="bi bi-bell"></i>
+                <span
+                  class="navbar-badge badge text-bg-warning"
+                  id="notification-count"
+                  style="display: none"
+                  >0</span
+                >
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <span class="dropdown-item dropdown-header">System Notifications</span>
+                <div class="dropdown-divider"></div>
+                <div id="notification-list">
+                  <a href="#" class="dropdown-item text-muted text-center">
+                    <i class="bi bi-check-circle me-1"></i> No new notifications
+                  </a>
+                </div>
+                <div class="dropdown-divider"></div>
+                <a href="./notifications/history.html" class="dropdown-item dropdown-footer">
+                  See All Notifications
+                </a>
+              </div>
+            </li>
+            <!--end::Notifications Dropdown-->
+
+            <!--begin::Fullscreen Toggle-->
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-lte-toggle="fullscreen" title="Toggle Fullscreen">
+                <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none"></i>
+              </a>
+            </li>
+            <!--end::Fullscreen Toggle-->
+
+            <!--begin::User Menu Dropdown-->
+            <li class="nav-item dropdown user-menu">
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                <img
+                  src="./assets/img/user-avatar.png"
+                  class="user-image rounded-circle shadow"
+                  alt="Admin Avatar"
+                  style="width: 32px; height: 32px"
+                  onerror="this.src = 'https://via.placeholder.com/32/667eea/ffffff?text=A'"
+                />
+                <span class="d-none d-md-inline" data-admin-name>Admin</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <!--begin::User Image-->
+                <li class="user-header text-bg-primary">
+                  <img
+                    src="./assets/img/user-avatar.png"
+                    class="rounded-circle shadow"
+                    alt="Admin Avatar"
+                    style="width: 80px; height: 80px"
+                    onerror="this.src = 'https://via.placeholder.com/80/667eea/ffffff?text=A'"
+                  />
+                  <p>
+                    <span data-admin-name>Admin User</span>
+                    <small data-admin-email>admin@sodematha.org</small>
+                    <span data-admin-role-badge class="badge bg-light text-dark mt-1">Role</span>
+                  </p>
+                </li>
+                <!--end::User Image-->
+                <!--begin::Menu Body-->
+                <li class="user-body">
+                  <div class="row">
+                    <div class="col-6 text-center">
+                      <a href="./settings/general.html" class="text-decoration-none">
+                        <i class="bi bi-gear"></i><br />Settings
+                      </a>
+                    </div>
+                    <div class="col-6 text-center">
+                      <a href="#" id="change-password-link" class="text-decoration-none">
+                        <i class="bi bi-key"></i><br />Password
+                      </a>
+                    </div>
+                  </div>
+                </li>
+                <!--end::Menu Body-->
+                <!--begin::Menu Footer-->
+                <li class="user-footer">
+                  <a href="#" class="btn btn-default btn-flat" id="profile-link">Profile</a>
+                  <a href="#" class="btn btn-default btn-flat float-end" id="header-logout-btn"
+                    >Sign out</a
+                  >
+                </li>
+                <!--end::Menu Footer-->
+              </ul>
+            </li>
+            <!--end::User Menu Dropdown-->
+          </ul>
+          <!--end::End Navbar Links-->
+        </div>
+        <!--end::Container-->
+      </nav>
+      <!--end::Header-->
+
+      <!-- Change Password Modal -->
+      <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title"><i class="bi bi-key me-2"></i>Change Password</h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <form id="change-password-form">
+              <div class="modal-body">
+                <div id="password-change-alert" class="alert d-none"></div>
+
+                <div class="mb-3">
+                  <label for="current-password" class="form-label">Current Password</label>
+                  <input type="password" class="form-control" id="current-password" required />
+                </div>
+                <div class="mb-3">
+                  <label for="new-password" class="form-label">New Password</label>
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="new-password"
+                    required
+                    minlength="8"
+                  />
+                  <div class="form-text">Minimum 8 characters</div>
+                </div>
+                <div class="mb-3">
+                  <label for="confirm-password" class="form-label">Confirm New Password</label>
+                  <input type="password" class="form-control" id="confirm-password" required />
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" id="change-password-btn">
+                  <span id="pwd-btn-text">Change Password</span>
+                  <span id="pwd-btn-spinner" class="spinner-border spinner-border-sm d-none"></span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <script
+        type="module"
+        src="/_astro/_topbar-sodematha.astro_astro_type_script_index_0_lang.BMRoiVNw.js"
+      ></script>
+      <!--begin::Sidebar-->
+      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <!--begin::Sidebar Brand-->
+        <div class="sidebar-brand">
+          <a href="./index.html" class="brand-link">
+            <img
+              src="./assets/img/sode-matha-logo.png"
+              alt="Sode Matha Logo"
+              class="brand-image opacity-75 shadow"
+              onerror="this.src = 'https://via.placeholder.com/40/667eea/ffffff?text=SM'"
+            />
+            <span class="brand-text fw-light">Sode Matha Admin</span>
+          </a>
+        </div>
+        <!--end::Sidebar Brand-->
+
+        <!--begin::Sidebar Wrapper-->
+        <div class="sidebar-wrapper">
+          <nav class="mt-2">
+            <ul
+              class="nav sidebar-menu flex-column"
+              data-lte-toggle="treeview"
+              role="navigation"
+              aria-label="Main navigation"
+              data-accordion="false"
+              id="navigation"
+            >
+              <!-- Dashboard -->
+              <li class="nav-header">MAIN</li>
+              <li class="nav-item menu-open">
+                <a href="./index.html" class="nav-link active">
+                  <i class="nav-icon bi bi-speedometer2"></i>
+                  <p>Dashboard</p>
+                </a>
+              </li>
+
+              <!-- Section Management -->
+              <li class="nav-header">CONTENT MANAGEMENT</li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-grid-fill"></i>
+                  <p>
+                    App Sections
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./sections/manage.html" class="nav-link">
+                      <i class="nav-icon bi bi-toggle-on"></i>
+                      <p>Enable/Disable Sections</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./sections/home.html" class="nav-link">
+                      <i class="nav-icon bi bi-house"></i>
+                      <p>Home</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./sections/history.html" class="nav-link">
+                      <i class="nav-icon bi bi-clock-history"></i>
+                      <p>History</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./sections/guru-detail.html" class="nav-link">
+                      <i class="nav-icon bi bi-person-badge"></i>
+                      <p>Guru Details</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./sections/artifacts.html" class="nav-link">
+                      <i class="nav-icon bi bi-gem"></i>
+                      <p>Artifacts</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-building"></i>
+                  <p>
+                    Directories
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./directory/branches.html" class="nav-link">
+                      <i class="nav-icon bi bi-diagram-3"></i>
+                      <p>Branch Directory</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./directory/contacts.html" class="nav-link">
+                      <i class="nav-icon bi bi-telephone"></i>
+                      <p>Contact Us</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-images"></i>
+                  <p>
+                    Media
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./media/gallery.html" class="nav-link">
+                      <i class="nav-icon bi bi-image"></i>
+                      <p>Gallery</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./media/news.html" class="nav-link">
+                      <i class="nav-icon bi bi-newspaper"></i>
+                      <p>News & Updates</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./media/announcements.html" class="nav-link">
+                      <i class="nav-icon bi bi-megaphone"></i>
+                      <p>Announcements</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Devotee Services -->
+              <li class="nav-header">DEVOTEE SERVICES</li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-people-fill"></i>
+                  <p>
+                    Devotee Management
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./devotees/registration.html" class="nav-link">
+                      <i class="nav-icon bi bi-person-plus"></i>
+                      <p>Registrations</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      href="./devotees/volunteers.html"
+                      class="nav-link"
+                      data-require-permission="approve_volunteers"
+                    >
+                      <i class="nav-icon bi bi-person-check"></i>
+                      <p>Volunteer Approvals</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      href="./devotees/export.html"
+                      class="nav-link"
+                      data-require-permission="export_data"
+                    >
+                      <i class="nav-icon bi bi-download"></i>
+                      <p>Data Export</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <li class="nav-item">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-flower1"></i>
+                  <p>
+                    Sevas & Timings
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./sevas/manage.html" class="nav-link">
+                      <i class="nav-icon bi bi-list-ul"></i>
+                      <p>Manage Sevas</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./sevas/bookings.html" class="nav-link">
+                      <i class="nav-icon bi bi-calendar-check"></i>
+                      <p>Seva Bookings</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./sevas/timings.html" class="nav-link">
+                      <i class="nav-icon bi bi-clock"></i>
+                      <p>Temple Timings</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./sevas/panchanga.html" class="nav-link">
+                      <i class="nav-icon bi bi-calendar3"></i>
+                      <p>Panchanga</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Analytics & Reports -->
+              <li class="nav-header" data-require-permission="view_analytics">
+                ANALYTICS & REPORTS
+              </li>
+              <li class="nav-item" data-require-permission="view_analytics">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-graph-up"></i>
+                  <p>
+                    Analytics
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./analytics/overview.html" class="nav-link">
+                      <i class="nav-icon bi bi-bar-chart"></i>
+                      <p>Overview</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./analytics/sevas.html" class="nav-link">
+                      <i class="nav-icon bi bi-pie-chart"></i>
+                      <p>Seva Analytics</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./analytics/collections.html" class="nav-link">
+                      <i class="nav-icon bi bi-currency-rupee"></i>
+                      <p>Collections Report</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./analytics/users.html" class="nav-link">
+                      <i class="nav-icon bi bi-people"></i>
+                      <p>User Statistics</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Notifications -->
+              <li class="nav-header" data-require-permission="send_notifications">
+                COMMUNICATIONS
+              </li>
+              <li class="nav-item" data-require-permission="send_notifications">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-bell-fill"></i>
+                  <p>
+                    Notifications
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./notifications/send.html" class="nav-link">
+                      <i class="nav-icon bi bi-send"></i>
+                      <p>Send Notification</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./notifications/bulk.html" class="nav-link">
+                      <i class="nav-icon bi bi-broadcast"></i>
+                      <p>Bulk Notifications</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./notifications/history.html" class="nav-link">
+                      <i class="nav-icon bi bi-clock-history"></i>
+                      <p>History</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Admin Settings -->
+              <li class="nav-header" data-require-permission="manage_settings">ADMINISTRATION</li>
+              <li class="nav-item" data-require-permission="manage_settings">
+                <a href="#" class="nav-link">
+                  <i class="nav-icon bi bi-gear-fill"></i>
+                  <p>
+                    Settings
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="./settings/general.html" class="nav-link">
+                      <i class="nav-icon bi bi-sliders"></i>
+                      <p>General Settings</p>
+                    </a>
+                  </li>
+                  <li class="nav-item" data-require-permission="manage_admins">
+                    <a href="./settings/admins.html" class="nav-link">
+                      <i class="nav-icon bi bi-person-gear"></i>
+                      <p>Admin Users</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="./settings/app-config.html" class="nav-link">
+                      <i class="nav-icon bi bi-phone"></i>
+                      <p>App Configuration</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Logout -->
+              <li class="nav-item mt-3">
+                <a href="#" class="nav-link text-danger" id="logout-link">
+                  <i class="nav-icon bi bi-box-arrow-right"></i>
+                  <p>Logout</p>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <!--end::Sidebar Wrapper-->
+      </aside>
+      <!--end::Sidebar-->
+
+      <script
+        type="module"
+        src="/_astro/_sidenav-sodematha.astro_astro_type_script_index_0_lang.DIm5Kk4C.js"
+      ></script>
+
+      <main class="app-main" data-astro-cid-6uknyihr>
+        <!--begin::App Content Header-->
+        <div class="app-content-header" data-astro-cid-6uknyihr>
+          <div class="container-fluid" data-astro-cid-6uknyihr>
+            <div class="row" data-astro-cid-6uknyihr>
+              <div class="col-sm-6" data-astro-cid-6uknyihr>
+                <h3 class="mb-0" data-astro-cid-6uknyihr>
+                  <i class="bi bi-speedometer2 me-2" data-astro-cid-6uknyihr></i>Dashboard
+                </h3>
+              </div>
+              <div class="col-sm-6" data-astro-cid-6uknyihr>
+                <ol class="breadcrumb float-sm-end" data-astro-cid-6uknyihr>
+                  <li class="breadcrumb-item" data-astro-cid-6uknyihr>
+                    <a href="#" data-astro-cid-6uknyihr>Home</a>
+                  </li>
+                  <li class="breadcrumb-item active" data-astro-cid-6uknyihr>Dashboard</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!--end::App Content Header-->
+
+        <!--begin::App Content-->
+        <div class="app-content" data-astro-cid-6uknyihr>
+          <div class="container-fluid" data-astro-cid-6uknyihr>
+            <!-- Welcome Banner -->
+            <div class="row mb-4" data-astro-cid-6uknyihr>
+              <div class="col-12" data-astro-cid-6uknyihr>
+                <div class="card bg-gradient-primary text-white" data-astro-cid-6uknyihr>
+                  <div class="card-body" data-astro-cid-6uknyihr>
+                    <div class="row align-items-center" data-astro-cid-6uknyihr>
+                      <div class="col-md-8" data-astro-cid-6uknyihr>
+                        <h4 class="mb-1" data-astro-cid-6uknyihr>
+                          Welcome back, <span data-admin-name data-astro-cid-6uknyihr>Admin</span>!
+                        </h4>
+                        <p class="mb-0 opacity-75" data-astro-cid-6uknyihr>
+                          Here's what's happening at Sode Matha today.
+                        </p>
+                      </div>
+                      <div class="col-md-4 text-md-end mt-3 mt-md-0" data-astro-cid-6uknyihr>
+                        <span
+                          class="badge bg-light text-primary fs-6"
+                          data-admin-role-badge
+                          data-astro-cid-6uknyihr
+                          >Role</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row" data-require-permission="view_analytics" data-astro-cid-6uknyihr>
+              <div class="col-lg-3 col-6" data-astro-cid-6uknyihr>
+                <div class="small-box text-bg-primary stat-card" data-astro-cid-6uknyihr>
+                  <div class="inner" data-astro-cid-6uknyihr>
+                    <h3 id="stat-devotees" data-astro-cid-6uknyihr>--</h3>
+                    <p data-astro-cid-6uknyihr>Registered Devotees</p>
+                  </div>
+                  <div class="icon" data-astro-cid-6uknyihr>
+                    <i class="bi bi-people-fill" data-astro-cid-6uknyihr></i>
+                  </div>
+                  <a
+                    href="./devotees/registration.html"
+                    class="small-box-footer"
+                    data-astro-cid-6uknyihr
+                  >
+                    View All <i class="bi bi-arrow-right" data-astro-cid-6uknyihr></i>
+                  </a>
+                </div>
+              </div>
+
+              <div class="col-lg-3 col-6" data-astro-cid-6uknyihr>
+                <div class="small-box text-bg-success stat-card" data-astro-cid-6uknyihr>
+                  <div class="inner" data-astro-cid-6uknyihr>
+                    <h3 id="stat-sevas" data-astro-cid-6uknyihr>--</h3>
+                    <p data-astro-cid-6uknyihr>Sevas This Month</p>
+                  </div>
+                  <div class="icon" data-astro-cid-6uknyihr>
+                    <i class="bi bi-flower1" data-astro-cid-6uknyihr></i>
+                  </div>
+                  <a href="./sevas/bookings.html" class="small-box-footer" data-astro-cid-6uknyihr>
+                    View Bookings <i class="bi bi-arrow-right" data-astro-cid-6uknyihr></i>
+                  </a>
+                </div>
+              </div>
+
+              <div class="col-lg-3 col-6" data-astro-cid-6uknyihr>
+                <div class="small-box text-bg-warning stat-card" data-astro-cid-6uknyihr>
+                  <div class="inner" data-astro-cid-6uknyihr>
+                    <h3 id="stat-amount" data-astro-cid-6uknyihr>₹--</h3>
+                    <p data-astro-cid-6uknyihr>Collections This Month</p>
+                  </div>
+                  <div class="icon" data-astro-cid-6uknyihr>
+                    <i class="bi bi-currency-rupee" data-astro-cid-6uknyihr></i>
+                  </div>
+                  <a
+                    href="./analytics/collections.html"
+                    class="small-box-footer"
+                    data-astro-cid-6uknyihr
+                  >
+                    View Report <i class="bi bi-arrow-right" data-astro-cid-6uknyihr></i>
+                  </a>
+                </div>
+              </div>
+
+              <div class="col-lg-3 col-6" data-astro-cid-6uknyihr>
+                <div class="small-box text-bg-info stat-card" data-astro-cid-6uknyihr>
+                  <div class="inner" data-astro-cid-6uknyihr>
+                    <h3 id="stat-volunteers" data-astro-cid-6uknyihr>--</h3>
+                    <p data-astro-cid-6uknyihr>Pending Volunteers</p>
+                  </div>
+                  <div class="icon" data-astro-cid-6uknyihr>
+                    <i class="bi bi-person-check" data-astro-cid-6uknyihr></i>
+                  </div>
+                  <a
+                    href="./devotees/volunteers.html"
+                    class="small-box-footer"
+                    data-require-permission="approve_volunteers"
+                    data-astro-cid-6uknyihr
+                  >
+                    Review <i class="bi bi-arrow-right" data-astro-cid-6uknyihr></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4" data-astro-cid-6uknyihr>
+              <div class="col-12" data-astro-cid-6uknyihr>
+                <div class="card" data-astro-cid-6uknyihr>
+                  <div class="card-header" data-astro-cid-6uknyihr>
+                    <h5 class="card-title mb-0" data-astro-cid-6uknyihr>
+                      <i class="bi bi-lightning-fill me-2" data-astro-cid-6uknyihr></i>Quick Actions
+                    </h5>
+                  </div>
+                  <div class="card-body" data-astro-cid-6uknyihr>
+                    <div class="row g-3" data-astro-cid-6uknyihr>
+                      <div
+                        class="col-6 col-md-3"
+                        data-require-permission="send_notifications"
+                        data-astro-cid-6uknyihr
+                      >
+                        <a
+                          href="./notifications/send.html"
+                          class="btn btn-outline-primary w-100 py-3 quick-action-btn"
+                          data-astro-cid-6uknyihr
+                        >
+                          <i class="bi bi-send fs-4 d-block mb-2" data-astro-cid-6uknyihr></i>
+                          Send Notification
+                        </a>
+                      </div>
+                      <div
+                        class="col-6 col-md-3"
+                        data-require-permission="manage_content"
+                        data-astro-cid-6uknyihr
+                      >
+                        <a
+                          href="./media/announcements.html"
+                          class="btn btn-outline-success w-100 py-3 quick-action-btn"
+                          data-astro-cid-6uknyihr
+                        >
+                          <i class="bi bi-megaphone fs-4 d-block mb-2" data-astro-cid-6uknyihr></i>
+                          New Announcement
+                        </a>
+                      </div>
+                      <div
+                        class="col-6 col-md-3"
+                        data-require-permission="manage_content"
+                        data-astro-cid-6uknyihr
+                      >
+                        <a
+                          href="./media/gallery.html"
+                          class="btn btn-outline-info w-100 py-3 quick-action-btn"
+                          data-astro-cid-6uknyihr
+                        >
+                          <i class="bi bi-image fs-4 d-block mb-2" data-astro-cid-6uknyihr></i>
+                          Upload Photos
+                        </a>
+                      </div>
+                      <div
+                        class="col-6 col-md-3"
+                        data-require-permission="export_data"
+                        data-astro-cid-6uknyihr
+                      >
+                        <a
+                          href="./devotees/export.html"
+                          class="btn btn-outline-warning w-100 py-3 quick-action-btn"
+                          data-astro-cid-6uknyihr
+                        >
+                          <i class="bi bi-download fs-4 d-block mb-2" data-astro-cid-6uknyihr></i>
+                          Export Data
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row" data-require-permission="view_analytics" data-astro-cid-6uknyihr>
+              <!-- Seva Bookings Chart -->
+              <div class="col-lg-8" data-astro-cid-6uknyihr>
+                <div class="card" data-astro-cid-6uknyihr>
+                  <div class="card-header" data-astro-cid-6uknyihr>
+                    <div
+                      class="d-flex justify-content-between align-items-center"
+                      data-astro-cid-6uknyihr
+                    >
+                      <h5 class="card-title mb-0" data-astro-cid-6uknyihr>
+                        <i class="bi bi-graph-up me-2" data-astro-cid-6uknyihr></i>Seva Bookings
+                        Overview
+                      </h5>
+                      <div class="btn-group btn-group-sm" data-astro-cid-6uknyihr>
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary active"
+                          data-chart-period="week"
+                          data-astro-cid-6uknyihr
+                        >
+                          Week
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary"
+                          data-chart-period="month"
+                          data-astro-cid-6uknyihr
+                        >
+                          Month
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary"
+                          data-chart-period="year"
+                          data-astro-cid-6uknyihr
+                        >
+                          Year
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-body" data-astro-cid-6uknyihr>
+                    <div id="sevaBookingsChart" style="height: 350px" data-astro-cid-6uknyihr></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Collections Pie Chart -->
+              <div class="col-lg-4" data-astro-cid-6uknyihr>
+                <div class="card" data-astro-cid-6uknyihr>
+                  <div class="card-header" data-astro-cid-6uknyihr>
+                    <h5 class="card-title mb-0" data-astro-cid-6uknyihr>
+                      <i class="bi bi-pie-chart me-2" data-astro-cid-6uknyihr></i>Collections by
+                      Seva Type
+                    </h5>
+                  </div>
+                  <div class="card-body" data-astro-cid-6uknyihr>
+                    <div id="collectionsChart" style="height: 350px" data-astro-cid-6uknyihr></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity & App Sections -->
+            <div class="row mt-4" data-astro-cid-6uknyihr>
+              <!-- Recent Activity -->
+              <div class="col-lg-6" data-astro-cid-6uknyihr>
+                <div class="card" data-astro-cid-6uknyihr>
+                  <div class="card-header" data-astro-cid-6uknyihr>
+                    <h5 class="card-title mb-0" data-astro-cid-6uknyihr>
+                      <i class="bi bi-clock-history me-2" data-astro-cid-6uknyihr></i>Recent
+                      Activity
+                    </h5>
+                  </div>
+                  <div class="card-body p-0" data-astro-cid-6uknyihr>
+                    <ul
+                      class="list-group list-group-flush"
+                      id="recent-activity-list"
+                      data-astro-cid-6uknyihr
+                    >
+                      <li
+                        class="list-group-item text-center text-muted py-4"
+                        data-astro-cid-6uknyihr
+                      >
+                        <div
+                          class="spinner-border spinner-border-sm me-2"
+                          data-astro-cid-6uknyihr
+                        ></div>
+                        Loading activity...
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="card-footer text-center" data-astro-cid-6uknyihr>
+                    <a href="#" class="text-decoration-none" data-astro-cid-6uknyihr
+                      >View All Activity</a
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- App Sections Status -->
+              <div class="col-lg-6" data-astro-cid-6uknyihr>
+                <div class="card" data-astro-cid-6uknyihr>
+                  <div
+                    class="card-header d-flex justify-content-between align-items-center"
+                    data-astro-cid-6uknyihr
+                  >
+                    <h5 class="card-title mb-0" data-astro-cid-6uknyihr>
+                      <i class="bi bi-grid me-2" data-astro-cid-6uknyihr></i>App Sections Status
+                    </h5>
+                    <a
+                      href="./sections/manage.html"
+                      class="btn btn-sm btn-primary"
+                      data-require-permission="manage_sections"
+                      data-astro-cid-6uknyihr
+                    >
+                      Manage
+                    </a>
+                  </div>
+                  <div class="card-body p-0" data-astro-cid-6uknyihr>
+                    <div class="table-responsive" data-astro-cid-6uknyihr>
+                      <table
+                        class="table table-hover mb-0"
+                        id="sections-status-table"
+                        data-astro-cid-6uknyihr
+                      >
+                        <thead data-astro-cid-6uknyihr>
+                          <tr data-astro-cid-6uknyihr>
+                            <th data-astro-cid-6uknyihr>Section</th>
+                            <th data-astro-cid-6uknyihr>Status</th>
+                            <th data-astro-cid-6uknyihr>Last Updated</th>
+                          </tr>
+                        </thead>
+                        <tbody data-astro-cid-6uknyihr>
+                          <tr data-astro-cid-6uknyihr>
+                            <td
+                              colspan="3"
+                              class="text-center text-muted py-4"
+                              data-astro-cid-6uknyihr
+                            >
+                              <div
+                                class="spinner-border spinner-border-sm me-2"
+                                data-astro-cid-6uknyihr
+                              ></div>
+                              Loading sections...
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!--end::App Content-->
+      </main>
+
+      <!--begin::Footer-->
+      <footer class="app-footer">
+        <!--begin::To the end-->
+        <div class="float-end d-none d-sm-inline">Anything you want</div>
+        <!--end::To the end-->
+        <!--begin::Copyright-->
+        <strong>
+          Copyright &copy; 2014-2026&nbsp;
+          <a href="https://adminlte.io" class="text-decoration-none">AdminLTE.io</a>.
+        </strong>
+        All rights reserved.
+        <!--end::Copyright-->
+      </footer>
+      <!--end::Footer-->
+    </div>
+
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
+    <script src="./js/adminlte.js"></script>
+    <!--end::Required Plugin(AdminLTE)--><!--begin::OverlayScrollbars Configure-->
+    <script>
+      const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
+      const Default = {
+        scrollbarTheme: 'os-theme-light',
+        scrollbarAutoHide: 'leave',
+        scrollbarClickScroll: true,
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+
+        // Disable OverlayScrollbars on mobile devices to prevent touch interference
+        const isMobile = window.innerWidth <= 992;
+
+        if (
+          sidebarWrapper &&
+          OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined &&
+          !isMobile
+        ) {
+          OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+            scrollbars: {
+              theme: Default.scrollbarTheme,
+              autoHide: Default.scrollbarAutoHide,
+              clickScroll: Default.scrollbarClickScroll,
+            },
+          });
+        }
+      });
+    </script>
+    <!--end::OverlayScrollbars Configure-->
+
+    <!-- ApexCharts -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js"
+      integrity="sha256-+q856qt7yZ8AqSsD1UUvHMDNABXCoHiL8U9bLKnGdFg="
+      crossorigin="anonymous"
+    ></script>
+
+    <script type="module">
+      import { initAuthGuard } from '../ts/auth-guard.js';
+      import { onAdminAuthStateChanged } from '../ts/firebase/auth.js';
+
+      // Initialize auth guard
+      const unsubscribe = initAuthGuard({
+        redirectUrl: './auth/login.html',
+        onAuthSuccess: (admin) => {
+          // Hide loading overlay
+          document.getElementById('auth-loading').style.display = 'none';
+
+          // Load dashboard data
+          loadDashboardData();
+        },
+        onAuthFailure: (reason) => {
+          console.log('Auth failed:', reason);
+        },
+      });
+
+      // Load dashboard statistics
+      async function loadDashboardData() {
+        try {
+          // Import Firestore functions
+          const { getDashboardStats, getSections, getRecentActivity } =
+            await import('../ts/firebase/firestore.js');
+
+          // Load statistics (will be implemented)
+          // For now, show sample data
+          document.getElementById('stat-devotees').textContent = '1,234';
+          document.getElementById('stat-sevas').textContent = '456';
+          document.getElementById('stat-amount').textContent = '₹2.5L';
+          document.getElementById('stat-volunteers').textContent = '12';
+
+          // Load sections status
+          loadSectionsStatus();
+
+          // Load recent activity
+          loadRecentActivity();
+
+          // Initialize charts
+          initCharts();
+        } catch (error) {
+          console.error('Error loading dashboard data:', error);
+        }
+      }
+
+      // Load app sections status
+      async function loadSectionsStatus() {
+        try {
+          const { getSections } = await import('../ts/firebase/firestore.js');
+          const sections = await getSections();
+
+          const tbody = document.querySelector('#sections-status-table tbody');
+          if (sections.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">No sections configured</td>
+              </tr>
+            `;
+            return;
+          }
+
+          tbody.innerHTML = sections
+            .slice(0, 6)
+            .map(
+              (section) => `
+            <tr>
+              <td>
+                <i class="bi bi-${section.icon || 'circle'} me-2"></i>
+                ${section.displayName || section.name}
+              </td>
+              <td>
+                <span class="badge ${section.isEnabled ? 'bg-success' : 'bg-secondary'}">
+                  ${section.isEnabled ? 'Enabled' : 'Disabled'}
+                </span>
+              </td>
+              <td class="text-muted small">
+                ${section.lastModified ? new Date(section.lastModified).toLocaleDateString() : 'N/A'}
+              </td>
+            </tr>
+          `,
+            )
+            .join('');
+        } catch (error) {
+          console.error('Error loading sections:', error);
+          document.querySelector('#sections-status-table tbody').innerHTML = `
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">
+                <i class="bi bi-exclamation-triangle me-2"></i>Failed to load sections
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      // Load recent activity
+      async function loadRecentActivity() {
+        // Sample activity data
+        const activities = [
+          {
+            icon: 'person-plus',
+            color: 'primary',
+            text: 'New devotee registered',
+            time: '5 min ago',
+          },
+          { icon: 'flower1', color: 'success', text: 'Seva booking confirmed', time: '15 min ago' },
+          { icon: 'image', color: 'info', text: 'Gallery updated', time: '1 hour ago' },
+          { icon: 'bell', color: 'warning', text: 'Notification sent', time: '2 hours ago' },
+          {
+            icon: 'newspaper',
+            color: 'secondary',
+            text: 'News article published',
+            time: '3 hours ago',
+          },
+        ];
+
+        const list = document.getElementById('recent-activity-list');
+        list.innerHTML = activities
+          .map(
+            (activity) => `
+          <li class="list-group-item d-flex align-items-center">
+            <span class="rounded-circle bg-${activity.color} bg-opacity-10 p-2 me-3">
+              <i class="bi bi-${activity.icon} text-${activity.color}"></i>
+            </span>
+            <div class="flex-grow-1">
+              <span>${activity.text}</span>
+              <small class="text-muted d-block">${activity.time}</small>
+            </div>
+          </li>
+        `,
+          )
+          .join('');
+      }
+
+      // Initialize charts
+      function initCharts() {
+        // Seva Bookings Line Chart
+        const sevaChartOptions = {
+          series: [
+            {
+              name: 'Bookings',
+              data: [31, 40, 28, 51, 42, 109, 100],
+            },
+            {
+              name: 'Collections (₹K)',
+              data: [11, 32, 45, 32, 34, 52, 41],
+            },
+          ],
+          chart: {
+            height: 350,
+            type: 'area',
+            toolbar: {
+              show: false,
+            },
+          },
+          colors: ['#667eea', '#28a745'],
+          dataLabels: {
+            enabled: false,
+          },
+          stroke: {
+            curve: 'smooth',
+            width: 2,
+          },
+          xaxis: {
+            categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          },
+          tooltip: {
+            x: {
+              format: 'dd/MM/yy',
+            },
+          },
+        };
+
+        const sevaChart = new ApexCharts(
+          document.querySelector('#sevaBookingsChart'),
+          sevaChartOptions,
+        );
+        sevaChart.render();
+
+        // Collections Pie Chart
+        const pieChartOptions = {
+          series: [44, 55, 13, 43, 22],
+          chart: {
+            type: 'donut',
+            height: 350,
+          },
+          labels: ['Archana', 'Abhisheka', 'Annadana', 'Special Puja', 'Others'],
+          colors: ['#667eea', '#764ba2', '#28a745', '#ffc107', '#17a2b8'],
+          legend: {
+            position: 'bottom',
+          },
+          responsive: [
+            {
+              breakpoint: 480,
+              options: {
+                chart: {
+                  width: 200,
+                },
+                legend: {
+                  position: 'bottom',
+                },
+              },
+            },
+          ],
+        };
+
+        const pieChart = new ApexCharts(
+          document.querySelector('#collectionsChart'),
+          pieChartOptions,
+        );
+        pieChart.render();
+
+        // Handle chart period buttons
+        document.querySelectorAll('[data-chart-period]').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            document
+              .querySelectorAll('[data-chart-period]')
+              .forEach((b) => b.classList.remove('active'));
+            this.classList.add('active');
+            // Update chart data based on period (implement as needed)
+          });
+        });
+      }
+
+      // Update admin info from session
+      document.addEventListener('DOMContentLoaded', () => {
+        const adminName = sessionStorage.getItem('adminName');
+        const adminRole = sessionStorage.getItem('adminRole');
+
+        if (adminName) {
+          document.querySelectorAll('[data-admin-name]').forEach((el) => {
+            el.textContent = adminName;
+          });
+        }
+
+        if (adminRole) {
+          const roleNames = {
+            super_admin: 'Super Admin',
+            admin: 'Administrator',
+            content_manager: 'Content Manager',
+            analytics_viewer: 'Analytics Viewer',
+          };
+          const roleBadgeClasses = {
+            super_admin: 'bg-danger',
+            admin: 'bg-primary',
+            content_manager: 'bg-success',
+            analytics_viewer: 'bg-info',
+          };
+
+          document.querySelectorAll('[data-admin-role-badge]').forEach((el) => {
+            el.textContent = roleNames[adminRole] || adminRole;
+            el.className = `badge ${roleBadgeClasses[adminRole] || 'bg-secondary'} fs-6`;
+          });
+        }
+
+        // Hide elements based on permissions
+        const permissions = JSON.parse(sessionStorage.getItem('adminPermissions') || '[]');
+        document.querySelectorAll('[data-require-permission]').forEach((el) => {
+          const permission = el.getAttribute('data-require-permission');
+          if (permission && !permissions.includes(permission)) {
+            el.style.display = 'none';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
