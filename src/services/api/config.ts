@@ -79,10 +79,16 @@ export const ENDPOINTS = {
   // Stotras
   stotras: {
     list: '/api/stotras',
-    detail: (id: number) => `/api/stotras/${id}`,
+    detail: (id: string) => `/api/stotras/${id}`,
     byCategory: (category: string) => `/api/stotras/category/${category}`,
-    byDeity: (deity: string) => `/api/stotras/deity/${deity}`,
+    bySubcategory: (subcategory: string) => `/api/stotras/subcategory/${subcategory}`,
+    featured: '/api/stotras/featured',
     search: '/api/stotras/search',
+    sync: '/api/stotras/sync',
+    categories: '/api/stotras/categories',
+    subcategories: '/api/stotras/subcategories',
+    play: (id: string) => `/api/stotras/${id}/play`,
+    download: (id: string) => `/api/stotras/${id}/download`,
   },
 
   // News & Announcements

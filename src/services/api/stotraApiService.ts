@@ -1,140 +1,257 @@
 /**
  * Stotra API Service
  * API service for stotras (hymns/prayers) - backend API version
+ * Communicates with Spring Boot backend
  */
 
 import { apiClient } from './client';
 import { ENDPOINTS } from './config';
-import type { ApiResponse, PageResponse } from './types';
+import type { Stotra, StotraVerse } from '@/types';
 
-export interface StotraDTO {
-  id: number;
+// DTO matching backend StotraDTO structure
+export interface StotraApiDTO {
+  id: string; // stotraId for mobile compatibility
   title: string;
   titleKannada?: string;
   titleSanskrit?: string;
-  content: string;
-  contentKannada?: string;
   author?: string;
-  deity?: string;
-  category: 'stotra' | 'song' | 'bhajan' | 'shloka';
+  category: 'stotra' | 'song';
   subcategory?: string;
+  duration?: string; // MM:SS format
   audioUrl?: string;
-  duration?: number; // in seconds
-  isFeatured: boolean;
-  viewCount: number;
-  createdAt: string;
+  source?: string;
+  audioSource?: 'bundled' | 'cloud';
+  isDownloaded?: boolean;
+  featured?: boolean;
+  description?: string;
+  benefits?: string;
+  verses: StotraVerseDTO[];
+  playCount?: number;
+  downloadCount?: number;
+  updatedAt?: string;
 }
 
-export interface StotraSearchParams {
-  query?: string;
-  category?: string;
-  deity?: string;
-  page?: number;
-  size?: number;
+export interface StotraVerseDTO {
+  number: number;
+  kannada: string;
+  english: string;
+  sanskrit: string;
+  startTime?: number;
+  endTime?: number;
+}
+
+// Convert API DTO to app's Stotra type
+function mapDtoToStotra(dto: StotraApiDTO): Stotra {
+  return {
+    id: dto.id,
+    title: dto.title,
+    titleKannada: dto.titleKannada || dto.title,
+    titleSanskrit: dto.titleSanskrit || '',
+    author: dto.author || '',
+    category: dto.category,
+    subcategory: dto.subcategory,
+    duration: dto.duration || '00:00',
+    audioUrl: dto.audioUrl || '',
+    source: 'local' as const,
+    audioSource: dto.audioSource || 'bundled',
+    isDownloaded: dto.isDownloaded || dto.source === 'local',
+    featured: dto.featured || false,
+    description: dto.description,
+    benefits: dto.benefits,
+    verses: dto.verses?.map(v => ({
+      number: v.number,
+      kannada: v.kannada || '',
+      english: v.english || '',
+      sanskrit: v.sanskrit || '',
+    })) || [],
+  };
 }
 
 export const stotraApiService = {
   /**
-   * Get all stotras (paginated)
+   * Get all active stotras
+   * GET /api/stotras
    */
-  getAll: async (page = 0, size = 20): Promise<PageResponse<StotraDTO>> => {
-    const response = await apiClient.get<ApiResponse<PageResponse<StotraDTO>>>(
-      `${ENDPOINTS.stotras.list}?page=${page}&size=${size}`,
-      false
-    );
-    return response.data;
+  getAll: async (): Promise<Stotra[]> => {
+    try {
+      const response = await apiClient.get<StotraApiDTO[]>(
+        ENDPOINTS.stotras.list,
+        false
+      );
+      return (response || []).map(mapDtoToStotra);
+    } catch (error) {
+      console.error('Error fetching stotras:', error);
+      return [];
+    }
   },
 
   /**
    * Get stotra by ID
+   * GET /api/stotras/{id}
    */
-  getById: async (id: number): Promise<StotraDTO> => {
-    const response = await apiClient.get<ApiResponse<StotraDTO>>(
-      ENDPOINTS.stotras.detail(id),
-      false
-    );
-    return response.data;
+  getById: async (id: string): Promise<Stotra | null> => {
+    try {
+      const response = await apiClient.get<StotraApiDTO>(
+        `${ENDPOINTS.stotras.list}/${id}`,
+        false
+      );
+      return response ? mapDtoToStotra(response) : null;
+    } catch (error) {
+      console.error(`Error fetching stotra ${id}:`, error);
+      return null;
+    }
   },
 
   /**
    * Get stotras by category
+   * GET /api/stotras/category/{category}
    */
-  getByCategory: async (
-    category: string,
-    page = 0,
-    size = 20
-  ): Promise<PageResponse<StotraDTO>> => {
-    const response = await apiClient.get<ApiResponse<PageResponse<StotraDTO>>>(
-      `${ENDPOINTS.stotras.byCategory(category)}?page=${page}&size=${size}`,
-      false
-    );
-    return response.data;
+  getByCategory: async (category: 'stotra' | 'song'): Promise<Stotra[]> => {
+    try {
+      const response = await apiClient.get<StotraApiDTO[]>(
+        ENDPOINTS.stotras.byCategory(category),
+        false
+      );
+      return (response || []).map(mapDtoToStotra);
+    } catch (error) {
+      console.error(`Error fetching stotras by category ${category}:`, error);
+      return [];
+    }
   },
 
   /**
-   * Get stotras by deity
+   * Get stotras by subcategory
+   * GET /api/stotras/subcategory/{subcategory}
    */
-  getByDeity: async (
-    deity: string,
-    page = 0,
-    size = 20
-  ): Promise<PageResponse<StotraDTO>> => {
-    const response = await apiClient.get<ApiResponse<PageResponse<StotraDTO>>>(
-      `${ENDPOINTS.stotras.byDeity(deity)}?page=${page}&size=${size}`,
-      false
-    );
-    return response.data;
-  },
-
-  /**
-   * Search stotras
-   */
-  search: async (params: StotraSearchParams): Promise<PageResponse<StotraDTO>> => {
-    const queryParams = new URLSearchParams();
-    if (params.query) queryParams.append('q', params.query);
-    if (params.category) queryParams.append('category', params.category);
-    if (params.deity) queryParams.append('deity', params.deity);
-    if (params.page !== undefined) queryParams.append('page', String(params.page));
-    if (params.size !== undefined) queryParams.append('size', String(params.size));
-
-    const response = await apiClient.get<ApiResponse<PageResponse<StotraDTO>>>(
-      `${ENDPOINTS.stotras.search}?${queryParams.toString()}`,
-      false
-    );
-    return response.data;
+  getBySubcategory: async (subcategory: string): Promise<Stotra[]> => {
+    try {
+      const response = await apiClient.get<StotraApiDTO[]>(
+        `${ENDPOINTS.stotras.list}/subcategory/${encodeURIComponent(subcategory)}`,
+        false
+      );
+      return (response || []).map(mapDtoToStotra);
+    } catch (error) {
+      console.error(`Error fetching stotras by subcategory ${subcategory}:`, error);
+      return [];
+    }
   },
 
   /**
    * Get featured stotras
+   * GET /api/stotras/featured
    */
-  getFeatured: async (limit = 10): Promise<StotraDTO[]> => {
-    const response = await apiClient.get<ApiResponse<StotraDTO[]>>(
-      `${ENDPOINTS.stotras.list}/featured?limit=${limit}`,
-      false
-    );
-    return response.data;
+  getFeatured: async (): Promise<Stotra[]> => {
+    try {
+      const response = await apiClient.get<StotraApiDTO[]>(
+        `${ENDPOINTS.stotras.list}/featured`,
+        false
+      );
+      return (response || []).map(mapDtoToStotra);
+    } catch (error) {
+      console.error('Error fetching featured stotras:', error);
+      return [];
+    }
   },
 
   /**
-   * Get available deities
+   * Search stotras
+   * GET /api/stotras/search?q={query}
    */
-  getDeities: async (): Promise<string[]> => {
-    const response = await apiClient.get<ApiResponse<string[]>>(
-      `${ENDPOINTS.stotras.list}/deities`,
-      false
-    );
-    return response.data;
+  search: async (query: string): Promise<Stotra[]> => {
+    try {
+      const response = await apiClient.get<StotraApiDTO[]>(
+        `${ENDPOINTS.stotras.search}?q=${encodeURIComponent(query)}`,
+        false
+      );
+      return (response || []).map(mapDtoToStotra);
+    } catch (error) {
+      console.error(`Error searching stotras for "${query}":`, error);
+      return [];
+    }
+  },
+
+  /**
+   * Get stotras updated since timestamp (for sync)
+   * GET /api/stotras/sync?since={timestamp}
+   */
+  getUpdatedSince: async (since: Date): Promise<Stotra[]> => {
+    try {
+      const timestamp = since.toISOString();
+      const response = await apiClient.get<StotraApiDTO[]>(
+        `${ENDPOINTS.stotras.list}/sync?since=${encodeURIComponent(timestamp)}`,
+        false
+      );
+      return (response || []).map(mapDtoToStotra);
+    } catch (error) {
+      console.error('Error fetching updated stotras:', error);
+      return [];
+    }
   },
 
   /**
    * Get available categories
+   * GET /api/stotras/categories
    */
   getCategories: async (): Promise<string[]> => {
-    const response = await apiClient.get<ApiResponse<string[]>>(
-      `${ENDPOINTS.stotras.list}/categories`,
-      false
-    );
-    return response.data;
+    try {
+      const response = await apiClient.get<string[]>(
+        `${ENDPOINTS.stotras.list}/categories`,
+        false
+      );
+      return response || [];
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      return ['stotra', 'song'];
+    }
+  },
+
+  /**
+   * Get available subcategories
+   * GET /api/stotras/subcategories
+   */
+  getSubcategories: async (): Promise<string[]> => {
+    try {
+      const response = await apiClient.get<string[]>(
+        `${ENDPOINTS.stotras.list}/subcategories`,
+        false
+      );
+      return response || [];
+    } catch (error) {
+      console.error('Error fetching subcategories:', error);
+      return [];
+    }
+  },
+
+  /**
+   * Record play event
+   * POST /api/stotras/{id}/play
+   */
+  recordPlay: async (stotraId: string): Promise<void> => {
+    try {
+      await apiClient.post(
+        `${ENDPOINTS.stotras.list}/${stotraId}/play`,
+        {},
+        false
+      );
+    } catch (error) {
+      console.error(`Error recording play for stotra ${stotraId}:`, error);
+    }
+  },
+
+  /**
+   * Record download event
+   * POST /api/stotras/{id}/download
+   */
+  recordDownload: async (stotraId: string): Promise<void> => {
+    try {
+      await apiClient.post(
+        `${ENDPOINTS.stotras.list}/${stotraId}/download`,
+        {},
+        false
+      );
+    } catch (error) {
+      console.error(`Error recording download for stotra ${stotraId}:`, error);
+    }
   },
 };
 
