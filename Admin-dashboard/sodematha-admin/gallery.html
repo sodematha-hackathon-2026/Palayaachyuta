@@ -184,8 +184,8 @@
         <h5 class="mb-0">Gallery</h5>
         <small class="text-muted">Manage temple photos</small>
       </div>
-      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
-        <i class="bi bi-cloud-upload me-1"></i> Upload Image
+      <button class="btn btn-primary" onclick="showCreateAlbumModal()">
+        <i class="bi bi-folder-plus me-1"></i> Create Album
       </button>
     </div>
 
@@ -260,72 +260,190 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
-    import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, orderBy, query, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+  <script>
+    const API_BASE_URL = 'http://localhost:8080';
     
-    const firebaseConfig = {
-      apiKey: "AIzaSyAucLHVG8oTKWS-etfBBzy15LmTv1uGdyY",
-      authDomain: "sodematha-38238.firebaseapp.com",
-      projectId: "sodematha-38238",
-      storageBucket: "sodematha-38238.firebasestorage.app",
-      messagingSenderId: "298805752431",
-      appId: "1:298805752431:web:ea8547165ccc7d4b5e539a"
-    };
-    
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
     const uploadModal = new bootstrap.Modal(document.getElementById('uploadModal'));
     const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
     let deleteId = null;
+    let deleteType = null;
+    let albums = [];
+    let currentAlbumId = null;
+    let photos = [];
 
     async function loadGallery() {
       const container = document.getElementById('galleryGrid');
       try {
-        const snap = await getDocs(query(collection(db, 'gallery'), orderBy('createdAt', 'desc')));
+        // Load albums from backend
+        const response = await fetch(`${API_BASE_URL}/api/admin/gallery/albums?page=0&size=50`);
+        const data = await response.json();
         
-        if (snap.empty) {
+        if (!data.success || !data.data || data.data.content.length === 0) {
           container.innerHTML = `
             <div class="col-12 text-center py-5">
-              <i class="bi bi-images" style="font-size: 3rem; color: #ccc;"></i>
-              <p class="text-muted mt-2">No images yet. Click "Upload Image" to add one.</p>
+              <i class="bi bi-folder2-open" style="font-size: 3rem; color: #ccc;"></i>
+              <p class="text-muted mt-2">No albums yet. Click "Create Album" to add one.</p>
+              <button class="btn btn-primary" onclick="showCreateAlbumModal()">
+                <i class="bi bi-folder-plus me-1"></i> Create Album
+              </button>
             </div>`;
           return;
         }
         
-        container.innerHTML = snap.docs.map(doc => {
-          const d = doc.data();
-          return `
-            <div class="col-md-6 col-lg-4 col-xl-3">
-              <div class="gallery-item">
-                <img src="${d.url}" alt="${d.title || 'Gallery image'}" onerror="this.src='https://via.placeholder.com/300x200?text=Image+Not+Found'">
-                <div class="gallery-overlay">
-                  <small class="badge bg-primary mb-1">${d.category || 'general'}</small>
-                  <p class="mb-2">${d.title || 'Untitled'}</p>
-                  <button class="btn btn-sm btn-danger" onclick="confirmDelete('${doc.id}')">
+        albums = data.data.content;
+        renderAlbums();
+      } catch (e) {
+        console.error('Error loading gallery:', e);
+        container.innerHTML = '<div class="col-12 text-center py-5 text-danger">Error loading gallery. Make sure backend is running on port 8080.</div>';
+      }
+    }
+    
+    function renderAlbums() {
+      const container = document.getElementById('galleryGrid');
+      container.innerHTML = albums.map(album => `
+        <div class="col-md-6 col-lg-4 col-xl-3">
+          <div class="gallery-item" onclick="openAlbum(${album.id})" style="cursor:pointer;">
+            <img src="${album.coverImageUrl || 'https://via.placeholder.com/300x200/667eea/ffffff?text=' + encodeURIComponent(album.name)}" 
+                 alt="${album.name}" onerror="this.src='https://via.placeholder.com/300x200/667eea/ffffff?text=Album'">
+            <div class="gallery-overlay" style="opacity:1;">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <p class="mb-0 fw-bold">${album.name}</p>
+                  <small>${album.photoCount || 0} photos</small>
+                </div>
+                <div>
+                  <button class="btn btn-sm btn-light me-1" onclick="event.stopPropagation(); editAlbum(${album.id})">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); confirmDeleteAlbum(${album.id}, '${album.name}')">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+    
+    async function openAlbum(albumId) {
+      currentAlbumId = albumId;
+      const album = albums.find(a => a.id === albumId);
+      
+      // Update header
+      document.querySelector('.topbar h5').textContent = album ? album.name : 'Album';
+      document.querySelector('.topbar small').textContent = 'Click back to return to albums';
+      document.querySelector('.topbar .btn-primary').outerHTML = `
+        <div>
+          <button class="btn btn-outline-secondary me-2" onclick="backToAlbums()">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="bi bi-cloud-upload me-1"></i> Upload Photo
+          </button>
+        </div>`;
+      
+      await loadPhotos();
+    }
+    
+    async function loadPhotos() {
+      const container = document.getElementById('galleryGrid');
+      container.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary"></div></div>';
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/gallery/albums/${currentAlbumId}/photos?page=0&size=50`);
+        const data = await response.json();
+        
+        if (!data.success || !data.data || data.data.content.length === 0) {
+          container.innerHTML = `
+            <div class="col-12 text-center py-5">
+              <i class="bi bi-images" style="font-size: 3rem; color: #ccc;"></i>
+              <p class="text-muted mt-2">No photos in this album yet.</p>
             </div>`;
-        }).join('');
+          return;
+        }
+        
+        photos = data.data.content;
+        renderPhotos();
       } catch (e) {
-        console.error('Error loading gallery:', e);
-        container.innerHTML = '<div class="col-12 text-center py-5 text-danger">Error loading gallery</div>';
+        console.error('Error loading photos:', e);
+        container.innerHTML = '<div class="col-12 text-center py-5 text-danger">Error loading photos</div>';
       }
     }
     
-    window.confirmDelete = function(id) {
+    function renderPhotos() {
+      const container = document.getElementById('galleryGrid');
+      container.innerHTML = photos.map(photo => `
+        <div class="col-md-6 col-lg-4 col-xl-3">
+          <div class="gallery-item">
+            <img src="${photo.thumbnailUrl || photo.imageUrl}" alt="${photo.caption || 'Photo'}" 
+                 onerror="this.src='https://via.placeholder.com/300x200?text=Image+Not+Found'">
+            <div class="gallery-overlay">
+              <p class="mb-2">${photo.caption || 'Untitled'}</p>
+              <button class="btn btn-sm btn-danger" onclick="confirmDeletePhoto(${photo.id})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+    
+    function backToAlbums() {
+      currentAlbumId = null;
+      photos = [];
+      
+      // Reset header
+      document.querySelector('.topbar h5').textContent = 'Gallery';
+      document.querySelector('.topbar small').textContent = 'Manage temple photos';
+      document.querySelector('.topbar > div:last-child').outerHTML = `
+        <button class="btn btn-primary" onclick="showCreateAlbumModal()">
+          <i class="bi bi-folder-plus me-1"></i> Create Album
+        </button>`;
+      
+      renderAlbums();
+    }
+    
+    function showCreateAlbumModal() {
+      document.getElementById('imageUrl').placeholder = 'Album name';
+      document.getElementById('imageUrl').type = 'text';
+      document.getElementById('imageUrl').id = 'albumName';
+      document.getElementById('imageTitle').placeholder = 'Description (optional)';
+      document.getElementById('imageTitle').id = 'albumDesc';
+      document.querySelector('#uploadModal .modal-title').textContent = 'Create Album';
+      document.querySelector('#uploadModal .btn-primary').textContent = 'Create Album';
+      document.querySelector('#uploadModal form').id = 'createAlbumForm';
+      document.querySelector('.mb-3:has(#imageCategory)').style.display = 'none';
+      uploadModal.show();
+    }
+    
+    window.confirmDeleteAlbum = function(id, name) {
       deleteId = id;
+      deleteType = 'album';
+      document.querySelector('#deleteModal .modal-body p').textContent = `Delete album "${name}" and all its photos?`;
+      deleteModal.show();
+    }
+    
+    window.confirmDeletePhoto = function(id) {
+      deleteId = id;
+      deleteType = 'photo';
+      document.querySelector('#deleteModal .modal-body p').textContent = 'Delete this photo?';
       deleteModal.show();
     }
     
     document.getElementById('confirmDelete').addEventListener('click', async () => {
       if (deleteId) {
         try {
-          await deleteDoc(doc(db, 'gallery', deleteId));
+          const url = deleteType === 'album' 
+            ? `${API_BASE_URL}/api/admin/gallery/albums/${deleteId}`
+            : `${API_BASE_URL}/api/admin/gallery/photos/${deleteId}`;
+          
+          await fetch(url, { method: 'DELETE' });
           deleteModal.hide();
-          loadGallery();
+          
+          if (deleteType === 'album') {
+            loadGallery();
+          } else {
+            loadPhotos();
+          }
         } catch (e) {
           alert('Error deleting: ' + e.message);
         }
@@ -335,20 +453,42 @@
     document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       
-      const data = {
-        url: document.getElementById('imageUrl').value,
-        title: document.getElementById('imageTitle').value,
-        category: document.getElementById('imageCategory').value,
-        createdAt: serverTimestamp()
-      };
-      
-      try {
-        await addDoc(collection(db, 'gallery'), data);
+      if (currentAlbumId) {
+        // Upload photo to album (using URL for now)
+        const imageUrl = document.getElementById('imageUrl').value;
+        const caption = document.getElementById('imageTitle').value;
+        
+        // For now, we'll need to use file upload - show message
+        alert('Photo upload requires file selection. This simplified admin uses URL input which is for albums only.');
         uploadModal.hide();
-        document.getElementById('uploadForm').reset();
-        loadGallery();
-      } catch (e) {
-        alert('Error saving: ' + e.message);
+      } else {
+        // Create album
+        const nameInput = document.getElementById('albumName') || document.getElementById('imageUrl');
+        const descInput = document.getElementById('albumDesc') || document.getElementById('imageTitle');
+        
+        const albumData = {
+          name: nameInput.value,
+          description: descInput.value,
+          isActive: true
+        };
+        
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/admin/gallery/albums`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(albumData)
+          });
+          
+          if (response.ok) {
+            uploadModal.hide();
+            e.target.reset();
+            loadGallery();
+          } else {
+            throw new Error('Failed to create album');
+          }
+        } catch (err) {
+          alert('Error creating album: ' + err.message);
+        }
       }
     });
     

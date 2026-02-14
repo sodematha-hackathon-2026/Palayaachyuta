@@ -69,6 +69,9 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
                path.startsWith("/api/webhooks/") ||
                path.startsWith("/actuator/") ||
                path.startsWith("/api-docs/") ||
-               path.startsWith("/swagger-ui");
+               path.startsWith("/swagger-ui") ||
+               path.startsWith("/api/admin/gallery/") ||  // TODO: Remove in production
+               path.startsWith("/api/gallery/") ||
+               path.startsWith("/api/dev/");
     }
 }

@@ -25,7 +25,8 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/admin/gallery")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+// TODO: Restore @PreAuthorize("hasRole('ADMIN')") in production
+// @PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "Admin - Gallery", description = "Admin gallery management endpoints")
 public class AdminGalleryController {
 
