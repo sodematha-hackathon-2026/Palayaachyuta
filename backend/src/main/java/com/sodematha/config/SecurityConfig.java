@@ -54,6 +54,9 @@ public class SecurityConfig {
                 .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 
+                // Development: Allow admin gallery without auth (TODO: remove in production)
+                .requestMatchers("/api/admin/gallery/**").permitAll()
+                
                 // Public read-only APIs (mobile app)
                 .requestMatchers(HttpMethod.GET, "/api/stotras/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/stotras/*/play", "/api/stotras/*/download").permitAll()
@@ -63,6 +66,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/history/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/sevas/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/guru-details/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/gallery/**").permitAll()
                 
                 // Admin endpoints require ADMIN or SUPER_ADMIN role
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")

@@ -1,7 +1,7 @@
 ---
 /**
  * Sode Matha Admin Dashboard - Gallery Management
- * Upload and manage photos/videos for the gallery
+ * Upload and manage photos for albums via Backend API
  */
 import Head from "@components/_head.astro"
 import Footer from "@components/dashboard/_footer.astro"
@@ -26,6 +26,19 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
     <Head title={title} path={path} />
     
     <style>
+      .album-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+      }
+      .album-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      }
+      .album-cover {
+        height: 180px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
       .gallery-item {
         position: relative;
         border-radius: 8px;
@@ -82,10 +95,18 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
         font-size: 3rem;
         color: #6c757d;
       }
-      .category-badge {
+      .photo-count-badge {
         position: absolute;
-        top: 0.5rem;
-        left: 0.5rem;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+      }
+      .back-btn {
+        margin-bottom: 1rem;
       }
     </style>
   </head>
@@ -100,12 +121,12 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
           <div class="container-fluid">
             <div class="row">
               <div class="col-sm-6">
-                <h3 class="mb-0">
+                <h3 class="mb-0" id="page-title">
                   <i class="bi bi-images me-2"></i>Gallery Management
                 </h3>
               </div>
               <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-end">
+                <ol class="breadcrumb float-sm-end" id="breadcrumb">
                   <li class="breadcrumb-item"><a href="../index.html">Dashboard</a></li>
                   <li class="breadcrumb-item">Media</li>
                   <li class="breadcrumb-item active">Gallery</li>
@@ -117,8 +138,16 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
         
         <div class="app-content">
           <div class="container-fluid">
-            <!-- Upload Zone -->
-            <div class="card mb-4">
+            
+            <!-- Back Button (hidden by default) -->
+            <div id="backToAlbums" class="d-none back-btn">
+              <button class="btn btn-outline-secondary" onclick="showAlbumsView()">
+                <i class="bi bi-arrow-left me-1"></i>Back to Albums
+              </button>
+            </div>
+
+            <!-- Upload Zone (shown when viewing album photos) -->
+            <div class="card mb-4 d-none" id="uploadSection">
               <div class="card-body">
                 <div class="upload-zone" id="uploadZone">
                   <i class="bi bi-cloud-arrow-up mb-3"></i>
@@ -139,31 +168,23 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
               </div>
             </div>
 
-            <!-- Filters & Actions -->
+            <!-- Actions Bar -->
             <div class="card mb-4">
               <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="d-flex gap-2 flex-wrap">
-                  <select class="form-select" style="width: 150px;" id="filterCategory">
-                    <option value="">All Categories</option>
-                    <option value="temple">Temple</option>
-                    <option value="events">Events</option>
-                    <option value="pontiff">Pontiff</option>
-                    <option value="festivals">Festivals</option>
-                    <option value="artifacts">Artifacts</option>
-                    <option value="branches">Branches</option>
-                  </select>
-                  <select class="form-select" style="width: 120px;" id="sortOrder">
-                    <option value="newest">Newest</option>
-                    <option value="oldest">Oldest</option>
-                    <option value="name">Name</option>
-                  </select>
+                  <span class="text-muted" id="viewInfo">Albums</span>
                 </div>
-                <div class="d-flex gap-2">
-                  <button class="btn btn-outline-danger" id="btnDeleteSelected" disabled>
-                    <i class="bi bi-trash me-1"></i>Delete Selected
-                  </button>
+                <div class="d-flex gap-2" id="albumActions">
                   <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAlbumModal">
                     <i class="bi bi-folder-plus me-1"></i>Create Album
+                  </button>
+                  <button class="btn btn-outline-secondary" onclick="refreshData()">
+                    <i class="bi bi-arrow-clockwise"></i>
+                  </button>
+                </div>
+                <div class="d-flex gap-2 d-none" id="photoActions">
+                  <button class="btn btn-outline-danger d-none" id="btnDeleteSelected">
+                    <i class="bi bi-trash me-1"></i>Delete Selected
                   </button>
                 </div>
               </div>
@@ -171,59 +192,50 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
 
             <!-- Statistics -->
             <div class="row mb-4">
-              <div class="col-lg-3 col-6">
+              <div class="col-lg-4 col-6">
                 <div class="small-box text-bg-primary">
                   <div class="inner">
-                    <h3 id="stat-total">--</h3>
-                    <p>Total Images</p>
-                  </div>
-                  <div class="icon"><i class="bi bi-image"></i></div>
-                </div>
-              </div>
-              <div class="col-lg-3 col-6">
-                <div class="small-box text-bg-success">
-                  <div class="inner">
                     <h3 id="stat-albums">--</h3>
-                    <p>Albums</p>
+                    <p>Total Albums</p>
                   </div>
                   <div class="icon"><i class="bi bi-folder"></i></div>
                 </div>
               </div>
-              <div class="col-lg-3 col-6">
-                <div class="small-box text-bg-info">
+              <div class="col-lg-4 col-6">
+                <div class="small-box text-bg-success">
                   <div class="inner">
-                    <h3 id="stat-size">-- MB</h3>
-                    <p>Storage Used</p>
+                    <h3 id="stat-photos">--</h3>
+                    <p>Total Photos</p>
                   </div>
-                  <div class="icon"><i class="bi bi-hdd"></i></div>
+                  <div class="icon"><i class="bi bi-image"></i></div>
                 </div>
               </div>
-              <div class="col-lg-3 col-6">
-                <div class="small-box text-bg-warning">
+              <div class="col-lg-4 col-6">
+                <div class="small-box text-bg-info">
                   <div class="inner">
-                    <h3 id="stat-today">--</h3>
-                    <p>Uploaded Today</p>
+                    <h3 id="stat-active">--</h3>
+                    <p>Active Albums</p>
                   </div>
-                  <div class="icon"><i class="bi bi-clock"></i></div>
+                  <div class="icon"><i class="bi bi-check-circle"></i></div>
                 </div>
               </div>
             </div>
 
-            <!-- Gallery Grid -->
-            <div class="row g-3" id="galleryGrid">
+            <!-- Content Grid (Albums or Photos) -->
+            <div class="row g-3" id="contentGrid">
               <div class="col-12 text-center py-5">
                 <div class="spinner-border text-primary" role="status">
                   <span class="visually-hidden">Loading...</span>
                 </div>
-                <p class="text-muted mt-2">Loading gallery...</p>
+                <p class="text-muted mt-2">Loading albums...</p>
               </div>
             </div>
 
-            <!-- Load More -->
-            <div class="text-center mt-4" id="loadMoreContainer" style="display: none;">
-              <button class="btn btn-outline-primary" id="btnLoadMore">
-                <i class="bi bi-arrow-down-circle me-1"></i>Load More
-              </button>
+            <!-- Pagination -->
+            <div class="text-center mt-4" id="paginationContainer" style="display: none;">
+              <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center" id="pagination"></ul>
+              </nav>
             </div>
           </div>
         </div>
@@ -246,10 +258,10 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
           <div class="modal-footer border-0 justify-content-between">
             <div class="text-white-50 small" id="previewMeta"></div>
             <div class="btn-group">
-              <button class="btn btn-outline-light btn-sm" id="btnPrevImage">
+              <button class="btn btn-outline-light btn-sm" id="btnPrevImage" onclick="prevImage()">
                 <i class="bi bi-chevron-left"></i>
               </button>
-              <button class="btn btn-outline-light btn-sm" id="btnNextImage">
+              <button class="btn btn-outline-light btn-sm" id="btnNextImage" onclick="nextImage()">
                 <i class="bi bi-chevron-right"></i>
               </button>
             </div>
@@ -258,63 +270,50 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
       </div>
     </div>
 
-    <!-- Edit Image Modal -->
-    <div class="modal fade" id="editImageModal" tabindex="-1">
+    <!-- Edit Photo Modal -->
+    <div class="modal fade" id="editPhotoModal" tabindex="-1">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">
-              <i class="bi bi-pencil me-2"></i>Edit Image Details
+              <i class="bi bi-pencil me-2"></i>Edit Photo Details
             </h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
-            <form id="editImageForm">
-              <input type="hidden" id="editImageId">
+            <form id="editPhotoForm">
+              <input type="hidden" id="editPhotoId">
               
               <div class="text-center mb-3">
-                <img id="editImagePreview" src="" alt="" class="img-fluid rounded" style="max-height: 200px;">
+                <img id="editPhotoPreview" src="" alt="" class="img-fluid rounded" style="max-height: 200px;">
               </div>
               
               <div class="mb-3">
-                <label class="form-label">Title</label>
-                <input type="text" class="form-control" id="editImageTitle" placeholder="Image title">
+                <label class="form-label">Caption (English)</label>
+                <input type="text" class="form-control" id="editPhotoCaption" placeholder="Photo caption">
               </div>
               
               <div class="mb-3">
-                <label class="form-label">Description</label>
-                <textarea class="form-control" id="editImageDesc" rows="2" placeholder="Description..."></textarea>
+                <label class="form-label">Caption (Kannada)</label>
+                <input type="text" class="form-control" id="editPhotoCaptionKannada" placeholder="ಫೋಟೋ ಶೀರ್ಷಿಕೆ">
               </div>
               
               <div class="mb-3">
-                <label class="form-label">Category</label>
-                <select class="form-select" id="editImageCategory">
-                  <option value="">Uncategorized</option>
-                  <option value="temple">Temple</option>
-                  <option value="events">Events</option>
-                  <option value="pontiff">Pontiff</option>
-                  <option value="festivals">Festivals</option>
-                  <option value="artifacts">Artifacts</option>
-                  <option value="branches">Branches</option>
-                </select>
-              </div>
-              
-              <div class="mb-3">
-                <label class="form-label">Alt Text (Accessibility)</label>
-                <input type="text" class="form-control" id="editImageAlt" placeholder="Describe the image">
+                <label class="form-label">Display Order</label>
+                <input type="number" class="form-control" id="editPhotoOrder" value="0" min="0">
               </div>
               
               <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="editImageFeatured">
-                <label class="form-check-label" for="editImageFeatured">
-                  Featured Image
+                <input class="form-check-input" type="checkbox" id="editPhotoActive" checked>
+                <label class="form-check-label" for="editPhotoActive">
+                  Active (visible to users)
                 </label>
               </div>
             </form>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="button" class="btn btn-primary" onclick="saveImageDetails()">
+            <button type="button" class="btn btn-primary" onclick="savePhotoDetails()">
               <i class="bi bi-save me-1"></i>Save
             </button>
           </div>
@@ -322,43 +321,82 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
       </div>
     </div>
 
-    <!-- Create Album Modal -->
+    <!-- Create/Edit Album Modal -->
     <div class="modal fade" id="createAlbumModal" tabindex="-1">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">
+            <h5 class="modal-title" id="albumModalTitle">
               <i class="bi bi-folder-plus me-2"></i>Create Album
             </h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
             <form id="albumForm">
+              <input type="hidden" id="editAlbumId">
+              
               <div class="mb-3">
-                <label class="form-label">Album Name <span class="text-danger">*</span></label>
+                <label class="form-label">Album Name (English) <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" id="albumName" required placeholder="e.g., Deepavali 2024">
               </div>
               
               <div class="mb-3">
-                <label class="form-label">Description</label>
-                <textarea class="form-control" id="albumDesc" rows="2"></textarea>
+                <label class="form-label">Album Name (Kannada)</label>
+                <input type="text" class="form-control" id="albumNameKannada" placeholder="ಆಲ್ಬಮ್ ಹೆಸರು">
               </div>
               
               <div class="mb-3">
-                <label class="form-label">Category</label>
-                <select class="form-select" id="albumCategory">
-                  <option value="events">Events</option>
-                  <option value="festivals">Festivals</option>
-                  <option value="temple">Temple</option>
-                  <option value="pontiff">Pontiff</option>
-                </select>
+                <label class="form-label">Description</label>
+                <textarea class="form-control" id="albumDesc" rows="2" placeholder="Brief description of the album"></textarea>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Cover Image URL</label>
+                <input type="url" class="form-control" id="albumCoverUrl" placeholder="https://...">
+              </div>
+              
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Display Order</label>
+                  <input type="number" class="form-control" id="albumOrder" value="0" min="0">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Status</label>
+                  <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="albumActive" checked>
+                    <label class="form-check-label" for="albumActive">Active</label>
+                  </div>
+                </div>
               </div>
             </form>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="button" class="btn btn-primary" onclick="createAlbum()">
+            <button type="button" class="btn btn-primary" id="saveAlbumBtn" onclick="saveAlbum()">
               <i class="bi bi-folder-plus me-1"></i>Create
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p id="deleteMessage">Are you sure you want to delete this item?</p>
+            <input type="hidden" id="deleteId">
+            <input type="hidden" id="deleteType">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+              <i class="bi bi-trash me-1"></i>Delete
             </button>
           </div>
         </div>
@@ -367,130 +405,79 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
 
     <Scripts path={path} />
     
-    <script type="module">
-      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+    <script>
+      const API_BASE_URL = 'http://localhost:8080';
       
-      // Firebase config
-      const firebaseConfig = {
-        apiKey: "AIzaSyD-placeholder",
-        authDomain: "sode-vadiraja-matha.firebaseapp.com",
-        projectId: "sode-vadiraja-matha",
-        storageBucket: "sode-vadiraja-matha.appspot.com",
-        messagingSenderId: "123456789012",
-        appId: "1:123456789012:web:abcdef123456"
-      };
-      
-      const app = initializeApp(firebaseConfig);
-      import { 
-        getFirestore,
-        collection, 
-        getDocs, 
-        addDoc, 
-        updateDoc, 
-        deleteDoc, 
-        doc, 
-        query, 
-        orderBy,
-        where,
-        limit,
-        startAfter,
-        serverTimestamp 
-      } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
-      import {
-        getStorage,
-        ref,
-        uploadBytesResumable,
-        getDownloadURL,
-        deleteObject
-      } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js';
-      
-      const db = getFirestore(app);
-      const storage = getStorage(app);
-      
-      let images = [];
-      let lastDoc = null;
+      let albums = [];
+      let photos = [];
+      let currentAlbumId = null;
+      let currentAlbum = null;
+      let currentPage = 0;
+      let totalPages = 0;
       let currentPreviewIndex = 0;
-      let selectedImages = new Set();
+      let selectedPhotos = new Set();
       const PAGE_SIZE = 20;
       
-      // Fetch images
-      async function fetchImages(reset = false) {
+      // ===== ALBUMS VIEW =====
+      async function loadAlbums() {
         try {
-          if (reset) {
-            images = [];
-            lastDoc = null;
-          }
+          const response = await fetch(`${API_BASE_URL}/api/admin/gallery/albums?page=${currentPage}&size=${PAGE_SIZE}`);
+          const data = await response.json();
           
-          const galleryRef = collection(db, 'gallery');
-          let q = query(galleryRef, orderBy('createdAt', 'desc'), limit(PAGE_SIZE));
-          
-          if (lastDoc) {
-            q = query(galleryRef, orderBy('createdAt', 'desc'), startAfter(lastDoc), limit(PAGE_SIZE));
-          }
-          
-          const snapshot = await getDocs(q);
-          
-          if (!snapshot.empty) {
-            lastDoc = snapshot.docs[snapshot.docs.length - 1];
+          if (data.success && data.data) {
+            albums = data.data.content || [];
+            totalPages = data.data.totalPages || 0;
+            const totalElements = data.data.totalElements || 0;
             
-            const newImages = snapshot.docs.map(doc => ({
-              id: doc.id,
-              ...doc.data(),
-              createdAt: doc.data().createdAt?.toDate()
-            }));
+            // Update stats
+            document.getElementById('stat-albums').textContent = totalElements;
+            document.getElementById('stat-active').textContent = albums.filter(a => a.isActive).length;
             
-            images = reset ? newImages : [...images, ...newImages];
+            // Calculate total photos
+            const totalPhotos = albums.reduce((sum, a) => sum + (a.photoCount || 0), 0);
+            document.getElementById('stat-photos').textContent = totalPhotos;
+            
+            renderAlbums();
+            renderPagination();
           }
-          
-          updateStats();
-          renderGallery();
-          
-          document.getElementById('loadMoreContainer').style.display = 
-            snapshot.size === PAGE_SIZE ? 'block' : 'none';
         } catch (error) {
-          console.error('Error fetching images:', error);
-          // Show mock data on error
-          renderEmptyState();
+          console.error('Error loading albums:', error);
+          showToast('Error loading albums', 'danger');
+          renderEmptyAlbums();
         }
       }
       
-      function updateStats() {
-        document.getElementById('stat-total').textContent = images.length;
-        document.getElementById('stat-albums').textContent = new Set(images.map(i => i.albumId).filter(Boolean)).size;
+      function renderAlbums() {
+        const grid = document.getElementById('contentGrid');
         
-        const totalSize = images.reduce((sum, i) => sum + (i.size || 0), 0);
-        document.getElementById('stat-size').textContent = (totalSize / (1024*1024)).toFixed(1) + ' MB';
-        
-        const today = new Date().toDateString();
-        const todayCount = images.filter(i => i.createdAt?.toDateString() === today).length;
-        document.getElementById('stat-today').textContent = todayCount;
-      }
-      
-      function renderGallery() {
-        const grid = document.getElementById('galleryGrid');
-        
-        if (images.length === 0) {
-          renderEmptyState();
+        if (albums.length === 0) {
+          renderEmptyAlbums();
           return;
         }
         
-        grid.innerHTML = images.map((img, index) => `
-          <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-            <div class="gallery-item" data-id="${img.id}" onclick="previewImage(${index})">
-              <img src="${img.thumbnailUrl || img.url}" alt="${img.alt || img.title || 'Gallery image'}"
-                   loading="lazy"
-                   onerror="this.src='https://via.placeholder.com/300x300/e9ecef/6c757d?text=No+Image'">
-              ${img.category ? `<span class="category-badge badge bg-primary">${img.category}</span>` : ''}
-              <div class="overlay">
-                <span class="text-white small">${img.title || 'Untitled'}</span>
+        grid.innerHTML = albums.map(album => `
+          <div class="col-sm-6 col-md-4 col-lg-3">
+            <div class="card album-card h-100" onclick="openAlbum(${album.id})">
+              <div class="position-relative">
+                <img src="${album.coverImageUrl || 'https://via.placeholder.com/300x180/667eea/ffffff?text=' + encodeURIComponent(album.name)}" 
+                     class="card-img-top album-cover" 
+                     alt="${album.name}"
+                     onerror="this.src='https://via.placeholder.com/300x180/667eea/ffffff?text=Album'">
+                <span class="photo-count-badge">
+                  <i class="bi bi-image me-1"></i>${album.photoCount || 0}
+                </span>
+                ${!album.isActive ? '<span class="badge bg-warning position-absolute top-0 start-0 m-2">Inactive</span>' : ''}
               </div>
-              <div class="actions">
-                <input type="checkbox" class="form-check-input image-select" 
-                       data-id="${img.id}" onclick="event.stopPropagation(); toggleSelect('${img.id}')">
-                <button class="btn btn-sm btn-light ms-1" onclick="event.stopPropagation(); editImage('${img.id}')">
+              <div class="card-body">
+                <h6 class="card-title mb-1">${album.name}</h6>
+                ${album.nameKannada ? `<small class="text-muted">${album.nameKannada}</small>` : ''}
+                <p class="card-text small text-muted mt-1 mb-0">${album.description || 'No description'}</p>
+              </div>
+              <div class="card-footer bg-transparent d-flex justify-content-between">
+                <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); editAlbum(${album.id})">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-danger ms-1" onclick="event.stopPropagation(); deleteImage('${img.id}')">
+                <button class="btn btn-sm btn-outline-danger" onclick="event.stopPropagation(); deleteAlbum(${album.id}, '${album.name}')">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -499,42 +486,319 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
         `).join('');
       }
       
-      function renderEmptyState() {
-        document.getElementById('galleryGrid').innerHTML = `
+      function renderEmptyAlbums() {
+        document.getElementById('contentGrid').innerHTML = `
           <div class="col-12 text-center py-5">
-            <i class="bi bi-images fs-1 text-muted"></i>
-            <p class="text-muted mt-2">No images in gallery</p>
-            <p class="small text-muted">Upload your first image using the drop zone above</p>
+            <i class="bi bi-folder2-open fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No albums found</p>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAlbumModal">
+              <i class="bi bi-folder-plus me-1"></i>Create First Album
+            </button>
           </div>
         `;
       }
       
-      // Upload handling
+      // ===== ALBUM CRUD =====
+      function openCreateAlbumModal() {
+        document.getElementById('editAlbumId').value = '';
+        document.getElementById('albumForm').reset();
+        document.getElementById('albumActive').checked = true;
+        document.getElementById('albumModalTitle').innerHTML = '<i class="bi bi-folder-plus me-2"></i>Create Album';
+        document.getElementById('saveAlbumBtn').innerHTML = '<i class="bi bi-folder-plus me-1"></i>Create';
+      }
+      
+      async function editAlbum(id) {
+        const album = albums.find(a => a.id === id);
+        if (!album) return;
+        
+        document.getElementById('editAlbumId').value = album.id;
+        document.getElementById('albumName').value = album.name || '';
+        document.getElementById('albumNameKannada').value = album.nameKannada || '';
+        document.getElementById('albumDesc').value = album.description || '';
+        document.getElementById('albumCoverUrl').value = album.coverImageUrl || '';
+        document.getElementById('albumOrder').value = album.displayOrder || 0;
+        document.getElementById('albumActive').checked = album.isActive !== false;
+        
+        document.getElementById('albumModalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i>Edit Album';
+        document.getElementById('saveAlbumBtn').innerHTML = '<i class="bi bi-save me-1"></i>Save';
+        
+        new bootstrap.Modal(document.getElementById('createAlbumModal')).show();
+      }
+      
+      async function saveAlbum() {
+        const id = document.getElementById('editAlbumId').value;
+        const name = document.getElementById('albumName').value.trim();
+        
+        if (!name) {
+          showToast('Album name is required', 'warning');
+          return;
+        }
+        
+        const albumData = {
+          name: name,
+          nameKannada: document.getElementById('albumNameKannada').value.trim() || null,
+          description: document.getElementById('albumDesc').value.trim() || null,
+          coverImageUrl: document.getElementById('albumCoverUrl').value.trim() || null,
+          displayOrder: parseInt(document.getElementById('albumOrder').value) || 0,
+          isActive: document.getElementById('albumActive').checked
+        };
+        
+        try {
+          const url = id 
+            ? `${API_BASE_URL}/api/admin/gallery/albums/${id}`
+            : `${API_BASE_URL}/api/admin/gallery/albums`;
+          
+          const response = await fetch(url, {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(albumData)
+          });
+          
+          if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createAlbumModal')).hide();
+            showToast(id ? 'Album updated' : 'Album created', 'success');
+            loadAlbums();
+          } else {
+            throw new Error('Failed to save album');
+          }
+        } catch (error) {
+          console.error('Error saving album:', error);
+          showToast('Error saving album', 'danger');
+        }
+      }
+      
+      function deleteAlbum(id, name) {
+        document.getElementById('deleteId').value = id;
+        document.getElementById('deleteType').value = 'album';
+        document.getElementById('deleteMessage').textContent = `Are you sure you want to delete the album "${name}"? This will also delete all photos in this album.`;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+      }
+      
+      // ===== PHOTOS VIEW =====
+      async function openAlbum(albumId) {
+        currentAlbumId = albumId;
+        currentAlbum = albums.find(a => a.id === albumId);
+        currentPage = 0;
+        
+        // Update UI
+        document.getElementById('backToAlbums').classList.remove('d-none');
+        document.getElementById('uploadSection').classList.remove('d-none');
+        document.getElementById('albumActions').classList.add('d-none');
+        document.getElementById('photoActions').classList.remove('d-none');
+        document.getElementById('page-title').innerHTML = `<i class="bi bi-folder2-open me-2"></i>${currentAlbum?.name || 'Album'}`;
+        document.getElementById('viewInfo').textContent = `Photos in ${currentAlbum?.name || 'Album'}`;
+        
+        await loadPhotos();
+      }
+      
+      async function loadPhotos() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/gallery/albums/${currentAlbumId}/photos?page=${currentPage}&size=${PAGE_SIZE}`);
+          const data = await response.json();
+          
+          if (data.success && data.data) {
+            photos = data.data.content || [];
+            totalPages = data.data.totalPages || 0;
+            renderPhotos();
+            renderPagination();
+          }
+        } catch (error) {
+          console.error('Error loading photos:', error);
+          showToast('Error loading photos', 'danger');
+          renderEmptyPhotos();
+        }
+      }
+      
+      function renderPhotos() {
+        const grid = document.getElementById('contentGrid');
+        
+        if (photos.length === 0) {
+          renderEmptyPhotos();
+          return;
+        }
+        
+        grid.innerHTML = photos.map((photo, index) => `
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="gallery-item" onclick="previewPhoto(${index})">
+              <img src="${photo.thumbnailUrl || photo.imageUrl}" 
+                   alt="${photo.caption || 'Photo'}"
+                   loading="lazy"
+                   onerror="this.src='https://via.placeholder.com/300x300/e9ecef/6c757d?text=No+Image'">
+              ${!photo.isActive ? '<span class="badge bg-warning position-absolute top-0 start-0 m-1">Inactive</span>' : ''}
+              <div class="overlay">
+                <span class="text-white small">${photo.caption || 'Untitled'}</span>
+              </div>
+              <div class="actions">
+                <input type="checkbox" class="form-check-input photo-select" 
+                       data-id="${photo.id}" onclick="event.stopPropagation(); togglePhotoSelect(${photo.id})">
+                <button class="btn btn-sm btn-light ms-1" onclick="event.stopPropagation(); editPhoto(${photo.id})">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger ms-1" onclick="event.stopPropagation(); deletePhoto(${photo.id})">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      function renderEmptyPhotos() {
+        document.getElementById('contentGrid').innerHTML = `
+          <div class="col-12 text-center py-5">
+            <i class="bi bi-images fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No photos in this album</p>
+            <p class="small text-muted">Upload photos using the drop zone above</p>
+          </div>
+        `;
+      }
+      
+      function showAlbumsView() {
+        currentAlbumId = null;
+        currentAlbum = null;
+        currentPage = 0;
+        photos = [];
+        selectedPhotos.clear();
+        
+        // Reset UI
+        document.getElementById('backToAlbums').classList.add('d-none');
+        document.getElementById('uploadSection').classList.add('d-none');
+        document.getElementById('albumActions').classList.remove('d-none');
+        document.getElementById('photoActions').classList.add('d-none');
+        document.getElementById('page-title').innerHTML = '<i class="bi bi-images me-2"></i>Gallery Management';
+        document.getElementById('viewInfo').textContent = 'Albums';
+        
+        loadAlbums();
+      }
+      
+      // ===== PHOTO CRUD =====
+      async function editPhoto(id) {
+        const photo = photos.find(p => p.id === id);
+        if (!photo) return;
+        
+        document.getElementById('editPhotoId').value = photo.id;
+        document.getElementById('editPhotoPreview').src = photo.imageUrl;
+        document.getElementById('editPhotoCaption').value = photo.caption || '';
+        document.getElementById('editPhotoCaptionKannada').value = photo.captionKannada || '';
+        document.getElementById('editPhotoOrder').value = photo.displayOrder || 0;
+        document.getElementById('editPhotoActive').checked = photo.isActive !== false;
+        
+        new bootstrap.Modal(document.getElementById('editPhotoModal')).show();
+      }
+      
+      async function savePhotoDetails() {
+        const id = document.getElementById('editPhotoId').value;
+        
+        const photoData = {
+          caption: document.getElementById('editPhotoCaption').value.trim() || null,
+          captionKannada: document.getElementById('editPhotoCaptionKannada').value.trim() || null,
+          displayOrder: parseInt(document.getElementById('editPhotoOrder').value) || 0,
+          isActive: document.getElementById('editPhotoActive').checked
+        };
+        
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/admin/gallery/photos/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(photoData)
+          });
+          
+          if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editPhotoModal')).hide();
+            showToast('Photo updated', 'success');
+            loadPhotos();
+          } else {
+            throw new Error('Failed to update photo');
+          }
+        } catch (error) {
+          console.error('Error updating photo:', error);
+          showToast('Error updating photo', 'danger');
+        }
+      }
+      
+      function deletePhoto(id) {
+        document.getElementById('deleteId').value = id;
+        document.getElementById('deleteType').value = 'photo';
+        document.getElementById('deleteMessage').textContent = 'Are you sure you want to delete this photo?';
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+      }
+      
+      async function confirmDelete() {
+        const id = document.getElementById('deleteId').value;
+        const type = document.getElementById('deleteType').value;
+        
+        try {
+          const url = type === 'album' 
+            ? `${API_BASE_URL}/api/admin/gallery/albums/${id}`
+            : `${API_BASE_URL}/api/admin/gallery/photos/${id}`;
+          
+          const response = await fetch(url, { method: 'DELETE' });
+          
+          if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+            showToast(`${type === 'album' ? 'Album' : 'Photo'} deleted`, 'success');
+            
+            if (type === 'album') {
+              loadAlbums();
+            } else {
+              loadPhotos();
+            }
+          } else {
+            throw new Error('Failed to delete');
+          }
+        } catch (error) {
+          console.error('Error deleting:', error);
+          showToast('Error deleting', 'danger');
+        }
+      }
+      
+      function togglePhotoSelect(id) {
+        if (selectedPhotos.has(id)) {
+          selectedPhotos.delete(id);
+        } else {
+          selectedPhotos.add(id);
+        }
+        
+        const btn = document.getElementById('btnDeleteSelected');
+        if (selectedPhotos.size > 0) {
+          btn.classList.remove('d-none');
+          btn.textContent = `Delete Selected (${selectedPhotos.size})`;
+        } else {
+          btn.classList.add('d-none');
+        }
+      }
+      
+      // ===== UPLOAD =====
       const uploadZone = document.getElementById('uploadZone');
       const fileInput = document.getElementById('fileInput');
       
-      uploadZone.addEventListener('click', () => fileInput.click());
+      uploadZone?.addEventListener('click', () => fileInput?.click());
       
-      uploadZone.addEventListener('dragover', (e) => {
+      uploadZone?.addEventListener('dragover', (e) => {
         e.preventDefault();
         uploadZone.classList.add('dragover');
       });
       
-      uploadZone.addEventListener('dragleave', () => {
+      uploadZone?.addEventListener('dragleave', () => {
         uploadZone.classList.remove('dragover');
       });
       
-      uploadZone.addEventListener('drop', (e) => {
+      uploadZone?.addEventListener('drop', (e) => {
         e.preventDefault();
         uploadZone.classList.remove('dragover');
         handleFiles(e.dataTransfer.files);
       });
       
-      fileInput.addEventListener('change', (e) => {
+      fileInput?.addEventListener('change', (e) => {
         handleFiles(e.target.files);
       });
       
       async function handleFiles(files) {
+        if (!currentAlbumId) {
+          showToast('Please open an album first to upload photos', 'warning');
+          return;
+        }
+        
         const validFiles = Array.from(files).filter(f => {
           const valid = f.type.startsWith('image/') && f.size <= 5 * 1024 * 1024;
           if (!valid) console.warn('Skipping invalid file:', f.name);
@@ -542,7 +806,7 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
         });
         
         if (validFiles.length === 0) {
-          alert('No valid files. Please upload images under 5MB.');
+          showToast('No valid files. Please upload images under 5MB.', 'warning');
           return;
         }
         
@@ -552,196 +816,172 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
         
         progressContainer.classList.remove('d-none');
         
+        let successCount = 0;
         for (let i = 0; i < validFiles.length; i++) {
           const file = validFiles[i];
           statusText.textContent = `Uploading ${i + 1}/${validFiles.length}: ${file.name}`;
           
+          const progress = ((i + 1) / validFiles.length) * 100;
+          progressBar.style.width = `${progress}%`;
+          progressBar.textContent = `${Math.round(progress)}%`;
+          
           try {
-            await uploadFile(file, (progress) => {
-              const total = ((i + progress) / validFiles.length) * 100;
-              progressBar.style.width = `${total}%`;
-              progressBar.textContent = `${Math.round(total)}%`;
-            });
+            await uploadPhoto(file);
+            successCount++;
           } catch (error) {
             console.error('Upload failed:', file.name, error);
           }
         }
         
-        statusText.textContent = 'Upload complete!';
+        statusText.textContent = `Upload complete! ${successCount}/${validFiles.length} photos uploaded.`;
         setTimeout(() => {
           progressContainer.classList.add('d-none');
           progressBar.style.width = '0%';
         }, 2000);
         
-        fetchImages(true);
+        loadPhotos();
+        loadAlbums(); // Refresh album photo count
       }
       
-      async function uploadFile(file, onProgress) {
-        const filename = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const storageRef = ref(storage, `gallery/${filename}`);
+      async function uploadPhoto(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('caption', file.name.replace(/\.[^.]+$/, ''));
         
-        return new Promise((resolve, reject) => {
-          const uploadTask = uploadBytesResumable(storageRef, file);
-          
-          uploadTask.on('state_changed',
-            (snapshot) => {
-              const progress = snapshot.bytesTransferred / snapshot.totalBytes;
-              onProgress(progress);
-            },
-            reject,
-            async () => {
-              const url = await getDownloadURL(uploadTask.snapshot.ref);
-              
-              await addDoc(collection(db, 'gallery'), {
-                url,
-                filename,
-                title: file.name.replace(/\.[^.]+$/, ''),
-                size: file.size,
-                type: file.type,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
-              });
-              
-              resolve(url);
-            }
-          );
+        const response = await fetch(`${API_BASE_URL}/api/admin/gallery/albums/${currentAlbumId}/photos`, {
+          method: 'POST',
+          body: formData
         });
+        
+        if (!response.ok) {
+          throw new Error('Upload failed');
+        }
+        
+        return response.json();
       }
       
-      // Preview
-      window.previewImage = function(index) {
+      // ===== PREVIEW =====
+      function previewPhoto(index) {
         currentPreviewIndex = index;
-        const img = images[index];
+        const photo = photos[index];
         
-        document.getElementById('previewTitle').textContent = img.title || 'Untitled';
-        document.getElementById('previewImage').src = img.url;
-        document.getElementById('previewMeta').textContent = 
-          `${img.category || 'Uncategorized'} • ${formatDate(img.createdAt)}`;
+        document.getElementById('previewTitle').textContent = photo.caption || 'Untitled';
+        document.getElementById('previewImage').src = photo.imageUrl;
+        document.getElementById('previewMeta').textContent = photo.captionKannada || '';
         
         new bootstrap.Modal(document.getElementById('imagePreviewModal')).show();
-      };
+      }
       
-      document.getElementById('btnPrevImage').addEventListener('click', () => {
+      function prevImage() {
         if (currentPreviewIndex > 0) {
-          previewImage(currentPreviewIndex - 1);
+          previewPhoto(currentPreviewIndex - 1);
         }
-      });
+      }
       
-      document.getElementById('btnNextImage').addEventListener('click', () => {
-        if (currentPreviewIndex < images.length - 1) {
-          previewImage(currentPreviewIndex + 1);
+      function nextImage() {
+        if (currentPreviewIndex < photos.length - 1) {
+          previewPhoto(currentPreviewIndex + 1);
         }
-      });
+      }
       
-      // Edit
-      window.editImage = function(id) {
-        const img = images.find(i => i.id === id);
-        if (!img) return;
+      // ===== PAGINATION =====
+      function renderPagination() {
+        const container = document.getElementById('paginationContainer');
+        const pagination = document.getElementById('pagination');
         
-        document.getElementById('editImageId').value = id;
-        document.getElementById('editImagePreview').src = img.thumbnailUrl || img.url;
-        document.getElementById('editImageTitle').value = img.title || '';
-        document.getElementById('editImageDesc').value = img.description || '';
-        document.getElementById('editImageCategory').value = img.category || '';
-        document.getElementById('editImageAlt').value = img.alt || '';
-        document.getElementById('editImageFeatured').checked = img.featured || false;
-        
-        new bootstrap.Modal(document.getElementById('editImageModal')).show();
-      };
-      
-      window.saveImageDetails = async function() {
-        const id = document.getElementById('editImageId').value;
-        
-        try {
-          await updateDoc(doc(db, 'gallery', id), {
-            title: document.getElementById('editImageTitle').value.trim(),
-            description: document.getElementById('editImageDesc').value.trim(),
-            category: document.getElementById('editImageCategory').value,
-            alt: document.getElementById('editImageAlt').value.trim(),
-            featured: document.getElementById('editImageFeatured').checked,
-            updatedAt: serverTimestamp()
-          });
-          
-          bootstrap.Modal.getInstance(document.getElementById('editImageModal')).hide();
-          fetchImages(true);
-        } catch (error) {
-          console.error('Error saving:', error);
-          alert('Error saving changes');
-        }
-      };
-      
-      // Delete
-      window.deleteImage = async function(id) {
-        if (!confirm('Delete this image?')) return;
-        
-        try {
-          const img = images.find(i => i.id === id);
-          if (img?.filename) {
-            await deleteObject(ref(storage, `gallery/${img.filename}`));
-          }
-          await deleteDoc(doc(db, 'gallery', id));
-          fetchImages(true);
-        } catch (error) {
-          console.error('Error deleting:', error);
-        }
-      };
-      
-      // Selection
-      window.toggleSelect = function(id) {
-        if (selectedImages.has(id)) {
-          selectedImages.delete(id);
-        } else {
-          selectedImages.add(id);
-        }
-        document.getElementById('btnDeleteSelected').disabled = selectedImages.size === 0;
-      };
-      
-      document.getElementById('btnDeleteSelected').addEventListener('click', async () => {
-        if (!confirm(`Delete ${selectedImages.size} selected images?`)) return;
-        
-        for (const id of selectedImages) {
-          await deleteImage(id);
-        }
-        selectedImages.clear();
-      });
-      
-      // Album
-      window.createAlbum = async function() {
-        const name = document.getElementById('albumName').value.trim();
-        if (!name) {
-          alert('Album name required');
+        if (totalPages <= 1) {
+          container.style.display = 'none';
           return;
         }
         
-        try {
-          await addDoc(collection(db, 'albums'), {
-            name,
-            description: document.getElementById('albumDesc').value.trim(),
-            category: document.getElementById('albumCategory').value,
-            createdAt: serverTimestamp()
-          });
-          
-          bootstrap.Modal.getInstance(document.getElementById('createAlbumModal')).hide();
-          document.getElementById('albumForm').reset();
-          alert('Album created successfully!');
-        } catch (error) {
-          console.error('Error creating album:', error);
+        container.style.display = 'block';
+        
+        let html = '';
+        
+        // Previous
+        html += `<li class="page-item ${currentPage === 0 ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="goToPage(${currentPage - 1})">Previous</a>
+        </li>`;
+        
+        // Page numbers
+        for (let i = 0; i < totalPages; i++) {
+          if (i === 0 || i === totalPages - 1 || (i >= currentPage - 2 && i <= currentPage + 2)) {
+            html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+              <a class="page-link" href="#" onclick="goToPage(${i})">${i + 1}</a>
+            </li>`;
+          } else if (i === currentPage - 3 || i === currentPage + 3) {
+            html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+          }
         }
-      };
-      
-      // Load more
-      document.getElementById('btnLoadMore').addEventListener('click', () => fetchImages(false));
-      
-      // Filter
-      document.getElementById('filterCategory').addEventListener('change', () => fetchImages(true));
-      
-      function formatDate(date) {
-        if (!date) return '-';
-        return new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        
+        // Next
+        html += `<li class="page-item ${currentPage === totalPages - 1 ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="goToPage(${currentPage + 1})">Next</a>
+        </li>`;
+        
+        pagination.innerHTML = html;
       }
       
-      // Init
-      fetchImages(true);
+      function goToPage(page) {
+        if (page < 0 || page >= totalPages) return;
+        currentPage = page;
+        
+        if (currentAlbumId) {
+          loadPhotos();
+        } else {
+          loadAlbums();
+        }
+      }
+      
+      // ===== UTILITIES =====
+      function refreshData() {
+        if (currentAlbumId) {
+          loadPhotos();
+        } else {
+          loadAlbums();
+        }
+        showToast('Data refreshed', 'success');
+      }
+      
+      function showToast(message, type = 'info') {
+        // Create toast container if not exists
+        let container = document.getElementById('toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'toast-container';
+          container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+          container.style.zIndex = '11';
+          document.body.appendChild(container);
+        }
+        
+        const toastId = 'toast-' + Date.now();
+        const toast = document.createElement('div');
+        toast.id = toastId;
+        toast.className = `toast align-items-center text-bg-${type} border-0 show`;
+        toast.innerHTML = `
+          <div class="d-flex">
+            <div class="toast-body">${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        `;
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+          toast.remove();
+        }, 3000);
+      }
+      
+      // ===== INIT =====
+      document.addEventListener('DOMContentLoaded', () => {
+        loadAlbums();
+        
+        // Reset album form when modal opens
+        document.getElementById('createAlbumModal')?.addEventListener('show.bs.modal', (e) => {
+          if (!document.getElementById('editAlbumId').value) {
+            openCreateAlbumModal();
+          }
+        });
+      });
     </script>
   </body>
 </html>
