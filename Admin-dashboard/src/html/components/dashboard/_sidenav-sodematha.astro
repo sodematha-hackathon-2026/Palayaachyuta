@@ -343,6 +343,12 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
                 <p>App Configuration</p>
               </a>
             </li>
+            <li class="nav-item">
+              <a href={htmlPath + "/settings/sections.html"} class:list={["nav-link", page === "sections" && "active"]}>
+                <i class="nav-icon bi bi-toggles"></i>
+                <p>App Sections Control</p>
+              </a>
+            </li>
           </ul>
         </li>
 
@@ -368,12 +374,9 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
     // Show confirmation
     if (confirm('Are you sure you want to logout?')) {
       try {
-        // Import dynamically to avoid SSR issues
-        const { logoutAdmin } = await import('@admin/firebase/auth');
-        await logoutAdmin();
-        
-        // Clear session
+        // Clear session and redirect
         sessionStorage.clear();
+        localStorage.removeItem('adminToken');
         
         // Redirect to login
         window.location.href = './auth/login.html';

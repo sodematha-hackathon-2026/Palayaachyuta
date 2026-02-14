@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,11 +10,13 @@ import {
   useColorScheme,
   Linking,
   RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type { Seva } from '@/types/seva';
 import { sevasList } from '@/data/sevaData';
+import { sevaService } from '@/services';
 
 const SodeLogo = require('../../../assets/logo.png');
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -34,10 +36,51 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
   const isParyaya = route?.params?.isParyaya ?? false;
   
   const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [sevas, setSevas] = useState<Seva[]>([]);
   const [selectedSevas, setSelectedSevas] = useState<string[]>([]);
 
+  // Fetch sevas from Firestore
+  const fetchSevas = useCallback(async () => {
+    try {
+      setLoading(true);
+      const firestoreSevas = await sevaService.getSevaTypes();
+      
+      if (firestoreSevas && firestoreSevas.length > 0) {
+        // Convert Firestore data to Seva type format
+        const convertedSevas: Seva[] = firestoreSevas.map(seva => ({
+          id: seva.id,
+          name: seva.name,
+          nameKannada: seva.nameKannada || seva.name,
+          description: seva.description || '',
+          price: seva.amount || seva.price || 0,
+          category: seva.category as 'daily' | 'special' | 'festival',
+          duration: seva.duration,
+          imageUrl: seva.imageUrl,
+          isActive: seva.isActive !== false,
+          isParyayaOnly: seva.isParyayaOnly || false,
+          sortOrder: seva.order || 0,
+        }));
+        setSevas(convertedSevas);
+      } else {
+        // Fall back to mock data
+        setSevas(sevasList);
+      }
+    } catch (error) {
+      console.error('Error fetching sevas:', error);
+      // Use mock data on error
+      setSevas(sevasList);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSevas();
+  }, [fetchSevas]);
+
   // Filter sevas based on type (Paryaya or regular)
-  const availableSevas = sevasList.filter(seva => {
+  const availableSevas = sevas.filter(seva => {
     if (isParyaya) {
       return seva.isParyayaOnly && seva.isActive;
     }
@@ -49,12 +92,11 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
   const specialSevas = availableSevas.filter(s => s.category === 'special');
   const festivalSevas = availableSevas.filter(s => s.category === 'festival');
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 1500);
-  }, []);
+    await fetchSevas();
+    setRefreshing(false);
+  }, [fetchSevas]);
 
   const toggleSevaSelection = (sevaId: string) => {
     setSelectedSevas(prev => {
@@ -168,6 +210,12 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
     <SafeAreaView style={styles.container} edges={['top']}>
       {renderHeader()}
       
+      {loading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#D4AF37" />
+          <Text style={styles.loadingText}>Loading sevas...</Text>
+        </View>
+      ) : (
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -247,6 +295,7 @@ const SevasScreen = ({ route, navigation }: SevasScreenProps) => {
           </View>
         </View>
       </ScrollView>
+      )}
 
       {/* Footer */}
       <View style={styles.footer}>
@@ -575,6 +624,17 @@ const styles = StyleSheet.create({
   },
   emptyFooterText: {
     fontSize: 15,
+    color: '#8B7355',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
     color: '#8B7355',
   },
 });

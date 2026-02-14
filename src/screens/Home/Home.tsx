@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { ScrollView, StatusBar, StyleSheet, Text, View, TouchableOpacity, Dimensions, RefreshControl } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -8,6 +8,8 @@ const { width } = Dimensions.get('window');
 import { DarshanTimingsCard, FlashCarousel, MathaHeader, NewsTilesGrid, SocialMediaBar } from '@/components/organisms';
 import { mockDarshanTimings, mockFlashUpdates, mockNewsArticles, mockSocialMediaLinks } from '@/data/mockData';
 import { AppHeader } from '@/components/molecules/AppHeader';
+import { newsService } from '@/services';
+import { useAppSections } from '@/hooks';
 
 // Quick Action Item Component with better aesthetics
 const QuickActionItem = ({ 
@@ -50,6 +52,70 @@ const QuickActionItem = ({
 
 export const Home = () => {
   const navigation = useNavigation<any>();
+  const { isSectionEnabled, refresh: refreshSections } = useAppSections();
+  const [newsArticles, setNewsArticles] = useState<any[]>(mockNewsArticles);
+  const [flashUpdates, setFlashUpdates] = useState<any[]>(mockFlashUpdates);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Fetch real news from Firebase
+  useEffect(() => {
+    const unsubscribe = newsService.subscribeToNews((news) => {
+      if (news.length > 0) {
+        // Convert to display format
+        const articles = news.slice(0, 5).map(item => ({
+          id: item.id,
+          title: item.title,
+          summary: item.summary || item.content.substring(0, 150),
+          description: item.summary || item.content.substring(0, 150),
+          imageUrl: item.imageUrl || 'https://picsum.photos/800/600',
+          image: item.imageUrl || 'https://picsum.photos/800/600',
+          category: item.category,
+          createdAt: item.publishedAt,
+          date: item.publishedAt,
+        }));
+        setNewsArticles(articles);
+
+        // Use high priority items as flash updates
+        const updates = news
+          .filter(n => n.priority === 'high')
+          .slice(0, 3)
+          .map(item => ({
+            id: item.id,
+            title: item.title,
+            subtitle: item.summary || item.content.substring(0, 100),
+            message: item.summary || item.content.substring(0, 100),
+            type: item.category,
+            createdAt: item.publishedAt,
+          }));
+        if (updates.length > 0) {
+          setFlashUpdates(updates);
+        }
+      }
+    }, 10);
+
+    return () => unsubscribe();
+  }, []);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await refreshSections();
+    const news = await newsService.getPublishedNews(10);
+    if (news.length > 0) {
+      const articles = news.slice(0, 5).map(item => ({
+        id: item.id,
+        title: item.title,
+        summary: item.summary || item.content.substring(0, 150),
+        description: item.summary || item.content.substring(0, 150),
+        imageUrl: item.imageUrl || 'https://picsum.photos/800/600',
+        image: item.imageUrl || 'https://picsum.photos/800/600',
+        category: item.category,
+        createdAt: item.publishedAt,
+        date: item.publishedAt,
+      }));
+      setNewsArticles(articles);
+    }
+    setRefreshing(false);
+  };
 
   const handleArticlePress = (article: any) => {
     navigation.navigate('NewsDetail', { article });
@@ -60,12 +126,17 @@ export const Home = () => {
     navigation.navigate('NewsList');
   };
 
-  const quickActions = [
-    { icon: 'hand-heart', label: 'Sevas', route: 'Sevas', color: '#D4AF37' },
-    { icon: 'bed-outline', label: 'Room Booking', route: 'RoomBooking', color: '#8B7355' },
-    { icon: 'image-multiple', label: 'Gallery', route: 'Gallery', color: '#4A3728' },
-    { icon: 'head-question-outline', label: 'Youth Quiz', route: 'YouthQuiz', color: '#C4A35A' },
+  // Filter quick actions based on section visibility
+  const allQuickActions = [
+    { icon: 'hand-heart', label: 'Sevas', route: 'Sevas', color: '#D4AF37', section: 'sevas' },
+    { icon: 'bed-outline', label: 'Room Booking', route: 'RoomBooking', color: '#8B7355', section: 'sevas' },
+    { icon: 'image-multiple', label: 'Gallery', route: 'Gallery', color: '#4A3728', section: 'gallery' },
+    { icon: 'map-marker-path', label: 'How to Reach', route: 'TravelRoutes', color: '#27AE60', section: 'branches' },
   ];
+
+  const quickActions = allQuickActions.filter(action => 
+    isSectionEnabled(action.section as any)
+  );
 
   return (
     <View style={styles.container}>
@@ -78,16 +149,26 @@ export const Home = () => {
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#D4AF37"
+            colors={['#D4AF37']}
+          />
+        }
       >
         {/* Header with Logo and Swamiji photos */}
         <MathaHeader />
         
         {/* Flash Updates Carousel */}
-        <FlashCarousel 
-          updates={mockFlashUpdates} 
-          onUpdatePress={handleUpdatePress}
-          autoScrollInterval={5000}
-        />
+        {isSectionEnabled('news') && (
+          <FlashCarousel 
+            updates={flashUpdates} 
+            onUpdatePress={handleUpdatePress}
+            autoScrollInterval={5000}
+          />
+        )}
 
         {/* Quick Actions Grid */}
         <View style={styles.quickActionsSection}>
@@ -108,11 +189,13 @@ export const Home = () => {
         </View>
         
         {/* Top 5 News Articles */}
-        <NewsTilesGrid 
-          articles={mockNewsArticles} 
-          onArticlePress={handleArticlePress}
-          onViewAllPress={() => navigation.navigate('NewsList')}
-        />
+        {isSectionEnabled('news') && (
+          <NewsTilesGrid 
+            articles={newsArticles} 
+            onArticlePress={handleArticlePress}
+            onViewAllPress={() => navigation.navigate('NewsList')}
+          />
+        )}
         
         {/* Darshan Timings */}
         <DarshanTimingsCard timings={mockDarshanTimings} />

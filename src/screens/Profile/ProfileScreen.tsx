@@ -459,6 +459,51 @@ export const ProfileScreen: React.FC = () => {
           </View>
         </Animated.View>
 
+        {/* Sadhana Section */}
+        <Animated.View entering={FadeInDown.duration(400).delay(250)} style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionTitleRow}>
+              <View style={styles.sectionIconBg}>
+                <Icon name="meditation" size={18} color="#D4AF37" />
+              </View>
+              <View>
+                <Text style={styles.sectionTitle}>Sadhana</Text>
+                <Text style={styles.sectionSubtitle}>ಸಾಧನಾ</Text>
+              </View>
+            </View>
+          </View>
+          
+          <View style={styles.sadhanaGrid}>
+            <Pressable 
+              style={styles.sadhanaCard}
+              onPress={() => navigation.navigate('JapaCounter')}
+            >
+              <View style={styles.sadhanaIconBg}>
+                <Icon name="counter" size={28} color="#D4AF37" />
+              </View>
+              <View style={styles.sadhanaContent}>
+                <Text style={styles.sadhanaTitle}>Japa Counter</Text>
+                <Text style={styles.sadhanaHint}>ಜಪ ಗಣಕ</Text>
+              </View>
+              <Icon name="chevron-right" size={22} color="#8B7355" />
+            </Pressable>
+            
+            <Pressable 
+              style={styles.sadhanaCard}
+              onPress={() => navigation.navigate('YatraPhotos')}
+            >
+              <View style={styles.sadhanaIconBg}>
+                <Icon name="image-multiple" size={28} color="#4A3728" />
+              </View>
+              <View style={styles.sadhanaContent}>
+                <Text style={styles.sadhanaTitle}>My Yatra Photos</Text>
+                <Text style={styles.sadhanaHint}>ನನ್ನ ಯಾತ್ರಾ ಚಿತ್ರಗಳು</Text>
+              </View>
+              <Icon name="chevron-right" size={22} color="#8B7355" />
+            </Pressable>
+          </View>
+        </Animated.View>
+
         {/* Notification Preferences */}
         <Animated.View entering={FadeInDown.duration(400).delay(300)} style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -872,6 +917,42 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: '#4A3728',
+  },
+  
+  // Sadhana Section
+  sadhanaGrid: {
+    gap: 12,
+  },
+  sadhanaCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FAFAF8',
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#F0E6D3',
+  },
+  sadhanaIconBg: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: '#FFF5E0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+  sadhanaContent: {
+    flex: 1,
+  },
+  sadhanaTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#4A3728',
+    marginBottom: 3,
+  },
+  sadhanaHint: {
+    fontSize: 12,
+    color: '#8B7355',
   },
   
   // Notification List

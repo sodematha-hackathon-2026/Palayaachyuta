@@ -1,0 +1,397 @@
+---
+/**
+ * Sode Matha Admin Dashboard - Main Index
+ * Customized dashboard for temple administration
+ */
+import Head from "@components/_head.astro"
+import Footer from "@components/dashboard/_footer.astro"
+import Topbar from "@components/dashboard/_topbar-sodematha.astro"
+import Sidenav from "@components/dashboard/_sidenav-sodematha.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "Sode Matha Admin | Dashboard"
+const path = "../../../dist"
+const mainPage = "dashboard"
+const page = "index";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+    <style>
+      .stat-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      }
+      .quick-link {
+        transition: all 0.2s;
+        border: 1px solid #e9ecef;
+      }
+      .quick-link:hover {
+        background: #f8f9fa;
+        border-color: #007bff;
+      }
+      .welcome-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        color: white;
+      }
+      .activity-item {
+        border-left: 3px solid transparent;
+        transition: all 0.2s;
+      }
+      .activity-item:hover {
+        background: #f8f9fa;
+        border-left-color: #007bff;
+      }
+    </style>
+  </head>
+  
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <Topbar path={path} />
+      <Sidenav path={path} mainPage={mainPage} page={page} />
+      
+      <main class="app-main">
+        <div class="app-content-header">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0">
+                  <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="app-content">
+          <div class="container-fluid">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner p-4 mb-4">
+              <div class="row align-items-center">
+                <div class="col-md-8">
+                  <h2 class="mb-2">🙏 Welcome to Sode Matha Admin</h2>
+                  <p class="mb-0 opacity-75">
+                    Manage your temple's digital presence, sevas, news, gallery and more.
+                  </p>
+                </div>
+                <div class="col-md-4 text-end d-none d-md-block">
+                  <img src="https://via.placeholder.com/120x120/ffffff/667eea?text=OM" 
+                       alt="Sode Matha" class="rounded-circle" style="opacity: 0.8;">
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row mb-4">
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-primary stat-card">
+                  <div class="inner">
+                    <h3 id="stat-news">--</h3>
+                    <p>News Articles</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-newspaper"></i></div>
+                  <a href="./media/news.html" class="small-box-footer">
+                    Manage News <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-success stat-card">
+                  <div class="inner">
+                    <h3 id="stat-sevas">--</h3>
+                    <p>Active Sevas</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-flower1"></i></div>
+                  <a href="./sevas/manage.html" class="small-box-footer">
+                    Manage Sevas <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-warning stat-card">
+                  <div class="inner">
+                    <h3 id="stat-bookings">--</h3>
+                    <p>Pending Bookings</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-calendar-check"></i></div>
+                  <a href="./sevas/manage.html" class="small-box-footer">
+                    View Bookings <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-info stat-card">
+                  <div class="inner">
+                    <h3 id="stat-gallery">--</h3>
+                    <p>Gallery Images</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-images"></i></div>
+                  <a href="./media/gallery.html" class="small-box-footer">
+                    Manage Gallery <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions & Recent Activity -->
+            <div class="row">
+              <!-- Quick Actions -->
+              <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                  <div class="card-header">
+                    <h5 class="card-title mb-0">
+                      <i class="bi bi-lightning me-2"></i>Quick Actions
+                    </h5>
+                  </div>
+                  <div class="card-body">
+                    <div class="row g-3">
+                      <div class="col-6">
+                        <a href="./media/news.html" class="quick-link d-block p-3 rounded text-decoration-none text-dark">
+                          <i class="bi bi-plus-circle text-primary fs-4 d-block mb-2"></i>
+                          <strong>Add News</strong>
+                          <small class="d-block text-muted">Create announcement</small>
+                        </a>
+                      </div>
+                      <div class="col-6">
+                        <a href="./sevas/manage.html" class="quick-link d-block p-3 rounded text-decoration-none text-dark">
+                          <i class="bi bi-flower1 text-success fs-4 d-block mb-2"></i>
+                          <strong>Add Seva</strong>
+                          <small class="d-block text-muted">New seva type</small>
+                        </a>
+                      </div>
+                      <div class="col-6">
+                        <a href="./media/gallery.html" class="quick-link d-block p-3 rounded text-decoration-none text-dark">
+                          <i class="bi bi-cloud-upload text-info fs-4 d-block mb-2"></i>
+                          <strong>Upload Photos</strong>
+                          <small class="d-block text-muted">Add to gallery</small>
+                        </a>
+                      </div>
+                      <div class="col-6">
+                        <a href="./settings/sections.html" class="quick-link d-block p-3 rounded text-decoration-none text-dark">
+                          <i class="bi bi-toggles text-warning fs-4 d-block mb-2"></i>
+                          <strong>App Sections</strong>
+                          <small class="d-block text-muted">Toggle features</small>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Activity -->
+              <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                      <i class="bi bi-clock-history me-2"></i>Recent Activity
+                    </h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="loadActivity()">
+                      <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="list-group list-group-flush" id="activityList">
+                      <div class="text-center py-4">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                        <p class="text-muted small mt-2 mb-0">Loading activity...</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- App Sections Status -->
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                  <i class="bi bi-grid me-2"></i>App Sections Status
+                </h5>
+                <a href="./settings/sections.html" class="btn btn-sm btn-outline-primary">Manage</a>
+              </div>
+              <div class="card-body">
+                <div class="row g-2" id="sectionsStatus">
+                  <div class="col-12 text-center py-3">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <Footer />
+      </main>
+    </div>
+
+    <Scripts path={path} />
+    
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+      import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+      
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyD-placeholder",
+        authDomain: "sode-vadiraja-matha.firebaseapp.com",
+        projectId: "sode-vadiraja-matha",
+        storageBucket: "sode-vadiraja-matha.appspot.com",
+        messagingSenderId: "123456789012",
+        appId: "1:123456789012:web:abcdef123456"
+      };
+      
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      
+      // Load statistics
+      async function loadStats() {
+        try {
+          // News count
+          const newsSnap = await getDocs(collection(db, 'news'));
+          document.getElementById('stat-news').textContent = newsSnap.size;
+          
+          // Sevas count
+          const sevasSnap = await getDocs(query(collection(db, 'sevaTypes'), where('isActive', '==', true)));
+          document.getElementById('stat-sevas').textContent = sevasSnap.size;
+          
+          // Pending bookings
+          const bookingsSnap = await getDocs(query(collection(db, 'sevaBookings'), where('status', '==', 'pending')));
+          document.getElementById('stat-bookings').textContent = bookingsSnap.size;
+          
+          // Gallery count
+          const gallerySnap = await getDocs(collection(db, 'gallery'));
+          document.getElementById('stat-gallery').textContent = gallerySnap.size;
+        } catch (error) {
+          console.error('Error loading stats:', error);
+          // Set defaults
+          document.getElementById('stat-news').textContent = '0';
+          document.getElementById('stat-sevas').textContent = '0';
+          document.getElementById('stat-bookings').textContent = '0';
+          document.getElementById('stat-gallery').textContent = '0';
+        }
+      }
+      
+      // Load recent activity
+      async function loadActivity() {
+        const activityList = document.getElementById('activityList');
+        
+        try {
+          const activities = [];
+          
+          // Get recent news
+          const newsSnap = await getDocs(query(collection(db, 'news'), orderBy('createdAt', 'desc'), limit(3)));
+          newsSnap.forEach(doc => {
+            const data = doc.data();
+            activities.push({
+              icon: 'bi-newspaper',
+              color: 'primary',
+              title: `News: ${data.title?.substring(0, 30) || 'Untitled'}...`,
+              time: data.createdAt?.toDate()
+            });
+          });
+          
+          // Get recent bookings
+          const bookingsSnap = await getDocs(query(collection(db, 'sevaBookings'), orderBy('createdAt', 'desc'), limit(3)));
+          bookingsSnap.forEach(doc => {
+            const data = doc.data();
+            activities.push({
+              icon: 'bi-calendar-check',
+              color: 'success',
+              title: `Booking: ${data.sevaTypeName || 'Seva'}`,
+              time: data.createdAt?.toDate()
+            });
+          });
+          
+          // Sort by time
+          activities.sort((a, b) => (b.time || 0) - (a.time || 0));
+          
+          if (activities.length === 0) {
+            activityList.innerHTML = `
+              <div class="text-center py-4">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">No recent activity</p>
+              </div>
+            `;
+            return;
+          }
+          
+          activityList.innerHTML = activities.slice(0, 5).map(a => `
+            <div class="list-group-item activity-item d-flex align-items-center">
+              <div class="me-3">
+                <span class="badge bg-${a.color} rounded-circle p-2">
+                  <i class="bi ${a.icon}"></i>
+                </span>
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-medium">${a.title}</div>
+                <small class="text-muted">${a.time ? timeAgo(a.time) : 'Just now'}</small>
+              </div>
+            </div>
+          `).join('');
+        } catch (error) {
+          console.error('Error loading activity:', error);
+          activityList.innerHTML = `
+            <div class="text-center py-4">
+              <p class="text-muted mb-0">Unable to load activity</p>
+            </div>
+          `;
+        }
+      }
+      
+      // Load sections status
+      async function loadSectionsStatus() {
+        const container = document.getElementById('sectionsStatus');
+        
+        try {
+          const sectionsSnap = await getDocs(collection(db, 'appSections'));
+          
+          if (sectionsSnap.empty) {
+            container.innerHTML = `<div class="col-12 text-muted">No sections configured</div>`;
+            return;
+          }
+          
+          container.innerHTML = sectionsSnap.docs.map(doc => {
+            const s = doc.data();
+            return `
+              <div class="col-auto">
+                <span class="badge ${s.isEnabled ? 'bg-success' : 'bg-secondary'} rounded-pill px-3 py-2">
+                  <i class="${s.icon || 'bi-grid'} me-1"></i>${s.name}
+                </span>
+              </div>
+            `;
+          }).join('');
+        } catch (error) {
+          console.error('Error loading sections:', error);
+          container.innerHTML = `<div class="col-12 text-muted">Unable to load sections</div>`;
+        }
+      }
+      
+      function timeAgo(date) {
+        const seconds = Math.floor((new Date() - date) / 1000);
+        if (seconds < 60) return 'Just now';
+        if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+        if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+        return `${Math.floor(seconds / 86400)}d ago`;
+      }
+      
+      // Make loadActivity global for refresh button
+      window.loadActivity = loadActivity;
+      
+      // Initialize
+      loadStats();
+      loadActivity();
+      loadSectionsStatus();
+    </script>
+  </body>
+</html>

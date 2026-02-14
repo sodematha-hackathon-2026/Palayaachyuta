@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,36 +8,58 @@ import {
   Image,
   Dimensions,
   RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import type { GalleryAlbum } from '@/types/seva';
-import { galleryAlbums } from '@/data/sevaData';
+import { galleryService, GalleryImage } from '@/services/galleryService';
 
 const CARD_WIDTH = (Dimensions.get('window').width - 48) / 2;
 
 const GalleryScreen = ({ navigation }: any) => {
-  const [albums] = useState<GalleryAlbum[]>(galleryAlbums);
+  const [images, setImages] = useState<GalleryImage[]>([]);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const categories = [
     { id: 'all', name: 'All', icon: 'view-grid' },
     { id: 'festival', name: 'Festivals', icon: 'candelabra' },
-    { id: 'visit', name: 'Visits', icon: 'map-marker' },
-    { id: 'event', name: 'Events', icon: 'calendar' },
+    { id: 'temple', name: 'Temple', icon: 'home-city' },
+    { id: 'guru', name: 'Guru', icon: 'account-star' },
+    { id: 'events', name: 'Events', icon: 'calendar' },
   ];
 
-  const filteredAlbums = selectedCategory === 'all' 
-    ? albums 
-    : albums.filter(album => album.category === selectedCategory);
+  // Fetch images from Firebase with real-time updates
+  useEffect(() => {
+    setLoading(true);
+    const unsubscribe = galleryService.subscribeToImages((fetchedImages) => {
+      if (fetchedImages.length > 0) {
+        setImages(fetchedImages);
+      }
+      setLoading(false);
+    }, 100);
 
-  const onRefresh = useCallback(() => {
+    return () => unsubscribe();
+  }, []);
+
+  // Filter images based on category
+  const filteredImages = selectedCategory === 'all' 
+    ? images 
+    : images.filter(img => img.category === selectedCategory);
+
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    // In real app, fetch from API
-    setTimeout(() => {
+    try {
+      const fetchedImages = await galleryService.getImages(100);
+      if (fetchedImages.length > 0) {
+        setImages(fetchedImages);
+      }
+    } catch (error) {
+      console.error('Error refreshing gallery:', error);
+    } finally {
       setRefreshing(false);
-    }, 1500);
+    }
   }, []);
 
   const formatDate = (date: Date | undefined) => {
@@ -49,33 +71,29 @@ const GalleryScreen = ({ navigation }: any) => {
     });
   };
 
-  const renderAlbumCard = ({ item, index }: { item: GalleryAlbum; index: number }) => (
+  const renderImageCard = ({ item, index }: { item: GalleryImage; index: number }) => (
     <TouchableOpacity
       style={[styles.albumCard, { marginLeft: index % 2 === 0 ? 16 : 8, marginRight: index % 2 === 1 ? 16 : 8 }]}
-      onPress={() => navigation.navigate('AlbumDetail', { album: item })}
+      onPress={() => navigation.navigate('ImageViewer', { images: filteredImages, initialIndex: index })}
       activeOpacity={0.8}
     >
       <View style={styles.imageContainer}>
         <Image
-          source={{ uri: item.coverImage }}
+          source={{ uri: item.url }}
           style={styles.albumImage}
           resizeMode="cover"
         />
-        <View style={styles.mediaCountBadge}>
-          <Icon name="image-multiple" size={14} color="#FFF" />
-          <Text style={styles.mediaCountText}>{item.mediaCount}</Text>
+        <View style={styles.categoryBadge}>
+          <Text style={styles.categoryBadgeText}>{item.category}</Text>
         </View>
       </View>
       <View style={styles.albumInfo}>
         <Text style={styles.albumTitle} numberOfLines={2}>
-          {item.title}
-        </Text>
-        <Text style={styles.albumTitleKannada} numberOfLines={1}>
-          {item.titleKannada}
+          {item.title || 'Gallery Photo'}
         </Text>
         <View style={styles.albumMeta}>
           <Icon name="calendar" size={12} color="#8B7355" />
-          <Text style={styles.albumDate}>{formatDate(item.eventDate)}</Text>
+          <Text style={styles.albumDate}>{formatDate(item.createdAt)}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -123,14 +141,28 @@ const GalleryScreen = ({ navigation }: any) => {
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <Icon name="image-off-outline" size={64} color="#D4AF37" />
-      <Text style={styles.emptyTitle}>No Albums Found</Text>
+      <Text style={styles.emptyTitle}>No Photos Found</Text>
       <Text style={styles.emptySubtitle}>
-        Check back later for new photo albums
+        Check back later for new photos
       </Text>
     </View>
   );
 
-  const ItemSeparator = () => <View style={styles.separator} />;
+  const renderLoadingState = () => (
+    <View style={styles.loadingState}>
+      <ActivityIndicator size="large" color="#D4AF37" />
+      <Text style={styles.loadingText}>Loading gallery...</Text>
+    </View>
+  );
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        {renderHeader()}
+        {renderLoadingState()}
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -138,8 +170,8 @@ const GalleryScreen = ({ navigation }: any) => {
       {renderCategoryFilter()}
       
       <FlatList
-        data={filteredAlbums}
-        renderItem={renderAlbumCard}
+        data={filteredImages}
+        renderItem={renderImageCard}
         keyExtractor={item => item.id}
         numColumns={2}
         contentContainerStyle={styles.listContent}
@@ -153,7 +185,6 @@ const GalleryScreen = ({ navigation }: any) => {
           />
         }
         ListEmptyComponent={renderEmptyState}
-        ItemSeparatorComponent={ItemSeparator}
       />
     </SafeAreaView>
   );
@@ -305,6 +336,31 @@ const styles = StyleSheet.create({
     color: '#8B7355',
     textAlign: 'center',
     marginTop: 8,
+  },
+  loadingState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    fontSize: 14,
+    color: '#8B7355',
+    marginTop: 12,
+  },
+  categoryBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(212, 175, 55, 0.9)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  categoryBadgeText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#FFF',
+    textTransform: 'capitalize',
   },
 });
 

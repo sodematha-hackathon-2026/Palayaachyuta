@@ -25,6 +25,11 @@ declare module '*.jpeg' {
   export default value;
 }
 
+declare module '*.pdf' {
+  const value: number;
+  export default value;
+}
+
 declare module '@/assets/*' {
   const value: number;
   export default value;

@@ -77,7 +77,7 @@ const ReferenceListScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
-      <AppHeader title="ಉಲ್ಲೇಖ" showBackButton />
+      <AppHeader title="References" showBackButton />
       
       {/* Search */}
       <View style={styles.searchContainer}>

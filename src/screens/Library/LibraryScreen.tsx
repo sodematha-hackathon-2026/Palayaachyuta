@@ -164,7 +164,7 @@ const LibraryScreen: React.FC = () => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
       
       {/* Header */}
-      <AppHeader title="ಗ್ರಂಥಾಲಯ" showLanguageToggle={false} />
+      <AppHeader title="Library" />
 
       <ScrollView
         style={styles.scrollView}

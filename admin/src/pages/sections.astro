@@ -1,0 +1,138 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+
+const sections = [
+  { id: 'home', name: 'Home', icon: 'home', description: 'Main dashboard and quick access', isEnabled: true },
+  { id: 'gallery', name: 'Gallery', icon: 'image', description: 'Photo and video gallery', isEnabled: true },
+  { id: 'sevas', name: 'Sevas', icon: 'flame', description: 'Seva booking system', isEnabled: true },
+  { id: 'artifacts', name: 'Artifacts', icon: 'gem', description: 'Temple artifacts and history', isEnabled: true },
+  { id: 'panchanga', name: 'Panchanga', icon: 'calendar', description: 'Daily panchanga and muhurta', isEnabled: true },
+  { id: 'stotras', name: 'Stotras', icon: 'music', description: 'Collection of stotras and prayers', isEnabled: true },
+  { id: 'branches', name: 'Branch Directory', icon: 'map-pin', description: 'Branch locations and contacts', isEnabled: true },
+  { id: 'news', name: 'News', icon: 'newspaper', description: 'News and announcements', isEnabled: true },
+  { id: 'donations', name: 'Donations', icon: 'heart', description: 'Online donation portal', isEnabled: false },
+  { id: 'rooms', name: 'Room Booking', icon: 'bed', description: 'Guest house room booking', isEnabled: true },
+];
+---
+
+<AdminLayout title="App Sections" activePage="sections">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8 animate-fade-in">
+    <div>
+      <h2 class="text-2xl font-display font-bold text-cream-50 mb-2">App Section Control</h2>
+      <p class="text-cream-400">Enable or disable sections in the mobile app</p>
+    </div>
+    <button class="flex items-center gap-2 px-5 py-3 bg-divine-card border border-divine-border text-cream-100 font-medium rounded-xl hover:border-gold-500/30 transition-all duration-300">
+      <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+      Sync to App
+    </button>
+  </div>
+
+  <!-- Info Banner -->
+  <div class="bg-gradient-to-r from-gold-500/10 to-maroon-500/10 border border-gold-500/20 rounded-2xl p-6 mb-8 animate-slide-up">
+    <div class="flex items-start gap-4">
+      <div class="p-3 rounded-xl bg-gold-500/10">
+        <i data-lucide="info" class="w-6 h-6 text-gold-500"></i>
+      </div>
+      <div>
+        <h3 class="font-semibold text-cream-50 mb-1">How Section Control Works</h3>
+        <p class="text-sm text-cream-300">Toggle sections on or off to control what devotees see in the mobile app. Changes are synced in real-time. Disabled sections will be hidden from the app navigation.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sections Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {sections.map((section, index) => (
+      <div 
+        class="section-card group animate-slide-up"
+        style={`animation-delay: ${index * 50}ms;`}
+      >
+        <div class="flex items-center gap-4">
+          <div class:list={[
+            'w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300',
+            section.isEnabled 
+              ? 'bg-gold-500/10 group-hover:bg-gold-500/20' 
+              : 'bg-divine-surface'
+          ]}>
+            <i data-lucide={section.icon} class:list={[
+              'w-6 h-6 transition-colors',
+              section.isEnabled ? 'text-gold-500' : 'text-cream-400'
+            ]}></i>
+          </div>
+          
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <h3 class:list={[
+                'font-semibold transition-colors',
+                section.isEnabled ? 'text-cream-50' : 'text-cream-400'
+              ]}>
+                {section.name}
+              </h3>
+              {!section.isEnabled && (
+                <span class="px-2 py-0.5 text-xs font-medium bg-cream-500/10 text-cream-400 rounded-full">Hidden</span>
+              )}
+            </div>
+            <p class="text-sm text-cream-400">{section.description}</p>
+          </div>
+          
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" checked={section.isEnabled} class="sr-only peer" />
+            <div class="w-14 h-7 bg-divine-surface rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-cream-200 after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-gold-500 peer-checked:to-gold-600 shadow-inner"></div>
+          </label>
+        </div>
+        
+        <!-- Hover Actions -->
+        <div class="flex items-center gap-2 mt-4 pt-4 border-t border-divine-border opacity-0 group-hover:opacity-100 transition-opacity">
+          <button class="flex items-center gap-2 px-3 py-1.5 text-sm text-cream-400 hover:text-gold-400 hover:bg-gold-500/10 rounded-lg transition-all">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            Configure
+          </button>
+          <button class="flex items-center gap-2 px-3 py-1.5 text-sm text-cream-400 hover:text-cream-100 hover:bg-divine-surface rounded-lg transition-all">
+            <i data-lucide="move" class="w-4 h-4"></i>
+            Reorder
+          </button>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Section Order -->
+  <div class="mt-8 bg-divine-card/80 border border-divine-border rounded-2xl p-6 animate-slide-up" style="animation-delay: 500ms;">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-display font-semibold text-cream-50">Section Order</h3>
+      <button class="text-sm text-gold-500 hover:text-gold-400 transition-colors">Reset to default</button>
+    </div>
+    <p class="text-sm text-cream-400 mb-4">Drag and drop to reorder sections in the app navigation</p>
+    
+    <div class="flex flex-wrap gap-2">
+      {sections.filter(s => s.isEnabled).map((section, index) => (
+        <div class="flex items-center gap-2 px-4 py-2 bg-divine-cardHover border border-divine-border rounded-xl cursor-move hover:border-gold-500/30 transition-all">
+          <span class="text-xs text-cream-400">{index + 1}</span>
+          <i data-lucide={section.icon} class="w-4 h-4 text-gold-500"></i>
+          <span class="text-sm font-medium text-cream-100">{section.name}</span>
+          <i data-lucide="grip-vertical" class="w-4 h-4 text-cream-400"></i>
+        </div>
+      ))}
+    </div>
+  </div>
+</AdminLayout>
+
+<style>
+  .section-card {
+    @apply bg-divine-card/80 backdrop-blur-xl border border-divine-border rounded-2xl p-5 transition-all duration-300;
+  }
+  
+  .section-card:hover {
+    @apply border-gold-500/30;
+    transform: translateY(-2px);
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  });
+</script>

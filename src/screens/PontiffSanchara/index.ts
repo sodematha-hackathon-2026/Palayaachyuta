@@ -1,0 +1,1 @@
+export { PontiffSancharaScreen } from './PontiffSancharaScreen';

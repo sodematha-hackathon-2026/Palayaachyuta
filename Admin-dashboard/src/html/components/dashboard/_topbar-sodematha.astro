@@ -248,9 +248,9 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
     
     if (confirm('Are you sure you want to logout?')) {
       try {
-        const { logoutAdmin } = await import('@admin/firebase/auth');
-        await logoutAdmin();
+        // Clear session and redirect
         sessionStorage.clear();
+        localStorage.removeItem('adminToken');
         window.location.href = './auth/login.html';
       } catch (error) {
         console.error('Logout error:', error);
@@ -293,15 +293,10 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
     alertEl.classList.add('d-none');
     
     try {
-      const { changeAdminPassword } = await import('@admin/firebase/auth');
-      await changeAdminPassword(currentPassword, newPassword);
-      
-      alertEl.textContent = 'Password changed successfully!';
-      alertEl.className = 'alert alert-success';
+      // Password change not yet implemented - show message
+      alertEl.textContent = 'Password change functionality will be available soon.';
+      alertEl.className = 'alert alert-info';
       alertEl.classList.remove('d-none');
-      
-      // Reset form
-      document.getElementById('change-password-form').reset();
       
       // Close modal after delay
       setTimeout(() => {

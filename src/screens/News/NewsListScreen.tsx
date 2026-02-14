@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,19 +9,23 @@ import {
   ScrollView,
   TextInput,
   Image,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 import Animated, { FadeIn, FadeInDown, SlideInRight } from 'react-native-reanimated';
+import { newsService, NewsItem as NewsItemType } from '@/services/newsService';
 
+// Extended NewsItem for display
 interface NewsItem {
   id: string;
   title: string;
   description: string;
   image?: string;
   date: Date;
-  category: 'trending' | 'events' | 'spiritual' | 'announcements';
+  category: 'trending' | 'events' | 'spiritual' | 'announcements' | 'announcement' | 'event' | 'news' | 'update';
   isLive?: boolean;
   author: {
     name: string;
@@ -30,6 +34,56 @@ interface NewsItem {
 }
 
 const newsData: NewsItem[] = [
+  {
+    id: '1',
+    title: 'Paryaya Mahotsava Celebrations Begin at Udupi',
+    description: 'Grand celebrations marking the Paryaya Mahotsava at Sri Krishna Matha, Udupi. Devotees from across the country are attending the sacred event with great devotion. Special sevas and cultural programs are scheduled throughout.',
+    image: 'https://picsum.photos/800/600?random=1',
+    date: new Date(),
+    category: 'trending',
+    isLive: true,
+    author: { name: 'Matha Office' },
+  },
+  {
+    id: '2',
+    title: 'Sri Vishwavallabha Tirtha Swamiji Pravachana Series',
+    description: 'A special series of pravachanas on Bhagavad Gita by His Holiness will be held at Sode Matha starting next week.',
+    image: 'https://picsum.photos/800/600?random=2',
+    date: new Date(Date.now() - 3600000),
+    category: 'spiritual',
+    author: { name: 'Spiritual Desk' },
+  },
+  {
+    id: '3',
+    title: 'Maha Shivaratri Special Seva Registrations Open',
+    description: 'Special prayers and abhishekam will be performed throughout the night on the auspicious occasion of Maha Shivaratri.',
+    image: 'https://picsum.photos/800/600?random=3',
+    date: new Date(Date.now() - 7200000),
+    category: 'events',
+    author: { name: 'Events Team' },
+  },
+  {
+    id: '4',
+    title: 'New Branch Inauguration in Bengaluru',
+    description: 'A new branch of Sri Sode Vadiraja Matha will be inaugurated in Bengaluru, expanding the reach of spiritual services.',
+    image: 'https://picsum.photos/800/600?random=4',
+    date: new Date(Date.now() - 86400000),
+    category: 'announcements',
+    author: { name: 'Matha Admin' },
+  },
+  {
+    id: '5',
+    title: 'Vasanthotsava Cultural Programs Announced',
+    description: 'The annual Vasanthotsava celebrations will be held with special sevas and cultural programs. Various competitions for children.',
+    image: 'https://picsum.photos/800/600?random=5',
+    date: new Date(Date.now() - 172800000),
+    category: 'events',
+    author: { name: 'Cultural Wing' },
+  },
+];
+
+// Fallback mock data for when Firestore is empty
+const fallbackNewsData: NewsItem[] = [
   {
     id: '1',
     title: 'Paryaya Mahotsava Celebrations Begin at Udupi',
@@ -100,12 +154,61 @@ const ItemSeparator = () => <View style={{ height: 12 }} />;
 
 type ViewMode = 'feed' | 'search' | 'saved';
 
+// Map Firestore news to local NewsItem format
+const mapFirestoreToNewsItem = (item: NewsItemType): NewsItem => ({
+  id: item.id,
+  title: item.title,
+  description: item.summary || item.content.substring(0, 200),
+  image: item.imageUrl,
+  date: item.publishedAt,
+  category: item.category as any,
+  isLive: item.priority === 'high',
+  author: { name: item.createdBy || 'Matha Office' },
+});
+
 export const NewsListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const [selectedCategory, setSelectedCategory] = useState('trending');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('feed');
   const [savedItems, setSavedItems] = useState<string[]>([]);
+  const [newsData, setNewsData] = useState<NewsItem[]>(fallbackNewsData);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Fetch news from Firestore
+  const fetchNews = useCallback(async () => {
+    try {
+      const firestoreNews = await newsService.getPublishedNews(30);
+      if (firestoreNews.length > 0) {
+        setNewsData(firestoreNews.map(mapFirestoreToNewsItem));
+      }
+    } catch (error) {
+      console.error('Error fetching news:', error);
+      // Keep fallback data
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  // Subscribe to real-time news updates
+  useEffect(() => {
+    setLoading(true);
+    const unsubscribe = newsService.subscribeToNews((news) => {
+      if (news.length > 0) {
+        setNewsData(news.map(mapFirestoreToNewsItem));
+      }
+      setLoading(false);
+    }, 30);
+
+    return () => unsubscribe();
+  }, []);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    fetchNews();
+  }, [fetchNews]);
 
   const filteredNews = useMemo(() => {
     let news = selectedCategory === 'trending'
