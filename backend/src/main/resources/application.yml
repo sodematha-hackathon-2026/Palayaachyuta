@@ -63,16 +63,16 @@ gcs:
 
 # Razorpay Configuration
 razorpay:
-  key-id: ${RAZORPAY_KEY_ID:rzp_test_SFcVMpiT1bEaqx}
-  key-secret: ${RAZORPAY_KEY_SECRET:oyh0s1zNPe6w9EGWf4NO5Daa}
+  key-id: ${RAZORPAY_KEY_ID}
+  key-secret: ${RAZORPAY_KEY_SECRET}
   webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
 
 # Email Configuration (SMTP)
 spring.mail:
   host: ${MAIL_HOST:smtp.gmail.com}
   port: ${MAIL_PORT:587}
-  username: ${MAIL_USERNAME:samanthabburr3333@gmail.com}
-  password: ${MAIL_PASSWORD:osalwkpdpxszsvww}
+  username: ${MAIL_USERNAME}
+  password: ${MAIL_PASSWORD}
   properties:
     mail:
       smtp:

@@ -14,8 +14,8 @@ admin.initializeApp();
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: 'samanthabburr3333@gmail.com',
-    pass: 'osalwkpdpxszsvww' // App Password without spaces
+    user: '',
+    pass: '' // App Password without spaces
   }
 });
 
