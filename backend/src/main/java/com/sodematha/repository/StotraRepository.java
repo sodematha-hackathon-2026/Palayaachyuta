@@ -75,8 +75,8 @@ public interface StotraRepository extends JpaRepository<Stotra, Long> {
     @Query("UPDATE Stotra s SET s.downloadCount = s.downloadCount + 1 WHERE s.id = :id")
     void incrementDownloadCount(@Param("id") Long id);
 
-    // Get max stotraId number for auto-generation
-    @Query("SELECT MAX(CAST(s.stotraId AS int)) FROM Stotra s WHERE s.stotraId ~ '^[0-9]+$'")
+    // Get max stotraId number for auto-generation (native query for PostgreSQL regex)
+    @Query(value = "SELECT MAX(CAST(stotra_id AS INTEGER)) FROM stotras WHERE stotra_id ~ '^[0-9]+$'", nativeQuery = true)
     Integer findMaxNumericStotraId();
 
     // Admin queries with pagination

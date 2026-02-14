@@ -99,7 +99,7 @@ function sleep(ms) {
 async function createStotra(backendUrl, stotraData) {
   const fetch = (await import('node-fetch')).default;
   
-  const response = await fetch(`${backendUrl}/api/admin/stotras`, {
+  const response = await fetch(`${backendUrl}/api/dev/seed-stotra`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

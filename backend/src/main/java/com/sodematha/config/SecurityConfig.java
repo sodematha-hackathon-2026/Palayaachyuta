@@ -48,10 +48,21 @@ public class SecurityConfig {
                 // Public endpoints
                 .requestMatchers("/", "/index.html", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/api/public/**").permitAll()
+                .requestMatchers("/api/dev/**").permitAll()
                 .requestMatchers("/api/webhooks/**").permitAll()
                 .requestMatchers("/actuator/**").permitAll()
                 .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                
+                // Public read-only APIs (mobile app)
+                .requestMatchers(HttpMethod.GET, "/api/stotras/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/stotras/*/play", "/api/stotras/*/download").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/branches/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/news/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/panchanga/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/history/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/sevas/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/guru-details/**").permitAll()
                 
                 // Admin endpoints require ADMIN or SUPER_ADMIN role
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
