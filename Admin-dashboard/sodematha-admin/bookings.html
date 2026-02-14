@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sode Matha Admin - Bookings</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #667eea;
+      --secondary-color: #764ba2;
+      --sidebar-bg: #1e1e2d;
+      --sidebar-hover: #2d2d3f;
+      --topbar-bg: #ffffff;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      min-height: 100vh;
+    }
+    
+    .sidebar {
+      width: 280px;
+      background: var(--sidebar-bg);
+      min-height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .sidebar-brand {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-brand h3 { color: #fff; margin: 0; font-size: 1.25rem; }
+    .sidebar-brand small { color: rgba(255,255,255,0.6); font-size: 0.75rem; }
+    
+    .sidebar-nav { padding: 1rem 0; }
+    
+    .nav-section {
+      padding: 0.5rem 1.5rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 1rem;
+    }
+    
+    .sidebar-nav .nav-link {
+      color: rgba(255,255,255,0.7);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+    
+    .sidebar-nav .nav-link:hover,
+    .sidebar-nav .nav-link.active {
+      background: var(--sidebar-hover);
+      color: #fff;
+      border-left-color: var(--primary-color);
+    }
+    
+    .sidebar-nav .nav-link i { font-size: 1.1rem; width: 24px; }
+    
+    .main-content { margin-left: 280px; min-height: 100vh; }
+    
+    .topbar {
+      background: var(--topbar-bg);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .content { padding: 2rem; }
+    
+    .card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    
+    .table th {
+      font-weight: 600;
+      color: #555;
+      border-bottom: 2px solid #eee;
+    }
+    
+    .status-badge {
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-confirmed { background: #d4edda; color: #155724; }
+    .status-completed { background: #cce5ff; color: #004085; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    
+    .filter-pills .btn {
+      border-radius: 20px;
+      padding: 0.35rem 1rem;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <h3>🙏 Sode Matha</h3>
+      <small>Admin Dashboard</small>
+    </div>
+    
+    <div class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="index.html" class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+      
+      <div class="nav-section">Content Management</div>
+      <a href="news.html" class="nav-link">
+        <i class="bi bi-newspaper"></i>
+        <span>News & Updates</span>
+      </a>
+      <a href="gallery.html" class="nav-link">
+        <i class="bi bi-images"></i>
+        <span>Gallery</span>
+      </a>
+      
+      <div class="nav-section">Devotee Services</div>
+      <a href="sevas.html" class="nav-link">
+        <i class="bi bi-flower1"></i>
+        <span>Sevas Management</span>
+      </a>
+      <a href="bookings.html" class="nav-link active">
+        <i class="bi bi-calendar-check"></i>
+        <span>Bookings</span>
+      </a>
+      
+      <div class="nav-section">Settings</div>
+      <a href="sections.html" class="nav-link">
+        <i class="bi bi-toggles"></i>
+        <span>App Sections</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <div>
+        <h5 class="mb-0">Bookings</h5>
+        <small class="text-muted">View and manage seva bookings</small>
+      </div>
+      <div class="filter-pills btn-group">
+        <button class="btn btn-outline-primary active" onclick="filterBookings('all')">All</button>
+        <button class="btn btn-outline-warning" onclick="filterBookings('pending')">Pending</button>
+        <button class="btn btn-outline-success" onclick="filterBookings('confirmed')">Confirmed</button>
+        <button class="btn btn-outline-info" onclick="filterBookings('completed')">Completed</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Devotee</th>
+                  <th>Seva</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTable">
+                <tr>
+                  <td colspan="7" class="text-center py-5">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2 text-muted mb-0">Loading bookings...</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Update Modal -->
+  <div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Update Status</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="bookingId">
+          <div class="mb-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="newStatus">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="updateStatus()">Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, updateDoc, doc, orderBy, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyAucLHVG8oTKWS-etfBBzy15LmTv1uGdyY",
+      authDomain: "sodematha-38238.firebaseapp.com",
+      projectId: "sodematha-38238",
+      storageBucket: "sodematha-38238.firebasestorage.app",
+      messagingSenderId: "298805752431",
+      appId: "1:298805752431:web:ea8547165ccc7d4b5e539a"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const statusModal = new bootstrap.Modal(document.getElementById('statusModal'));
+    let currentFilter = 'all';
+
+    async function loadBookings(filter = 'all') {
+      currentFilter = filter;
+      const container = document.getElementById('bookingsTable');
+      
+      // Update filter buttons
+      document.querySelectorAll('.filter-pills .btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.toLowerCase() === filter) btn.classList.add('active');
+      });
+      
+      try {
+        let q = query(collection(db, 'sevaBookings'), orderBy('createdAt', 'desc'));
+        if (filter !== 'all') {
+          q = query(collection(db, 'sevaBookings'), where('status', '==', filter), orderBy('createdAt', 'desc'));
+        }
+        
+        const snap = await getDocs(q);
+        
+        if (snap.empty) {
+          container.innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center py-5">
+                <i class="bi bi-calendar-x" style="font-size: 2rem; color: #ccc;"></i>
+                <p class="text-muted mt-2 mb-0">No bookings found</p>
+              </td>
+            </tr>`;
+          return;
+        }
+        
+        container.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          const date = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString() : 'N/A';
+          const status = d.status || 'pending';
+          return `
+            <tr>
+              <td><code>${doc.id.substring(0, 8)}</code></td>
+              <td>${d.devoteeName || 'Anonymous'}</td>
+              <td>${d.sevaName || 'N/A'}</td>
+              <td>${date}</td>
+              <td><strong>₹${d.amount || 0}</strong></td>
+              <td><span class="status-badge status-${status}">${status}</span></td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="showStatusModal('${doc.id}', '${status}')">
+                  <i class="bi bi-pencil"></i>
+                </button>
+              </td>
+            </tr>`;
+        }).join('');
+      } catch (e) {
+        console.error('Error loading bookings:', e);
+        container.innerHTML = '<tr><td colspan="7" class="text-center py-5 text-danger">Error loading bookings</td></tr>';
+      }
+    }
+    
+    window.filterBookings = function(filter) {
+      loadBookings(filter);
+    }
+    
+    window.showStatusModal = function(id, currentStatus) {
+      document.getElementById('bookingId').value = id;
+      document.getElementById('newStatus').value = currentStatus;
+      statusModal.show();
+    }
+    
+    window.updateStatus = async function() {
+      const id = document.getElementById('bookingId').value;
+      const status = document.getElementById('newStatus').value;
+      
+      try {
+        await updateDoc(doc(db, 'sevaBookings', id), {
+          status: status,
+          updatedAt: serverTimestamp()
+        });
+        statusModal.hide();
+        loadBookings(currentFilter);
+      } catch (e) {
+        alert('Error updating status: ' + e.message);
+      }
+    }
+    
+    loadBookings();
+  </script>
+</body>
+</html>

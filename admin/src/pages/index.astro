@@ -1,0 +1,214 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Dashboard" activePage="dashboard">
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 animate-fade-in">
+    <!-- Total Users -->
+    <div class="stat-card group">
+      <div class="flex items-start justify-between mb-4">
+        <div class="p-3 rounded-xl bg-gold-500/10 group-hover:bg-gold-500/20 transition-colors">
+          <i data-lucide="users" class="w-6 h-6 text-gold-500"></i>
+        </div>
+        <span class="px-2 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 rounded-full">+12%</span>
+      </div>
+      <p class="text-3xl font-display font-bold text-cream-50 mb-1">2,847</p>
+      <p class="text-sm text-cream-400">Total Devotees</p>
+      <div class="mt-4 h-1 bg-divine-surface rounded-full overflow-hidden">
+        <div class="h-full w-3/4 bg-gradient-to-r from-gold-500 to-gold-400 rounded-full"></div>
+      </div>
+    </div>
+
+    <!-- Seva Bookings -->
+    <div class="stat-card group">
+      <div class="flex items-start justify-between mb-4">
+        <div class="p-3 rounded-xl bg-maroon-500/10 group-hover:bg-maroon-500/20 transition-colors">
+          <i data-lucide="flame" class="w-6 h-6 text-maroon-400"></i>
+        </div>
+        <span class="px-2 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 rounded-full">+8%</span>
+      </div>
+      <p class="text-3xl font-display font-bold text-cream-50 mb-1">156</p>
+      <p class="text-sm text-cream-400">Seva Bookings</p>
+      <div class="mt-4 h-1 bg-divine-surface rounded-full overflow-hidden">
+        <div class="h-full w-2/3 bg-gradient-to-r from-maroon-500 to-maroon-400 rounded-full"></div>
+      </div>
+    </div>
+
+    <!-- Room Bookings -->
+    <div class="stat-card group">
+      <div class="flex items-start justify-between mb-4">
+        <div class="p-3 rounded-xl bg-cream-500/10 group-hover:bg-cream-500/20 transition-colors">
+          <i data-lucide="home" class="w-6 h-6 text-cream-400"></i>
+        </div>
+        <span class="px-2 py-1 text-xs font-medium bg-amber-500/10 text-amber-400 rounded-full">+3%</span>
+      </div>
+      <p class="text-3xl font-display font-bold text-cream-50 mb-1">42</p>
+      <p class="text-sm text-cream-400">Room Bookings</p>
+      <div class="mt-4 h-1 bg-divine-surface rounded-full overflow-hidden">
+        <div class="h-full w-1/2 bg-gradient-to-r from-cream-400 to-cream-300 rounded-full"></div>
+      </div>
+    </div>
+
+    <!-- Revenue -->
+    <div class="stat-card group">
+      <div class="flex items-start justify-between mb-4">
+        <div class="p-3 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/20 transition-colors">
+          <i data-lucide="indian-rupee" class="w-6 h-6 text-emerald-500"></i>
+        </div>
+        <span class="px-2 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400 rounded-full">+24%</span>
+      </div>
+      <p class="text-3xl font-display font-bold text-cream-50 mb-1">4.2L</p>
+      <p class="text-sm text-cream-400">Monthly Donations</p>
+      <div class="mt-4 h-1 bg-divine-surface rounded-full overflow-hidden">
+        <div class="h-full w-5/6 bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Recent Bookings -->
+    <div class="lg:col-span-2 content-card">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-display font-semibold text-cream-50">Recent Bookings</h3>
+        <a href="/bookings" class="text-sm text-gold-500 hover:text-gold-400 transition-colors flex items-center gap-1">
+          View all
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+      
+      <div class="space-y-4">
+        {[
+          { name: 'Ramesh Kumar', seva: 'Abhisheka', amount: '1,100', status: 'confirmed', time: '2 hours ago' },
+          { name: 'Lakshmi Devi', seva: 'Archana', amount: '251', status: 'pending', time: '4 hours ago' },
+          { name: 'Suresh Rao', seva: 'Anna Santarpane', amount: '5,000', status: 'confirmed', time: '6 hours ago' },
+          { name: 'Geetha Sharma', seva: 'Naivedya', amount: '501', status: 'confirmed', time: '8 hours ago' },
+        ].map((booking) => (
+          <div class="flex items-center gap-4 p-4 rounded-xl bg-divine-cardHover/50 hover:bg-divine-cardHover transition-colors group cursor-pointer">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-500/20 to-maroon-500/20 flex items-center justify-center">
+              <span class="text-sm font-semibold text-gold-400">{booking.name.charAt(0)}</span>
+            </div>
+            <div class="flex-1">
+              <p class="font-medium text-cream-50 group-hover:text-gold-400 transition-colors">{booking.name}</p>
+              <p class="text-sm text-cream-400">{booking.seva}</p>
+            </div>
+            <div class="text-right">
+              <p class="font-semibold text-cream-50">₹{booking.amount}</p>
+              <p class="text-xs text-cream-400">{booking.time}</p>
+            </div>
+            <span class:list={[
+              'px-3 py-1 text-xs font-medium rounded-full',
+              booking.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'
+            ]}>
+              {booking.status}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Quick Actions & Upcoming -->
+    <div class="space-y-6">
+      <!-- Quick Actions -->
+      <div class="content-card">
+        <h3 class="text-lg font-display font-semibold text-cream-50 mb-4">Quick Actions</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <button class="action-btn">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            <span>Add News</span>
+          </button>
+          <button class="action-btn">
+            <i data-lucide="image-plus" class="w-5 h-5"></i>
+            <span>Add Photo</span>
+          </button>
+          <button class="action-btn">
+            <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+            <span>New Seva</span>
+          </button>
+          <button class="action-btn">
+            <i data-lucide="send" class="w-5 h-5"></i>
+            <span>Notify</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Upcoming Festival -->
+      <div class="content-card relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-radial from-gold-500/10 to-transparent"></div>
+        <h3 class="text-lg font-display font-semibold text-cream-50 mb-4">Upcoming Festival</h3>
+        <div class="relative">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 rounded-xl overflow-hidden">
+              <img src="/images/mula.jpeg" alt="Mula Rama" class="w-full h-full object-cover" />
+            </div>
+            <div>
+              <p class="font-display font-semibold text-gold-400">Madhwa Navami</p>
+              <p class="text-sm text-cream-400">14th Feb 2026</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-sm text-cream-300">
+            <i data-lucide="clock" class="w-4 h-4 text-gold-500"></i>
+            <span>2 days remaining</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="content-card">
+        <h3 class="text-lg font-display font-semibold text-cream-50 mb-4">Recent Activity</h3>
+        <div class="space-y-4">
+          {[
+            { action: 'New user registered', time: '10 min ago', icon: 'user-plus' },
+            { action: 'Seva booking confirmed', time: '25 min ago', icon: 'check-circle' },
+            { action: 'Photo uploaded', time: '1 hour ago', icon: 'image' },
+            { action: 'Notification sent', time: '2 hours ago', icon: 'bell' },
+          ].map((activity) => (
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-divine-surface flex items-center justify-center">
+                <i data-lucide={activity.icon} class="w-4 h-4 text-gold-500"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm text-cream-100">{activity.action}</p>
+                <p class="text-xs text-cream-400">{activity.time}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style>
+  .stat-card {
+    @apply bg-divine-card/80 backdrop-blur-xl border border-divine-border rounded-2xl p-6 transition-all duration-300 cursor-pointer;
+  }
+  
+  .stat-card:hover {
+    @apply border-gold-500/30 shadow-card-hover;
+    transform: translateY(-4px);
+  }
+  
+  .content-card {
+    @apply bg-divine-card/80 backdrop-blur-xl border border-divine-border rounded-2xl p-6;
+  }
+  
+  .action-btn {
+    @apply flex flex-col items-center gap-2 p-4 rounded-xl bg-divine-cardHover/50 border border-divine-border text-cream-300 text-sm font-medium transition-all duration-300;
+  }
+  
+  .action-btn:hover {
+    @apply bg-gold-500/10 border-gold-500/30 text-gold-400;
+    transform: translateY(-2px);
+  }
+</style>
+
+<script>
+  // Re-initialize Lucide icons after page load
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  });
+</script>

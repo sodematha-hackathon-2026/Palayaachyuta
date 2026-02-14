@@ -1,0 +1,731 @@
+---
+/**
+ * Sode Matha Admin Dashboard - Seva Management
+ * Manage seva types and bookings
+ */
+import Head from "@components/_head.astro"
+import Footer from "@components/dashboard/_footer.astro"
+import Topbar from "@components/dashboard/_topbar-sodematha.astro"
+import Sidenav from "@components/dashboard/_sidenav-sodematha.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "Sode Matha Admin | Seva Management"
+const path = "../../../dist"
+const mainPage = "sevas"
+const page = "sevas-manage";
+
+const pathname = Astro.url.pathname;
+const pathSegments = pathname.split('/').filter(segment => segment !== '');
+const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0;
+const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+    
+    <style>
+      .seva-card {
+        transition: all 0.2s;
+        border-left: 4px solid transparent;
+      }
+      .seva-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+      .seva-card.category-daily { border-left-color: #28a745; }
+      .seva-card.category-special { border-left-color: #ffc107; }
+      .seva-card.category-festival { border-left-color: #dc3545; }
+      .seva-card.category-monthly { border-left-color: #17a2b8; }
+      .seva-inactive { opacity: 0.6; }
+      .price-tag {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #28a745;
+      }
+    </style>
+  </head>
+  
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <Topbar path={path} />
+      <Sidenav path={path} mainPage={mainPage} page={page} />
+      
+      <main class="app-main">
+        <div class="app-content-header">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0">
+                  <i class="bi bi-flower1 me-2"></i>Seva Management
+                </h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item"><a href="../index.html">Dashboard</a></li>
+                  <li class="breadcrumb-item active">Sevas</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="app-content">
+          <div class="container-fluid">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" id="sevaTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="types-tab" data-bs-toggle="tab" 
+                        data-bs-target="#types" type="button" role="tab">
+                  <i class="bi bi-list-ul me-2"></i>Seva Types
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="bookings-tab" data-bs-toggle="tab" 
+                        data-bs-target="#bookings" type="button" role="tab">
+                  <i class="bi bi-calendar-check me-2"></i>Bookings
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <!-- Seva Types Tab -->
+              <div class="tab-pane fade show active" id="types" role="tabpanel">
+                <!-- Action Bar -->
+                <div class="card mb-4">
+                  <div class="card-body d-flex justify-content-between align-items-center">
+                    <div class="d-flex gap-2">
+                      <div class="input-group" style="width: 250px;">
+                        <input type="text" class="form-control" placeholder="Search sevas..." id="searchSevas">
+                        <button class="btn btn-outline-primary" type="button">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                      <select class="form-select" style="width: 150px;" id="filterCategory">
+                        <option value="">All Categories</option>
+                        <option value="daily">Daily</option>
+                        <option value="special">Special</option>
+                        <option value="festival">Festival</option>
+                        <option value="monthly">Monthly</option>
+                      </select>
+                    </div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createSevaModal">
+                      <i class="bi bi-plus-lg me-2"></i>Add Seva Type
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="row mb-4">
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-success">
+                      <div class="inner">
+                        <h3 id="stat-active">--</h3>
+                        <p>Active Sevas</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-check-circle"></i></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-warning">
+                      <div class="inner">
+                        <h3 id="stat-daily">--</h3>
+                        <p>Daily Sevas</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-sunrise"></i></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-info">
+                      <div class="inner">
+                        <h3 id="stat-special">--</h3>
+                        <p>Special Sevas</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-star"></i></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-danger">
+                      <div class="inner">
+                        <h3 id="stat-festival">--</h3>
+                        <p>Festival Sevas</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-calendar-event"></i></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Seva Types Grid -->
+                <div class="row" id="sevaTypesGrid">
+                  <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted mt-2">Loading seva types...</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bookings Tab -->
+              <div class="tab-pane fade" id="bookings" role="tabpanel">
+                <!-- Booking Statistics -->
+                <div class="row mb-4">
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-primary">
+                      <div class="inner">
+                        <h3 id="stat-pending">--</h3>
+                        <p>Pending</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-hourglass-split"></i></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-success">
+                      <div class="inner">
+                        <h3 id="stat-confirmed">--</h3>
+                        <p>Confirmed</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-check2-circle"></i></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-info">
+                      <div class="inner">
+                        <h3 id="stat-completed">--</h3>
+                        <p>Completed</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-check2-all"></i></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-warning">
+                      <div class="inner">
+                        <h3 id="stat-revenue">₹--</h3>
+                        <p>This Month</p>
+                      </div>
+                      <div class="icon"><i class="bi bi-currency-rupee"></i></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bookings Table -->
+                <div class="card">
+                  <div class="card-header d-flex justify-content-between">
+                    <h5 class="card-title mb-0">Recent Bookings</h5>
+                    <select class="form-select form-select-sm" style="width: 150px;" id="filterBookingStatus">
+                      <option value="">All Status</option>
+                      <option value="pending">Pending</option>
+                      <option value="confirmed">Confirmed</option>
+                      <option value="completed">Completed</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Reference</th>
+                            <th>Devotee</th>
+                            <th>Seva</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="bookingsTableBody">
+                          <tr>
+                            <td colspan="8" class="text-center py-5">
+                              <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                              </div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <Footer />
+      </main>
+    </div>
+
+    <!-- Create/Edit Seva Modal -->
+    <div class="modal fade" id="createSevaModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="sevaModalTitle">
+              <i class="bi bi-plus-circle me-2"></i>Add Seva Type
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="sevaForm">
+              <input type="hidden" id="sevaId">
+              
+              <div class="row mb-3">
+                <div class="col-md-8">
+                  <label class="form-label">Seva Name (English) <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="sevaName" required 
+                         placeholder="e.g., Abhisheka Seva">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Category <span class="text-danger">*</span></label>
+                  <select class="form-select" id="sevaCategory" required>
+                    <option value="">Select Category</option>
+                    <option value="daily">Daily</option>
+                    <option value="special">Special</option>
+                    <option value="festival">Festival</option>
+                    <option value="monthly">Monthly</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-md-8">
+                  <label class="form-label">Seva Name (Kannada)</label>
+                  <input type="text" class="form-control" id="sevaNameKannada" 
+                         placeholder="ಅಭಿಷೇಕ ಸೇವೆ">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Price (₹) <span class="text-danger">*</span></label>
+                  <input type="number" class="form-control" id="sevaPrice" required min="0" 
+                         placeholder="501">
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" id="sevaDescription" rows="3"
+                          placeholder="Describe the seva..."></textarea>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Duration</label>
+                  <input type="text" class="form-control" id="sevaDuration" 
+                         placeholder="e.g., 1 hour">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Display Order</label>
+                  <input type="number" class="form-control" id="sevaOrder" min="0" value="0">
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Image URL</label>
+                <input type="url" class="form-control" id="sevaImageUrl" 
+                       placeholder="https://example.com/seva-image.jpg">
+              </div>
+              
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="sevaActive" checked>
+                <label class="form-check-label" for="sevaActive">
+                  Active (available for booking)
+                </label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="btnSaveSeva">
+              <i class="bi bi-save me-1"></i>Save Seva
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Detail Modal -->
+    <div class="modal fade" id="bookingDetailModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-receipt me-2"></i>Booking Details
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" id="bookingDetailBody">
+            <!-- Dynamic content -->
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-success" id="btnConfirmBooking">
+              <i class="bi bi-check-lg me-1"></i>Confirm Booking
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <Scripts path={path} />
+    
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+      
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyD-placeholder",
+        authDomain: "sode-vadiraja-matha.firebaseapp.com",
+        projectId: "sode-vadiraja-matha",
+        storageBucket: "sode-vadiraja-matha.appspot.com",
+        messagingSenderId: "123456789012",
+        appId: "1:123456789012:web:abcdef123456"
+      };
+      
+      const app = initializeApp(firebaseConfig);
+      import { 
+        getFirestore,
+        collection, 
+        getDocs, 
+        addDoc, 
+        updateDoc, 
+        deleteDoc, 
+        doc, 
+        query, 
+        orderBy,
+        where,
+        serverTimestamp 
+      } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+      
+      const db = getFirestore(app);
+      
+      let sevaTypes = [];
+      let bookings = [];
+      
+      // Fetch seva types
+      async function fetchSevaTypes() {
+        try {
+          const sevasRef = collection(db, 'sevaTypes');
+          const q = query(sevasRef, orderBy('order'));
+          const snapshot = await getDocs(q);
+          
+          sevaTypes = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+          
+          updateSevaStats();
+          renderSevaTypes();
+        } catch (error) {
+          console.error('Error fetching sevas:', error);
+        }
+      }
+      
+      // Fetch bookings
+      async function fetchBookings() {
+        try {
+          const bookingsRef = collection(db, 'sevaBookings');
+          const q = query(bookingsRef, orderBy('createdAt', 'desc'));
+          const snapshot = await getDocs(q);
+          
+          bookings = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+            bookingDate: doc.data().bookingDate?.toDate(),
+            createdAt: doc.data().createdAt?.toDate()
+          }));
+          
+          updateBookingStats();
+          renderBookings();
+        } catch (error) {
+          console.error('Error fetching bookings:', error);
+        }
+      }
+      
+      // Stats
+      function updateSevaStats() {
+        document.getElementById('stat-active').textContent = sevaTypes.filter(s => s.isActive).length;
+        document.getElementById('stat-daily').textContent = sevaTypes.filter(s => s.category === 'daily').length;
+        document.getElementById('stat-special').textContent = sevaTypes.filter(s => s.category === 'special').length;
+        document.getElementById('stat-festival').textContent = sevaTypes.filter(s => s.category === 'festival').length;
+      }
+      
+      function updateBookingStats() {
+        document.getElementById('stat-pending').textContent = bookings.filter(b => b.status === 'pending').length;
+        document.getElementById('stat-confirmed').textContent = bookings.filter(b => b.status === 'confirmed').length;
+        document.getElementById('stat-completed').textContent = bookings.filter(b => b.status === 'completed').length;
+        
+        const revenue = bookings
+          .filter(b => b.paymentStatus === 'paid')
+          .reduce((sum, b) => sum + (b.amount || 0), 0);
+        document.getElementById('stat-revenue').textContent = '₹' + revenue.toLocaleString('en-IN');
+      }
+      
+      // Render
+      function renderSevaTypes() {
+        const grid = document.getElementById('sevaTypesGrid');
+        
+        if (sevaTypes.length === 0) {
+          grid.innerHTML = `
+            <div class="col-12 text-center py-5">
+              <i class="bi bi-flower1 fs-1 text-muted"></i>
+              <p class="text-muted mt-2">No seva types configured</p>
+              <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createSevaModal">
+                <i class="bi bi-plus-lg me-1"></i>Add First Seva
+              </button>
+            </div>
+          `;
+          return;
+        }
+        
+        grid.innerHTML = sevaTypes.map(seva => `
+          <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card seva-card category-${seva.category} ${!seva.isActive ? 'seva-inactive' : ''}">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="badge bg-${getCategoryColor(seva.category)}">${seva.category}</span>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" ${seva.isActive ? 'checked' : ''}
+                           onchange="toggleSevaActive('${seva.id}', this.checked)">
+                  </div>
+                </div>
+                <h5 class="card-title mb-1">${seva.name}</h5>
+                ${seva.nameKannada ? `<p class="text-muted small mb-2">${seva.nameKannada}</p>` : ''}
+                <p class="card-text small text-secondary">${seva.description || 'No description'}</p>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                  <span class="price-tag">₹${seva.amount?.toLocaleString('en-IN') || seva.price?.toLocaleString('en-IN') || 0}</span>
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" onclick="editSeva('${seva.id}')">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="deleteSeva('${seva.id}')">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      function renderBookings() {
+        const tbody = document.getElementById('bookingsTableBody');
+        
+        if (bookings.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="text-center py-5">
+                <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                <p class="text-muted mt-2">No bookings yet</p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        tbody.innerHTML = bookings.slice(0, 20).map(b => `
+          <tr>
+            <td><strong>${b.referenceNumber}</strong></td>
+            <td>
+              <div>${b.devoteeDetails?.name || 'Unknown'}</div>
+              <small class="text-muted">${b.devoteeDetails?.phone || ''}</small>
+            </td>
+            <td>${b.sevaTypeName}</td>
+            <td>${b.bookingDate ? formatDate(b.bookingDate) : '-'}</td>
+            <td><strong>₹${b.amount?.toLocaleString('en-IN') || 0}</strong></td>
+            <td>
+              <span class="badge bg-${getPaymentColor(b.paymentStatus)}">${b.paymentStatus}</span>
+            </td>
+            <td>
+              <span class="badge bg-${getStatusColor(b.status)}">${b.status}</span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" onclick="viewBooking('${b.id}')">
+                  <i class="bi bi-eye"></i>
+                </button>
+                ${b.status === 'pending' ? `
+                  <button class="btn btn-outline-success" onclick="confirmBooking('${b.id}')">
+                    <i class="bi bi-check"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+      
+      function getCategoryColor(cat) {
+        const colors = { daily: 'success', special: 'warning', festival: 'danger', monthly: 'info' };
+        return colors[cat] || 'secondary';
+      }
+      
+      function getPaymentColor(status) {
+        const colors = { paid: 'success', pending: 'warning', failed: 'danger', refunded: 'info' };
+        return colors[status] || 'secondary';
+      }
+      
+      function getStatusColor(status) {
+        const colors = { pending: 'warning', confirmed: 'primary', completed: 'success', cancelled: 'danger' };
+        return colors[status] || 'secondary';
+      }
+      
+      function formatDate(date) {
+        return new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      
+      // CRUD
+      async function saveSeva() {
+        const sevaId = document.getElementById('sevaId').value;
+        const name = document.getElementById('sevaName').value.trim();
+        const category = document.getElementById('sevaCategory').value;
+        const price = parseInt(document.getElementById('sevaPrice').value) || 0;
+        
+        if (!name || !category || !price) {
+          alert('Please fill all required fields');
+          return;
+        }
+        
+        const sevaData = {
+          name,
+          category,
+          amount: price,
+          nameKannada: document.getElementById('sevaNameKannada').value.trim(),
+          description: document.getElementById('sevaDescription').value.trim(),
+          duration: document.getElementById('sevaDuration').value.trim(),
+          order: parseInt(document.getElementById('sevaOrder').value) || 0,
+          imageUrl: document.getElementById('sevaImageUrl').value.trim(),
+          isActive: document.getElementById('sevaActive').checked,
+          updatedAt: serverTimestamp()
+        };
+        
+        try {
+          if (sevaId) {
+            await updateDoc(doc(db, 'sevaTypes', sevaId), sevaData);
+          } else {
+            sevaData.createdAt = serverTimestamp();
+            await addDoc(collection(db, 'sevaTypes'), sevaData);
+          }
+          
+          bootstrap.Modal.getInstance(document.getElementById('createSevaModal')).hide();
+          document.getElementById('sevaForm').reset();
+          fetchSevaTypes();
+        } catch (error) {
+          console.error('Error saving seva:', error);
+          alert('Error saving seva');
+        }
+      }
+      
+      window.editSeva = function(id) {
+        const seva = sevaTypes.find(s => s.id === id);
+        if (!seva) return;
+        
+        document.getElementById('sevaId').value = id;
+        document.getElementById('sevaName').value = seva.name;
+        document.getElementById('sevaCategory').value = seva.category;
+        document.getElementById('sevaPrice').value = seva.amount || seva.price || 0;
+        document.getElementById('sevaNameKannada').value = seva.nameKannada || '';
+        document.getElementById('sevaDescription').value = seva.description || '';
+        document.getElementById('sevaDuration').value = seva.duration || '';
+        document.getElementById('sevaOrder').value = seva.order || 0;
+        document.getElementById('sevaImageUrl').value = seva.imageUrl || '';
+        document.getElementById('sevaActive').checked = seva.isActive !== false;
+        
+        document.getElementById('sevaModalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i>Edit Seva';
+        new bootstrap.Modal(document.getElementById('createSevaModal')).show();
+      };
+      
+      window.deleteSeva = async function(id) {
+        if (!confirm('Are you sure you want to delete this seva?')) return;
+        try {
+          await deleteDoc(doc(db, 'sevaTypes', id));
+          fetchSevaTypes();
+        } catch (error) {
+          console.error('Error deleting:', error);
+        }
+      };
+      
+      window.toggleSevaActive = async function(id, active) {
+        try {
+          await updateDoc(doc(db, 'sevaTypes', id), { isActive: active, updatedAt: serverTimestamp() });
+          fetchSevaTypes();
+        } catch (error) {
+          console.error('Error toggling:', error);
+        }
+      };
+      
+      window.viewBooking = function(id) {
+        const booking = bookings.find(b => b.id === id);
+        if (!booking) return;
+        
+        document.getElementById('bookingDetailBody').innerHTML = `
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-muted">Booking Info</h6>
+              <p><strong>Reference:</strong> ${booking.referenceNumber}</p>
+              <p><strong>Seva:</strong> ${booking.sevaTypeName}</p>
+              <p><strong>Date:</strong> ${booking.bookingDate ? formatDate(booking.bookingDate) : '-'}</p>
+              <p><strong>Amount:</strong> ₹${booking.amount?.toLocaleString('en-IN') || 0}</p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted">Devotee Details</h6>
+              <p><strong>Name:</strong> ${booking.devoteeDetails?.name || '-'}</p>
+              <p><strong>Phone:</strong> ${booking.devoteeDetails?.phone || '-'}</p>
+              <p><strong>Email:</strong> ${booking.devoteeDetails?.email || '-'}</p>
+              <p><strong>Gotra:</strong> ${booking.devoteeDetails?.gotra || '-'}</p>
+            </div>
+          </div>
+          ${booking.specialRequests ? `
+            <div class="mt-3">
+              <h6 class="text-muted">Special Requests</h6>
+              <p>${booking.specialRequests}</p>
+            </div>
+          ` : ''}
+        `;
+        
+        const confirmBtn = document.getElementById('btnConfirmBooking');
+        if (booking.status !== 'pending') {
+          confirmBtn.style.display = 'none';
+        } else {
+          confirmBtn.style.display = 'inline-block';
+          confirmBtn.onclick = () => confirmBooking(id);
+        }
+        
+        new bootstrap.Modal(document.getElementById('bookingDetailModal')).show();
+      };
+      
+      window.confirmBooking = async function(id) {
+        try {
+          await updateDoc(doc(db, 'sevaBookings', id), { 
+            status: 'confirmed',
+            updatedAt: serverTimestamp() 
+          });
+          
+          const modal = bootstrap.Modal.getInstance(document.getElementById('bookingDetailModal'));
+          if (modal) modal.hide();
+          
+          fetchBookings();
+        } catch (error) {
+          console.error('Error confirming:', error);
+        }
+      };
+      
+      // Events
+      document.getElementById('btnSaveSeva').addEventListener('click', saveSeva);
+      
+      document.getElementById('createSevaModal').addEventListener('hidden.bs.modal', () => {
+        document.getElementById('sevaForm').reset();
+        document.getElementById('sevaId').value = '';
+        document.getElementById('sevaModalTitle').innerHTML = '<i class="bi bi-plus-circle me-2"></i>Add Seva Type';
+      });
+      
+      // Tab change
+      document.getElementById('bookings-tab').addEventListener('shown.bs.tab', fetchBookings);
+      
+      // Init
+      fetchSevaTypes();
+    </script>
+  </body>
+</html>

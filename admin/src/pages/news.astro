@@ -1,0 +1,184 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+
+const newsItems = [
+  { 
+    id: 1, 
+    title: 'Madhwa Navami Celebrations 2026', 
+    excerpt: 'Join us for the grand celebration of Madhwa Navami with special pujas and cultural programs.',
+    image: '/images/mula.jpeg',
+    category: 'Festival',
+    date: '12 Feb 2026',
+    status: 'published'
+  },
+  { 
+    id: 2, 
+    title: 'New Seva Timings Announcement', 
+    excerpt: 'Updated seva timings effective from February 15th. Please check the new schedule.',
+    image: '/images/vadiraja_icon.png',
+    category: 'Announcement',
+    date: '10 Feb 2026',
+    status: 'published'
+  },
+  { 
+    id: 3, 
+    title: 'Dharma Sabha - Monthly Discourse', 
+    excerpt: 'Monthly spiritual discourse on Dvaita Vedanta by eminent scholars.',
+    image: '/images/rama_trivikrama_icon.png',
+    category: 'Event',
+    date: '8 Feb 2026',
+    status: 'draft'
+  },
+];
+---
+
+<AdminLayout title="News Management" activePage="news">
+  <!-- Header Actions -->
+  <div class="flex items-center justify-between mb-8 animate-fade-in">
+    <div>
+      <h2 class="text-2xl font-display font-bold text-cream-50 mb-2">News & Announcements</h2>
+      <p class="text-cream-400">Manage news articles, events, and announcements</p>
+    </div>
+    <button id="addNewsBtn" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-gold-500 to-gold-600 text-divine-bg font-semibold rounded-xl hover:from-gold-400 hover:to-gold-500 transition-all duration-300 shadow-glow-gold hover:shadow-lg transform hover:scale-[1.02]">
+      <i data-lucide="plus" class="w-5 h-5"></i>
+      Add New Article
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex items-center gap-4 mb-6 animate-slide-up" style="animation-delay: 100ms;">
+    <div class="flex items-center bg-divine-card border border-divine-border rounded-xl p-1">
+      {['All', 'Published', 'Draft'].map((filter, index) => (
+        <button class:list={[
+          'px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300',
+          index === 0 ? 'bg-gold-500/10 text-gold-400' : 'text-cream-400 hover:text-cream-100'
+        ]}>
+          {filter}
+        </button>
+      ))}
+    </div>
+    
+    <div class="flex-1"></div>
+    
+    <div class="relative">
+      <input 
+        type="text" 
+        placeholder="Search articles..."
+        class="w-72 px-4 py-2.5 pl-10 bg-divine-card border border-divine-border rounded-xl text-sm text-cream-100 placeholder-cream-400 focus:outline-none focus:border-gold-500/50 focus:ring-1 focus:ring-gold-500/20 transition-all duration-300"
+      />
+      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-cream-400"></i>
+    </div>
+    
+    <button class="p-2.5 bg-divine-card border border-divine-border rounded-xl text-cream-400 hover:text-cream-100 hover:border-gold-500/30 transition-all duration-300">
+      <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+    </button>
+  </div>
+
+  <!-- News Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {newsItems.map((news, index) => (
+      <article 
+        class="news-card group animate-slide-up"
+        style={`animation-delay: ${(index + 2) * 100}ms;`}
+      >
+        <!-- Image -->
+        <div class="relative h-48 overflow-hidden rounded-t-2xl">
+          <img 
+            src={news.image} 
+            alt={news.title}
+            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-divine-bg/90 via-divine-bg/20 to-transparent"></div>
+          
+          <!-- Category Badge -->
+          <span class:list={[
+            'absolute top-4 left-4 px-3 py-1 text-xs font-semibold rounded-full backdrop-blur-sm',
+            news.category === 'Festival' ? 'bg-maroon-500/80 text-cream-50' : 
+            news.category === 'Announcement' ? 'bg-gold-500/80 text-divine-bg' : 
+            'bg-divine-surface/80 text-cream-100'
+          ]}>
+            {news.category}
+          </span>
+          
+          <!-- Status Badge -->
+          <span class:list={[
+            'absolute top-4 right-4 px-3 py-1 text-xs font-semibold rounded-full backdrop-blur-sm',
+            news.status === 'published' ? 'bg-emerald-500/80 text-white' : 'bg-amber-500/80 text-divine-bg'
+          ]}>
+            {news.status}
+          </span>
+        </div>
+        
+        <!-- Content -->
+        <div class="p-5">
+          <p class="text-xs text-cream-400 mb-2">{news.date}</p>
+          <h3 class="text-lg font-display font-semibold text-cream-50 mb-2 group-hover:text-gold-400 transition-colors line-clamp-2">
+            {news.title}
+          </h3>
+          <p class="text-sm text-cream-400 line-clamp-2 mb-4">
+            {news.excerpt}
+          </p>
+          
+          <!-- Actions -->
+          <div class="flex items-center gap-2 pt-4 border-t border-divine-border">
+            <button class="flex-1 px-4 py-2 text-sm font-medium text-gold-400 hover:bg-gold-500/10 rounded-lg transition-all duration-300 flex items-center justify-center gap-2">
+              <i data-lucide="edit-2" class="w-4 h-4"></i>
+              Edit
+            </button>
+            <button class="px-4 py-2 text-sm font-medium text-cream-400 hover:bg-divine-surface rounded-lg transition-all duration-300">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+            <button class="px-4 py-2 text-sm font-medium text-maroon-400 hover:bg-maroon-500/10 rounded-lg transition-all duration-300">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+    ))}
+    
+    <!-- Add New Card -->
+    <div class="news-card-add group animate-slide-up cursor-pointer" style="animation-delay: 500ms;">
+      <div class="flex flex-col items-center justify-center h-full py-12">
+        <div class="w-16 h-16 rounded-full bg-divine-surface flex items-center justify-center mb-4 group-hover:bg-gold-500/10 group-hover:scale-110 transition-all duration-300">
+          <i data-lucide="plus" class="w-8 h-8 text-cream-400 group-hover:text-gold-400 transition-colors"></i>
+        </div>
+        <p class="text-cream-400 group-hover:text-cream-100 transition-colors">Add New Article</p>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style>
+  .news-card {
+    @apply bg-divine-card/80 backdrop-blur-xl border border-divine-border rounded-2xl overflow-hidden transition-all duration-300;
+  }
+  
+  .news-card:hover {
+    @apply border-gold-500/30;
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 60px rgba(212, 175, 55, 0.05);
+  }
+  
+  .news-card-add {
+    @apply bg-divine-card/40 border-2 border-dashed border-divine-border rounded-2xl transition-all duration-300;
+  }
+  
+  .news-card-add:hover {
+    @apply border-gold-500/50 bg-divine-card/60;
+  }
+  
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  });
+</script>

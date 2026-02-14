@@ -1,0 +1,542 @@
+---
+/**
+ * Sode Matha Admin Dashboard - App Sections Control
+ * Toggle app sections/features on/off
+ */
+import Head from "@components/_head.astro"
+import Footer from "@components/dashboard/_footer.astro"
+import Topbar from "@components/dashboard/_topbar-sodematha.astro"
+import Sidenav from "@components/dashboard/_sidenav-sodematha.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "Sode Matha Admin | App Sections"
+const path = "../../../dist"
+const mainPage = "settings"
+const page = "sections";
+
+const pathname = Astro.url.pathname;
+const pathSegments = pathname.split('/').filter(segment => segment !== '');
+const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0;
+const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+    
+    <style>
+      .section-card {
+        transition: all 0.3s;
+        border: 2px solid #dee2e6;
+      }
+      .section-card.active {
+        border-color: #28a745;
+        background: linear-gradient(135deg, #f8fff9 0%, #ffffff 100%);
+      }
+      .section-card.inactive {
+        border-color: #dc3545;
+        opacity: 0.7;
+        background: linear-gradient(135deg, #fff8f8 0%, #ffffff 100%);
+      }
+      .section-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+      .toggle-switch {
+        transform: scale(1.5);
+      }
+      .section-group {
+        border-left: 4px solid #6c757d;
+        padding-left: 1rem;
+        margin-bottom: 2rem;
+      }
+      .section-group.core { border-left-color: #007bff; }
+      .section-group.content { border-left-color: #28a745; }
+      .section-group.interactive { border-left-color: #ffc107; }
+      .section-group.information { border-left-color: #17a2b8; }
+    </style>
+  </head>
+  
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <Topbar path={path} />
+      <Sidenav path={path} mainPage={mainPage} page={page} />
+      
+      <main class="app-main">
+        <div class="app-content-header">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0">
+                  <i class="bi bi-toggles me-2"></i>App Sections Control
+                </h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item"><a href="../index.html">Dashboard</a></li>
+                  <li class="breadcrumb-item">Settings</li>
+                  <li class="breadcrumb-item active">Sections</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="app-content">
+          <div class="container-fluid">
+            <!-- Info Alert -->
+            <div class="alert alert-info d-flex align-items-center mb-4">
+              <i class="bi bi-info-circle-fill me-3 fs-4"></i>
+              <div>
+                <strong>Section Control Panel</strong><br>
+                Toggle app sections on or off. Changes take effect immediately for all app users.
+                Disabled sections will be hidden from the navigation menu.
+              </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="row mb-4">
+              <div class="col-lg-4 col-6">
+                <div class="small-box text-bg-success">
+                  <div class="inner">
+                    <h3 id="stat-enabled">--</h3>
+                    <p>Active Sections</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-check-circle"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-4 col-6">
+                <div class="small-box text-bg-danger">
+                  <div class="inner">
+                    <h3 id="stat-disabled">--</h3>
+                    <p>Disabled Sections</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-x-circle"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-4 col-12">
+                <div class="small-box text-bg-primary">
+                  <div class="inner">
+                    <h3 id="stat-total">--</h3>
+                    <p>Total Sections</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-grid"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Core Features -->
+            <div class="section-group core">
+              <h5 class="mb-3"><i class="bi bi-star-fill me-2 text-primary"></i>Core Features</h5>
+              <div class="row" id="coreSections">
+                <div class="col-12 text-center py-3">
+                  <div class="spinner-border text-primary" role="status"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Content Sections -->
+            <div class="section-group content">
+              <h5 class="mb-3"><i class="bi bi-collection-fill me-2 text-success"></i>Content Sections</h5>
+              <div class="row" id="contentSections">
+                <div class="col-12 text-center py-3">
+                  <div class="spinner-border text-success" role="status"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Features -->
+            <div class="section-group interactive">
+              <h5 class="mb-3"><i class="bi bi-hand-index-fill me-2 text-warning"></i>Interactive Features</h5>
+              <div class="row" id="interactiveSections">
+                <div class="col-12 text-center py-3">
+                  <div class="spinner-border text-warning" role="status"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Information Sections -->
+            <div class="section-group information">
+              <h5 class="mb-3"><i class="bi bi-info-circle-fill me-2 text-info"></i>Information Sections</h5>
+              <div class="row" id="informationSections">
+                <div class="col-12 text-center py-3">
+                  <div class="spinner-border text-info" role="status"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="card mt-4">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+              </div>
+              <div class="card-body d-flex gap-2 flex-wrap">
+                <button class="btn btn-success" onclick="enableAll()">
+                  <i class="bi bi-check-all me-2"></i>Enable All
+                </button>
+                <button class="btn btn-danger" onclick="disableAll()">
+                  <i class="bi bi-x-lg me-2"></i>Disable All
+                </button>
+                <button class="btn btn-outline-primary" onclick="resetDefaults()">
+                  <i class="bi bi-arrow-counterclockwise me-2"></i>Reset to Defaults
+                </button>
+                <button class="btn btn-outline-secondary" onclick="addSection()">
+                  <i class="bi bi-plus-lg me-2"></i>Add New Section
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <Footer />
+      </main>
+    </div>
+
+    <!-- Add Section Modal -->
+    <div class="modal fade" id="addSectionModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-plus-circle me-2"></i>Add New Section
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="sectionForm">
+              <div class="mb-3">
+                <label class="form-label">Section ID <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="sectionId" required
+                       placeholder="e.g., newFeature" pattern="[a-zA-Z][a-zA-Z0-9]*">
+                <small class="text-muted">Alphanumeric, no spaces, starts with letter</small>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Display Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="sectionName" required
+                       placeholder="e.g., New Feature">
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-control" id="sectionDescription"
+                       placeholder="Brief description...">
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="sectionCategory">
+                  <option value="core">Core Features</option>
+                  <option value="content" selected>Content Sections</option>
+                  <option value="interactive">Interactive Features</option>
+                  <option value="information">Information Sections</option>
+                </select>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Icon (Bootstrap Icon class)</label>
+                <input type="text" class="form-control" id="sectionIcon"
+                       placeholder="e.g., bi-star">
+              </div>
+              
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="sectionEnabled" checked>
+                <label class="form-check-label" for="sectionEnabled">
+                  Start Enabled
+                </label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveSection()">
+              <i class="bi bi-save me-1"></i>Save Section
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <Scripts path={path} />
+    
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+      
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyD-placeholder",
+        authDomain: "sode-vadiraja-matha.firebaseapp.com",
+        projectId: "sode-vadiraja-matha",
+        storageBucket: "sode-vadiraja-matha.appspot.com",
+        messagingSenderId: "123456789012",
+        appId: "1:123456789012:web:abcdef123456"
+      };
+      
+      const app = initializeApp(firebaseConfig);
+      import { 
+        getFirestore,
+        collection, 
+        getDocs, 
+        setDoc,
+        updateDoc,
+        doc, 
+        query,
+        serverTimestamp 
+      } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+      
+      const db = getFirestore(app);
+      
+      // Default sections if none exist
+      const defaultSections = [
+        // Core
+        { id: 'home', name: 'Home', description: 'Main home screen', category: 'core', icon: 'bi-house', isEnabled: true },
+        { id: 'sevas', name: 'Sevas', description: 'Seva booking section', category: 'core', icon: 'bi-flower1', isEnabled: true },
+        { id: 'donations', name: 'Donations', description: 'Online donations', category: 'core', icon: 'bi-gift', isEnabled: true },
+        
+        // Content
+        { id: 'news', name: 'News', description: 'News and announcements', category: 'content', icon: 'bi-newspaper', isEnabled: true },
+        { id: 'gallery', name: 'Gallery', description: 'Photo gallery', category: 'content', icon: 'bi-images', isEnabled: true },
+        { id: 'library', name: 'Library', description: 'Digital library content', category: 'content', icon: 'bi-book', isEnabled: true },
+        { id: 'vidwat', name: 'Vidwat Section', description: 'Scholar content', category: 'content', icon: 'bi-mortarboard', isEnabled: true },
+        { id: 'akhyanaMandira', name: 'Akhyana Mandira', description: 'Lecture hall content', category: 'content', icon: 'bi-play-circle', isEnabled: true },
+        
+        // Interactive
+        { id: 'quiz', name: 'Quiz', description: 'Religious quizzes', category: 'interactive', icon: 'bi-question-circle', isEnabled: true },
+        { id: 'sadhana', name: 'Sadhana', description: 'Spiritual practice tracker', category: 'interactive', icon: 'bi-calendar-check', isEnabled: true },
+        { id: 'travelRoutes', name: 'Travel Routes', description: 'Pilgrimage routes', category: 'interactive', icon: 'bi-map', isEnabled: true },
+        { id: 'pontiffSanchara', name: 'Pontiff Sanchara', description: 'Pontiff travel schedule', category: 'interactive', icon: 'bi-geo-alt', isEnabled: true },
+        
+        // Information
+        { id: 'parampara', name: 'Parampara', description: 'Lineage information', category: 'information', icon: 'bi-diagram-3', isEnabled: true },
+        { id: 'branches', name: 'Branches', description: 'Branch mathas', category: 'information', icon: 'bi-building', isEnabled: true },
+        { id: 'panchanga', name: 'Panchanga', description: 'Hindu calendar', category: 'information', icon: 'bi-calendar3', isEnabled: true },
+        { id: 'contact', name: 'Contact', description: 'Contact information', category: 'information', icon: 'bi-telephone', isEnabled: true }
+      ];
+      
+      let sections = [];
+      
+      // Fetch sections
+      async function fetchSections() {
+        try {
+          const sectionsRef = collection(db, 'appSections');
+          const snapshot = await getDocs(sectionsRef);
+          
+          if (snapshot.empty) {
+            // Initialize with defaults
+            await initializeDefaults();
+          } else {
+            sections = snapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+            }));
+          }
+          
+          updateStats();
+          renderSections();
+        } catch (error) {
+          console.error('Error fetching sections:', error);
+          // Use defaults if Firebase fails
+          sections = defaultSections;
+          renderSections();
+        }
+      }
+      
+      async function initializeDefaults() {
+        try {
+          for (const section of defaultSections) {
+            await setDoc(doc(db, 'appSections', section.id), {
+              ...section,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+          }
+          sections = defaultSections;
+        } catch (error) {
+          console.error('Error initializing:', error);
+          sections = defaultSections;
+        }
+      }
+      
+      function updateStats() {
+        const enabled = sections.filter(s => s.isEnabled).length;
+        const disabled = sections.filter(s => !s.isEnabled).length;
+        
+        document.getElementById('stat-enabled').textContent = enabled;
+        document.getElementById('stat-disabled').textContent = disabled;
+        document.getElementById('stat-total').textContent = sections.length;
+      }
+      
+      function renderSections() {
+        const categories = {
+          core: document.getElementById('coreSections'),
+          content: document.getElementById('contentSections'),
+          interactive: document.getElementById('interactiveSections'),
+          information: document.getElementById('informationSections')
+        };
+        
+        // Clear all
+        Object.values(categories).forEach(el => el.innerHTML = '');
+        
+        // Group by category
+        const grouped = {};
+        sections.forEach(s => {
+          const cat = s.category || 'content';
+          if (!grouped[cat]) grouped[cat] = [];
+          grouped[cat].push(s);
+        });
+        
+        // Render each category
+        Object.entries(categories).forEach(([cat, container]) => {
+          const items = grouped[cat] || [];
+          
+          if (items.length === 0) {
+            container.innerHTML = `
+              <div class="col-12">
+                <p class="text-muted mb-0">No sections in this category</p>
+              </div>
+            `;
+            return;
+          }
+          
+          container.innerHTML = items.map(s => `
+            <div class="col-md-6 col-lg-4 mb-3">
+              <div class="card section-card ${s.isEnabled ? 'active' : 'inactive'}">
+                <div class="card-body d-flex align-items-center">
+                  <div class="section-icon bg-${s.isEnabled ? 'success' : 'danger'} bg-opacity-10 text-${s.isEnabled ? 'success' : 'danger'} me-3">
+                    <i class="${s.icon || 'bi-grid'}"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <h6 class="mb-0">${s.name}</h6>
+                    <small class="text-muted">${s.description || ''}</small>
+                  </div>
+                  <div class="form-check form-switch ms-2">
+                    <input class="form-check-input toggle-switch" type="checkbox" role="switch"
+                           ${s.isEnabled ? 'checked' : ''}
+                           onchange="toggleSection('${s.id}', this.checked)"
+                           id="toggle-${s.id}">
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        });
+      }
+      
+      // Toggle
+      window.toggleSection = async function(id, enabled) {
+        try {
+          await updateDoc(doc(db, 'appSections', id), {
+            isEnabled: enabled,
+            updatedAt: serverTimestamp()
+          });
+          
+          const section = sections.find(s => s.id === id);
+          if (section) section.isEnabled = enabled;
+          
+          updateStats();
+          renderSections();
+          
+          showToast(`${enabled ? 'Enabled' : 'Disabled'} section: ${section?.name || id}`);
+        } catch (error) {
+          console.error('Error toggling:', error);
+        }
+      };
+      
+      // Bulk actions
+      window.enableAll = async function() {
+        if (!confirm('Enable all sections?')) return;
+        for (const s of sections) {
+          await updateDoc(doc(db, 'appSections', s.id), { isEnabled: true, updatedAt: serverTimestamp() });
+          s.isEnabled = true;
+        }
+        updateStats();
+        renderSections();
+        showToast('All sections enabled');
+      };
+      
+      window.disableAll = async function() {
+        if (!confirm('Disable all sections? This will hide all features from the app.')) return;
+        for (const s of sections) {
+          await updateDoc(doc(db, 'appSections', s.id), { isEnabled: false, updatedAt: serverTimestamp() });
+          s.isEnabled = false;
+        }
+        updateStats();
+        renderSections();
+        showToast('All sections disabled');
+      };
+      
+      window.resetDefaults = async function() {
+        if (!confirm('Reset all sections to default settings?')) return;
+        await initializeDefaults();
+        await fetchSections();
+        showToast('Reset to defaults');
+      };
+      
+      window.addSection = function() {
+        document.getElementById('sectionForm').reset();
+        new bootstrap.Modal(document.getElementById('addSectionModal')).show();
+      };
+      
+      window.saveSection = async function() {
+        const id = document.getElementById('sectionId').value.trim();
+        const name = document.getElementById('sectionName').value.trim();
+        
+        if (!id || !name) {
+          alert('Please fill required fields');
+          return;
+        }
+        
+        if (sections.some(s => s.id === id)) {
+          alert('Section ID already exists');
+          return;
+        }
+        
+        const newSection = {
+          id,
+          name,
+          description: document.getElementById('sectionDescription').value.trim(),
+          category: document.getElementById('sectionCategory').value,
+          icon: document.getElementById('sectionIcon').value.trim() || 'bi-grid',
+          isEnabled: document.getElementById('sectionEnabled').checked,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        
+        try {
+          await setDoc(doc(db, 'appSections', id), newSection);
+          bootstrap.Modal.getInstance(document.getElementById('addSectionModal')).hide();
+          await fetchSections();
+          showToast(`Added section: ${name}`);
+        } catch (error) {
+          console.error('Error adding:', error);
+          alert('Error adding section');
+        }
+      };
+      
+      function showToast(message) {
+        // Simple toast notification
+        const toast = document.createElement('div');
+        toast.className = 'toast show position-fixed bottom-0 end-0 m-3';
+        toast.innerHTML = `
+          <div class="toast-header">
+            <i class="bi bi-check-circle text-success me-2"></i>
+            <strong class="me-auto">Success</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+          </div>
+          <div class="toast-body">${message}</div>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+      
+      // Init
+      fetchSections();
+    </script>
+  </body>
+</html>

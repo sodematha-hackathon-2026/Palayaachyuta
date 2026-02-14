@@ -1,0 +1,166 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+
+const bookings = [
+  { id: 'SM-A1B2C3', name: 'Ramesh Kumar', type: 'Seva', item: 'Abhisheka', amount: 1100, date: '14 Feb 2026', status: 'confirmed' },
+  { id: 'SM-D4E5F6', name: 'Lakshmi Devi', type: 'Room', item: 'Deluxe Room', amount: 2500, date: '13 Feb 2026', status: 'pending' },
+  { id: 'SM-G7H8I9', name: 'Suresh Rao', type: 'Seva', item: 'Anna Santarpane', amount: 5000, date: '12 Feb 2026', status: 'confirmed' },
+  { id: 'SM-J1K2L3', name: 'Geetha Sharma', type: 'Seva', item: 'Archana', amount: 251, date: '12 Feb 2026', status: 'cancelled' },
+  { id: 'SM-M4N5O6', name: 'Venkatesh Bhat', type: 'Room', item: 'Standard Room', amount: 1500, date: '11 Feb 2026', status: 'confirmed' },
+];
+---
+
+<AdminLayout title="Bookings" activePage="bookings">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8 animate-fade-in">
+    <div>
+      <h2 class="text-2xl font-display font-bold text-cream-50 mb-2">Booking Management</h2>
+      <p class="text-cream-400">View and manage seva and room bookings</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="flex items-center gap-2 px-5 py-3 bg-divine-card border border-divine-border text-cream-100 font-medium rounded-xl hover:border-gold-500/30 transition-all duration-300">
+        <i data-lucide="download" class="w-5 h-5"></i>
+        Export
+      </button>
+      <button class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-gold-500 to-gold-600 text-divine-bg font-semibold rounded-xl hover:from-gold-400 hover:to-gold-500 transition-all duration-300 shadow-glow-gold">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+        New Booking
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap items-center gap-4 mb-6 animate-slide-up" style="animation-delay: 100ms;">
+    <div class="flex items-center bg-divine-card border border-divine-border rounded-xl p-1">
+      {['All', 'Seva', 'Room'].map((filter, index) => (
+        <button class:list={[
+          'px-5 py-2 text-sm font-medium rounded-lg transition-all duration-300',
+          index === 0 ? 'bg-gold-500/10 text-gold-400' : 'text-cream-400 hover:text-cream-100'
+        ]}>
+          {filter}
+        </button>
+      ))}
+    </div>
+    
+    <div class="flex items-center bg-divine-card border border-divine-border rounded-xl p-1">
+      {['All Status', 'Confirmed', 'Pending', 'Cancelled'].map((status, index) => (
+        <button class:list={[
+          'px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300',
+          index === 0 ? 'bg-gold-500/10 text-gold-400' : 'text-cream-400 hover:text-cream-100'
+        ]}>
+          {status}
+        </button>
+      ))}
+    </div>
+    
+    <div class="flex-1"></div>
+    
+    <input 
+      type="date" 
+      class="px-4 py-2.5 bg-divine-card border border-divine-border rounded-xl text-sm text-cream-100 focus:outline-none focus:border-gold-500/50 transition-all duration-300"
+    />
+    
+    <div class="relative">
+      <input 
+        type="text" 
+        placeholder="Search bookings..."
+        class="w-64 px-4 py-2.5 pl-10 bg-divine-card border border-divine-border rounded-xl text-sm text-cream-100 placeholder-cream-400 focus:outline-none focus:border-gold-500/50 transition-all duration-300"
+      />
+      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-cream-400"></i>
+    </div>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="bg-divine-card/80 backdrop-blur-xl border border-divine-border rounded-2xl overflow-hidden animate-slide-up" style="animation-delay: 200ms;">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-divine-border bg-divine-cardHover/30">
+          <th class="px-6 py-4 text-left text-xs font-semibold text-cream-400 uppercase tracking-wider">Booking ID</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-cream-400 uppercase tracking-wider">Devotee</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-cream-400 uppercase tracking-wider">Type</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-cream-400 uppercase tracking-wider">Item</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-cream-400 uppercase tracking-wider">Amount</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-cream-400 uppercase tracking-wider">Date</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-cream-400 uppercase tracking-wider">Status</th>
+          <th class="px-6 py-4 text-right text-xs font-semibold text-cream-400 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-divine-border">
+        {bookings.map((booking) => (
+          <tr class="hover:bg-divine-cardHover/50 transition-colors group">
+            <td class="px-6 py-4">
+              <span class="font-mono text-sm text-gold-400">{booking.id}</span>
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-gold-500/20 to-maroon-500/20 flex items-center justify-center">
+                  <span class="text-xs font-semibold text-gold-400">{booking.name.charAt(0)}</span>
+                </div>
+                <span class="font-medium text-cream-50">{booking.name}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4">
+              <span class:list={[
+                'px-3 py-1 text-xs font-medium rounded-full',
+                booking.type === 'Seva' ? 'bg-maroon-500/10 text-maroon-400' : 'bg-cream-500/10 text-cream-300'
+              ]}>
+                {booking.type}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-cream-100">{booking.item}</td>
+            <td class="px-6 py-4 font-semibold text-cream-50">₹{booking.amount.toLocaleString()}</td>
+            <td class="px-6 py-4 text-cream-400">{booking.date}</td>
+            <td class="px-6 py-4">
+              <span class:list={[
+                'px-3 py-1 text-xs font-medium rounded-full capitalize',
+                booking.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400' :
+                booking.status === 'pending' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'
+              ]}>
+                {booking.status}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-right">
+              <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button class="p-2 rounded-lg hover:bg-gold-500/10 text-cream-400 hover:text-gold-400 transition-all">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button class="p-2 rounded-lg hover:bg-divine-surface text-cream-400 hover:text-cream-100 transition-all">
+                  <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </button>
+                <button class="p-2 rounded-lg hover:bg-maroon-500/10 text-cream-400 hover:text-maroon-400 transition-all">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    <div class="p-4 border-t border-divine-border flex items-center justify-between">
+      <p class="text-sm text-cream-400">Showing 1-5 of 156 bookings</p>
+      <div class="flex items-center gap-2">
+        <button class="p-2 rounded-lg hover:bg-divine-surface text-cream-400 disabled:opacity-50" disabled>
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button class="w-8 h-8 rounded-lg bg-gold-500/10 text-gold-400 font-medium">1</button>
+        <button class="w-8 h-8 rounded-lg hover:bg-divine-surface text-cream-400">2</button>
+        <button class="w-8 h-8 rounded-lg hover:bg-divine-surface text-cream-400">3</button>
+        <span class="text-cream-400">...</span>
+        <button class="w-8 h-8 rounded-lg hover:bg-divine-surface text-cream-400">32</button>
+        <button class="p-2 rounded-lg hover:bg-divine-surface text-cream-400">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  });
+</script>

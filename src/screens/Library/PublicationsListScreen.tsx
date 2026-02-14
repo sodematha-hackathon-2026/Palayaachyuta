@@ -91,7 +91,7 @@ const PublicationsListScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
-      <AppHeader title="ಪ್ರಕಟಣೆಗಳು" showBackButton />
+      <AppHeader title="Publications" showBackButton />
       
       {/* Search */}
       <View style={styles.searchContainer}>

@@ -1,0 +1,747 @@
+---
+/**
+ * Sode Matha Admin Dashboard - Gallery Management
+ * Upload and manage photos/videos for the gallery
+ */
+import Head from "@components/_head.astro"
+import Footer from "@components/dashboard/_footer.astro"
+import Topbar from "@components/dashboard/_topbar-sodematha.astro"
+import Sidenav from "@components/dashboard/_sidenav-sodematha.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "Sode Matha Admin | Gallery Management"
+const path = "../../../dist"
+const mainPage = "media"
+const page = "media-gallery";
+
+const pathname = Astro.url.pathname;
+const pathSegments = pathname.split('/').filter(segment => segment !== '');
+const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0;
+const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+    
+    <style>
+      .gallery-item {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        aspect-ratio: 1;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .gallery-item:hover {
+        transform: scale(1.02);
+      }
+      .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .gallery-item .overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+        opacity: 0;
+        transition: opacity 0.3s;
+        display: flex;
+        align-items: flex-end;
+        padding: 0.5rem;
+      }
+      .gallery-item:hover .overlay {
+        opacity: 1;
+      }
+      .gallery-item .actions {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .gallery-item:hover .actions {
+        opacity: 1;
+      }
+      .upload-zone {
+        border: 2px dashed #dee2e6;
+        border-radius: 12px;
+        padding: 3rem;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s;
+        cursor: pointer;
+      }
+      .upload-zone:hover, .upload-zone.dragover {
+        border-color: #007bff;
+        background: #e7f1ff;
+      }
+      .upload-zone i {
+        font-size: 3rem;
+        color: #6c757d;
+      }
+      .category-badge {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+      }
+    </style>
+  </head>
+  
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <Topbar path={path} />
+      <Sidenav path={path} mainPage={mainPage} page={page} />
+      
+      <main class="app-main">
+        <div class="app-content-header">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0">
+                  <i class="bi bi-images me-2"></i>Gallery Management
+                </h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item"><a href="../index.html">Dashboard</a></li>
+                  <li class="breadcrumb-item">Media</li>
+                  <li class="breadcrumb-item active">Gallery</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="app-content">
+          <div class="container-fluid">
+            <!-- Upload Zone -->
+            <div class="card mb-4">
+              <div class="card-body">
+                <div class="upload-zone" id="uploadZone">
+                  <i class="bi bi-cloud-arrow-up mb-3"></i>
+                  <h5>Drag & Drop Images Here</h5>
+                  <p class="text-muted mb-2">or click to browse</p>
+                  <p class="small text-muted">Supports: JPG, PNG, WebP (Max 5MB each)</p>
+                  <input type="file" id="fileInput" multiple accept="image/*" class="d-none">
+                </div>
+                
+                <!-- Upload Progress -->
+                <div id="uploadProgress" class="mt-3 d-none">
+                  <div class="progress" style="height: 25px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%">0%</div>
+                  </div>
+                  <p class="text-muted small mt-2" id="uploadStatus">Uploading...</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filters & Actions -->
+            <div class="card mb-4">
+              <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex gap-2 flex-wrap">
+                  <select class="form-select" style="width: 150px;" id="filterCategory">
+                    <option value="">All Categories</option>
+                    <option value="temple">Temple</option>
+                    <option value="events">Events</option>
+                    <option value="pontiff">Pontiff</option>
+                    <option value="festivals">Festivals</option>
+                    <option value="artifacts">Artifacts</option>
+                    <option value="branches">Branches</option>
+                  </select>
+                  <select class="form-select" style="width: 120px;" id="sortOrder">
+                    <option value="newest">Newest</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="name">Name</option>
+                  </select>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-outline-danger" id="btnDeleteSelected" disabled>
+                    <i class="bi bi-trash me-1"></i>Delete Selected
+                  </button>
+                  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAlbumModal">
+                    <i class="bi bi-folder-plus me-1"></i>Create Album
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row mb-4">
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-primary">
+                  <div class="inner">
+                    <h3 id="stat-total">--</h3>
+                    <p>Total Images</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-image"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-success">
+                  <div class="inner">
+                    <h3 id="stat-albums">--</h3>
+                    <p>Albums</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-folder"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-info">
+                  <div class="inner">
+                    <h3 id="stat-size">-- MB</h3>
+                    <p>Storage Used</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-hdd"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-warning">
+                  <div class="inner">
+                    <h3 id="stat-today">--</h3>
+                    <p>Uploaded Today</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-clock"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div class="row g-3" id="galleryGrid">
+              <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted mt-2">Loading gallery...</p>
+              </div>
+            </div>
+
+            <!-- Load More -->
+            <div class="text-center mt-4" id="loadMoreContainer" style="display: none;">
+              <button class="btn btn-outline-primary" id="btnLoadMore">
+                <i class="bi bi-arrow-down-circle me-1"></i>Load More
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <Footer />
+      </main>
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div class="modal fade" id="imagePreviewModal" tabindex="-1">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+          <div class="modal-header border-0">
+            <h6 class="modal-title text-white" id="previewTitle">Image</h6>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body text-center p-0">
+            <img id="previewImage" src="" alt="" class="img-fluid" style="max-height: 80vh;">
+          </div>
+          <div class="modal-footer border-0 justify-content-between">
+            <div class="text-white-50 small" id="previewMeta"></div>
+            <div class="btn-group">
+              <button class="btn btn-outline-light btn-sm" id="btnPrevImage">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <button class="btn btn-outline-light btn-sm" id="btnNextImage">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Image Modal -->
+    <div class="modal fade" id="editImageModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-pencil me-2"></i>Edit Image Details
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="editImageForm">
+              <input type="hidden" id="editImageId">
+              
+              <div class="text-center mb-3">
+                <img id="editImagePreview" src="" alt="" class="img-fluid rounded" style="max-height: 200px;">
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input type="text" class="form-control" id="editImageTitle" placeholder="Image title">
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" id="editImageDesc" rows="2" placeholder="Description..."></textarea>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="editImageCategory">
+                  <option value="">Uncategorized</option>
+                  <option value="temple">Temple</option>
+                  <option value="events">Events</option>
+                  <option value="pontiff">Pontiff</option>
+                  <option value="festivals">Festivals</option>
+                  <option value="artifacts">Artifacts</option>
+                  <option value="branches">Branches</option>
+                </select>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Alt Text (Accessibility)</label>
+                <input type="text" class="form-control" id="editImageAlt" placeholder="Describe the image">
+              </div>
+              
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="editImageFeatured">
+                <label class="form-check-label" for="editImageFeatured">
+                  Featured Image
+                </label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveImageDetails()">
+              <i class="bi bi-save me-1"></i>Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Album Modal -->
+    <div class="modal fade" id="createAlbumModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-folder-plus me-2"></i>Create Album
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="albumForm">
+              <div class="mb-3">
+                <label class="form-label">Album Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="albumName" required placeholder="e.g., Deepavali 2024">
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" id="albumDesc" rows="2"></textarea>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="albumCategory">
+                  <option value="events">Events</option>
+                  <option value="festivals">Festivals</option>
+                  <option value="temple">Temple</option>
+                  <option value="pontiff">Pontiff</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="createAlbum()">
+              <i class="bi bi-folder-plus me-1"></i>Create
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <Scripts path={path} />
+    
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+      
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyD-placeholder",
+        authDomain: "sode-vadiraja-matha.firebaseapp.com",
+        projectId: "sode-vadiraja-matha",
+        storageBucket: "sode-vadiraja-matha.appspot.com",
+        messagingSenderId: "123456789012",
+        appId: "1:123456789012:web:abcdef123456"
+      };
+      
+      const app = initializeApp(firebaseConfig);
+      import { 
+        getFirestore,
+        collection, 
+        getDocs, 
+        addDoc, 
+        updateDoc, 
+        deleteDoc, 
+        doc, 
+        query, 
+        orderBy,
+        where,
+        limit,
+        startAfter,
+        serverTimestamp 
+      } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+      import {
+        getStorage,
+        ref,
+        uploadBytesResumable,
+        getDownloadURL,
+        deleteObject
+      } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js';
+      
+      const db = getFirestore(app);
+      const storage = getStorage(app);
+      
+      let images = [];
+      let lastDoc = null;
+      let currentPreviewIndex = 0;
+      let selectedImages = new Set();
+      const PAGE_SIZE = 20;
+      
+      // Fetch images
+      async function fetchImages(reset = false) {
+        try {
+          if (reset) {
+            images = [];
+            lastDoc = null;
+          }
+          
+          const galleryRef = collection(db, 'gallery');
+          let q = query(galleryRef, orderBy('createdAt', 'desc'), limit(PAGE_SIZE));
+          
+          if (lastDoc) {
+            q = query(galleryRef, orderBy('createdAt', 'desc'), startAfter(lastDoc), limit(PAGE_SIZE));
+          }
+          
+          const snapshot = await getDocs(q);
+          
+          if (!snapshot.empty) {
+            lastDoc = snapshot.docs[snapshot.docs.length - 1];
+            
+            const newImages = snapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data(),
+              createdAt: doc.data().createdAt?.toDate()
+            }));
+            
+            images = reset ? newImages : [...images, ...newImages];
+          }
+          
+          updateStats();
+          renderGallery();
+          
+          document.getElementById('loadMoreContainer').style.display = 
+            snapshot.size === PAGE_SIZE ? 'block' : 'none';
+        } catch (error) {
+          console.error('Error fetching images:', error);
+          // Show mock data on error
+          renderEmptyState();
+        }
+      }
+      
+      function updateStats() {
+        document.getElementById('stat-total').textContent = images.length;
+        document.getElementById('stat-albums').textContent = new Set(images.map(i => i.albumId).filter(Boolean)).size;
+        
+        const totalSize = images.reduce((sum, i) => sum + (i.size || 0), 0);
+        document.getElementById('stat-size').textContent = (totalSize / (1024*1024)).toFixed(1) + ' MB';
+        
+        const today = new Date().toDateString();
+        const todayCount = images.filter(i => i.createdAt?.toDateString() === today).length;
+        document.getElementById('stat-today').textContent = todayCount;
+      }
+      
+      function renderGallery() {
+        const grid = document.getElementById('galleryGrid');
+        
+        if (images.length === 0) {
+          renderEmptyState();
+          return;
+        }
+        
+        grid.innerHTML = images.map((img, index) => `
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="gallery-item" data-id="${img.id}" onclick="previewImage(${index})">
+              <img src="${img.thumbnailUrl || img.url}" alt="${img.alt || img.title || 'Gallery image'}"
+                   loading="lazy"
+                   onerror="this.src='https://via.placeholder.com/300x300/e9ecef/6c757d?text=No+Image'">
+              ${img.category ? `<span class="category-badge badge bg-primary">${img.category}</span>` : ''}
+              <div class="overlay">
+                <span class="text-white small">${img.title || 'Untitled'}</span>
+              </div>
+              <div class="actions">
+                <input type="checkbox" class="form-check-input image-select" 
+                       data-id="${img.id}" onclick="event.stopPropagation(); toggleSelect('${img.id}')">
+                <button class="btn btn-sm btn-light ms-1" onclick="event.stopPropagation(); editImage('${img.id}')">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger ms-1" onclick="event.stopPropagation(); deleteImage('${img.id}')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      function renderEmptyState() {
+        document.getElementById('galleryGrid').innerHTML = `
+          <div class="col-12 text-center py-5">
+            <i class="bi bi-images fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No images in gallery</p>
+            <p class="small text-muted">Upload your first image using the drop zone above</p>
+          </div>
+        `;
+      }
+      
+      // Upload handling
+      const uploadZone = document.getElementById('uploadZone');
+      const fileInput = document.getElementById('fileInput');
+      
+      uploadZone.addEventListener('click', () => fileInput.click());
+      
+      uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+      });
+      
+      uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('dragover');
+      });
+      
+      uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+      });
+      
+      fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+      });
+      
+      async function handleFiles(files) {
+        const validFiles = Array.from(files).filter(f => {
+          const valid = f.type.startsWith('image/') && f.size <= 5 * 1024 * 1024;
+          if (!valid) console.warn('Skipping invalid file:', f.name);
+          return valid;
+        });
+        
+        if (validFiles.length === 0) {
+          alert('No valid files. Please upload images under 5MB.');
+          return;
+        }
+        
+        const progressContainer = document.getElementById('uploadProgress');
+        const progressBar = progressContainer.querySelector('.progress-bar');
+        const statusText = document.getElementById('uploadStatus');
+        
+        progressContainer.classList.remove('d-none');
+        
+        for (let i = 0; i < validFiles.length; i++) {
+          const file = validFiles[i];
+          statusText.textContent = `Uploading ${i + 1}/${validFiles.length}: ${file.name}`;
+          
+          try {
+            await uploadFile(file, (progress) => {
+              const total = ((i + progress) / validFiles.length) * 100;
+              progressBar.style.width = `${total}%`;
+              progressBar.textContent = `${Math.round(total)}%`;
+            });
+          } catch (error) {
+            console.error('Upload failed:', file.name, error);
+          }
+        }
+        
+        statusText.textContent = 'Upload complete!';
+        setTimeout(() => {
+          progressContainer.classList.add('d-none');
+          progressBar.style.width = '0%';
+        }, 2000);
+        
+        fetchImages(true);
+      }
+      
+      async function uploadFile(file, onProgress) {
+        const filename = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+        const storageRef = ref(storage, `gallery/${filename}`);
+        
+        return new Promise((resolve, reject) => {
+          const uploadTask = uploadBytesResumable(storageRef, file);
+          
+          uploadTask.on('state_changed',
+            (snapshot) => {
+              const progress = snapshot.bytesTransferred / snapshot.totalBytes;
+              onProgress(progress);
+            },
+            reject,
+            async () => {
+              const url = await getDownloadURL(uploadTask.snapshot.ref);
+              
+              await addDoc(collection(db, 'gallery'), {
+                url,
+                filename,
+                title: file.name.replace(/\.[^.]+$/, ''),
+                size: file.size,
+                type: file.type,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+              });
+              
+              resolve(url);
+            }
+          );
+        });
+      }
+      
+      // Preview
+      window.previewImage = function(index) {
+        currentPreviewIndex = index;
+        const img = images[index];
+        
+        document.getElementById('previewTitle').textContent = img.title || 'Untitled';
+        document.getElementById('previewImage').src = img.url;
+        document.getElementById('previewMeta').textContent = 
+          `${img.category || 'Uncategorized'} • ${formatDate(img.createdAt)}`;
+        
+        new bootstrap.Modal(document.getElementById('imagePreviewModal')).show();
+      };
+      
+      document.getElementById('btnPrevImage').addEventListener('click', () => {
+        if (currentPreviewIndex > 0) {
+          previewImage(currentPreviewIndex - 1);
+        }
+      });
+      
+      document.getElementById('btnNextImage').addEventListener('click', () => {
+        if (currentPreviewIndex < images.length - 1) {
+          previewImage(currentPreviewIndex + 1);
+        }
+      });
+      
+      // Edit
+      window.editImage = function(id) {
+        const img = images.find(i => i.id === id);
+        if (!img) return;
+        
+        document.getElementById('editImageId').value = id;
+        document.getElementById('editImagePreview').src = img.thumbnailUrl || img.url;
+        document.getElementById('editImageTitle').value = img.title || '';
+        document.getElementById('editImageDesc').value = img.description || '';
+        document.getElementById('editImageCategory').value = img.category || '';
+        document.getElementById('editImageAlt').value = img.alt || '';
+        document.getElementById('editImageFeatured').checked = img.featured || false;
+        
+        new bootstrap.Modal(document.getElementById('editImageModal')).show();
+      };
+      
+      window.saveImageDetails = async function() {
+        const id = document.getElementById('editImageId').value;
+        
+        try {
+          await updateDoc(doc(db, 'gallery', id), {
+            title: document.getElementById('editImageTitle').value.trim(),
+            description: document.getElementById('editImageDesc').value.trim(),
+            category: document.getElementById('editImageCategory').value,
+            alt: document.getElementById('editImageAlt').value.trim(),
+            featured: document.getElementById('editImageFeatured').checked,
+            updatedAt: serverTimestamp()
+          });
+          
+          bootstrap.Modal.getInstance(document.getElementById('editImageModal')).hide();
+          fetchImages(true);
+        } catch (error) {
+          console.error('Error saving:', error);
+          alert('Error saving changes');
+        }
+      };
+      
+      // Delete
+      window.deleteImage = async function(id) {
+        if (!confirm('Delete this image?')) return;
+        
+        try {
+          const img = images.find(i => i.id === id);
+          if (img?.filename) {
+            await deleteObject(ref(storage, `gallery/${img.filename}`));
+          }
+          await deleteDoc(doc(db, 'gallery', id));
+          fetchImages(true);
+        } catch (error) {
+          console.error('Error deleting:', error);
+        }
+      };
+      
+      // Selection
+      window.toggleSelect = function(id) {
+        if (selectedImages.has(id)) {
+          selectedImages.delete(id);
+        } else {
+          selectedImages.add(id);
+        }
+        document.getElementById('btnDeleteSelected').disabled = selectedImages.size === 0;
+      };
+      
+      document.getElementById('btnDeleteSelected').addEventListener('click', async () => {
+        if (!confirm(`Delete ${selectedImages.size} selected images?`)) return;
+        
+        for (const id of selectedImages) {
+          await deleteImage(id);
+        }
+        selectedImages.clear();
+      });
+      
+      // Album
+      window.createAlbum = async function() {
+        const name = document.getElementById('albumName').value.trim();
+        if (!name) {
+          alert('Album name required');
+          return;
+        }
+        
+        try {
+          await addDoc(collection(db, 'albums'), {
+            name,
+            description: document.getElementById('albumDesc').value.trim(),
+            category: document.getElementById('albumCategory').value,
+            createdAt: serverTimestamp()
+          });
+          
+          bootstrap.Modal.getInstance(document.getElementById('createAlbumModal')).hide();
+          document.getElementById('albumForm').reset();
+          alert('Album created successfully!');
+        } catch (error) {
+          console.error('Error creating album:', error);
+        }
+      };
+      
+      // Load more
+      document.getElementById('btnLoadMore').addEventListener('click', () => fetchImages(false));
+      
+      // Filter
+      document.getElementById('filterCategory').addEventListener('change', () => fetchImages(true));
+      
+      function formatDate(date) {
+        if (!date) return '-';
+        return new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      
+      // Init
+      fetchImages(true);
+    </script>
+  </body>
+</html>

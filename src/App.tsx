@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 
 import { AuthProvider } from '@/context/AuthContext';
 import { LanguageProvider } from '@/context/LanguageContext';
+import { AppModeProvider } from '@/context/AppModeContext';
 import ApplicationNavigator from '@/navigation/Application';
 import { ThemeProvider } from '@/theme';
 import i18n from '@/i18n';
@@ -31,7 +32,9 @@ function App() {
           <ThemeProvider storage={storage}>
             <LanguageProvider>
               <AuthProvider>
-                <ApplicationNavigator />
+                <AppModeProvider>
+                  <ApplicationNavigator />
+                </AppModeProvider>
               </AuthProvider>
             </LanguageProvider>
           </ThemeProvider>

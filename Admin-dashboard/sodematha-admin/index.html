@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sode Matha Admin - Dashboard</title>
+  
+  <!-- Bootstrap 5 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #667eea;
+      --secondary-color: #764ba2;
+      --sidebar-bg: #1e1e2d;
+      --sidebar-hover: #2d2d3f;
+      --topbar-bg: #ffffff;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      min-height: 100vh;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--sidebar-bg);
+      min-height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .sidebar-brand {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .sidebar-brand h3 {
+      color: #fff;
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    
+    .sidebar-brand small {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.75rem;
+    }
+    
+    .sidebar-nav {
+      padding: 1rem 0;
+    }
+    
+    .nav-section {
+      padding: 0.5rem 1.5rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 1rem;
+    }
+    
+    .sidebar-nav .nav-link {
+      color: rgba(255,255,255,0.7);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+    
+    .sidebar-nav .nav-link:hover,
+    .sidebar-nav .nav-link.active {
+      background: var(--sidebar-hover);
+      color: #fff;
+      border-left-color: var(--primary-color);
+    }
+    
+    .sidebar-nav .nav-link i {
+      font-size: 1.1rem;
+      width: 24px;
+    }
+    
+    /* Main Content */
+    .main-content {
+      margin-left: 280px;
+      min-height: 100vh;
+    }
+    
+    .topbar {
+      background: var(--topbar-bg);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .content {
+      padding: 2rem;
+    }
+    
+    /* Cards */
+    .stat-card {
+      border-radius: 12px;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    
+    .stat-card h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    
+    /* Quick Action Cards */
+    .quick-action {
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
+    
+    .quick-action:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .quick-action i {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    /* Welcome Banner */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      border-radius: 16px;
+      padding: 2rem;
+      color: white;
+    }
+    
+    /* Activity List */
+    .activity-item {
+      padding: 0.75rem;
+      border-left: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    
+    .activity-item:hover {
+      background: #f8f9fa;
+      border-left-color: var(--primary-color);
+    }
+    
+    /* Badge Pills */
+    .section-badge {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <h3>🙏 Sode Matha</h3>
+      <small>Admin Dashboard</small>
+    </div>
+    
+    <div class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="index.html" class="nav-link active">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+      
+      <div class="nav-section">Content Management</div>
+      <a href="news.html" class="nav-link">
+        <i class="bi bi-newspaper"></i>
+        <span>News & Updates</span>
+      </a>
+      <a href="gallery.html" class="nav-link">
+        <i class="bi bi-images"></i>
+        <span>Gallery</span>
+      </a>
+      
+      <div class="nav-section">Devotee Services</div>
+      <a href="sevas.html" class="nav-link">
+        <i class="bi bi-flower1"></i>
+        <span>Sevas Management</span>
+      </a>
+      <a href="bookings.html" class="nav-link">
+        <i class="bi bi-calendar-check"></i>
+        <span>Bookings</span>
+      </a>
+      
+      <div class="nav-section">Settings</div>
+      <a href="sections.html" class="nav-link">
+        <i class="bi bi-toggles"></i>
+        <span>App Sections</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <h5 class="mb-0">Dashboard</h5>
+        <small class="text-muted">Welcome back, Admin</small>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light">
+          <i class="bi bi-bell"></i>
+        </button>
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle me-1"></i> Admin
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#">Profile</a></li>
+            <li><a class="dropdown-item" href="#">Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="#">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner mb-4">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h2 class="mb-2">🙏 Welcome to Sode Matha Admin</h2>
+            <p class="mb-0 opacity-75">
+              Manage your temple's digital presence, sevas, news, gallery and more from this dashboard.
+            </p>
+          </div>
+          <div class="col-md-4 text-end d-none d-md-block">
+            <span style="font-size: 5rem;">🕉️</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h2 id="stat-news">0</h2>
+                  <p class="mb-0">News Articles</p>
+                </div>
+                <div class="stat-icon bg-white bg-opacity-25">
+                  <i class="bi bi-newspaper"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h2 id="stat-sevas">0</h2>
+                  <p class="mb-0">Active Sevas</p>
+                </div>
+                <div class="stat-icon bg-white bg-opacity-25">
+                  <i class="bi bi-flower1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card stat-card bg-warning text-dark">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h2 id="stat-bookings">0</h2>
+                  <p class="mb-0">Pending Bookings</p>
+                </div>
+                <div class="stat-icon bg-dark bg-opacity-10">
+                  <i class="bi bi-calendar-check"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card stat-card bg-info text-white">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h2 id="stat-gallery">0</h2>
+                  <p class="mb-0">Gallery Images</p>
+                </div>
+                <div class="stat-icon bg-white bg-opacity-25">
+                  <i class="bi bi-images"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions & Recent Activity -->
+      <div class="row g-4">
+        <!-- Quick Actions -->
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header bg-white">
+              <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-6">
+                  <a href="news.html" class="quick-action bg-primary bg-opacity-10">
+                    <i class="bi bi-plus-circle text-primary d-block"></i>
+                    <strong>Add News</strong>
+                    <small class="d-block text-muted">Create announcement</small>
+                  </a>
+                </div>
+                <div class="col-6">
+                  <a href="sevas.html" class="quick-action bg-success bg-opacity-10">
+                    <i class="bi bi-flower1 text-success d-block"></i>
+                    <strong>Add Seva</strong>
+                    <small class="d-block text-muted">New seva type</small>
+                  </a>
+                </div>
+                <div class="col-6">
+                  <a href="gallery.html" class="quick-action bg-info bg-opacity-10">
+                    <i class="bi bi-cloud-upload text-info d-block"></i>
+                    <strong>Upload Photos</strong>
+                    <small class="d-block text-muted">Add to gallery</small>
+                  </a>
+                </div>
+                <div class="col-6">
+                  <a href="sections.html" class="quick-action bg-warning bg-opacity-10">
+                    <i class="bi bi-toggles text-warning d-block"></i>
+                    <strong>App Sections</strong>
+                    <small class="d-block text-muted">Toggle features</small>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+              <button class="btn btn-sm btn-outline-primary" onclick="loadActivity()">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <div id="activityList">
+                <div class="text-center py-5">
+                  <div class="spinner-border spinner-border-sm text-primary"></div>
+                  <p class="text-muted small mt-2 mb-0">Loading...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- App Sections Status -->
+      <div class="card mt-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-grid me-2"></i>App Sections Status</h5>
+          <a href="sections.html" class="btn btn-sm btn-outline-primary">Manage</a>
+        </div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2" id="sectionsStatus">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+    
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAucLHVG8oTKWS-etfBBzy15LmTv1uGdyY",
+      authDomain: "sodematha-38238.firebaseapp.com",
+      projectId: "sodematha-38238",
+      storageBucket: "sodematha-38238.firebasestorage.app",
+      messagingSenderId: "298805752431",
+      appId: "1:298805752431:web:ea8547165ccc7d4b5e539a"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    
+    // Load Dashboard Stats
+    async function loadStats() {
+      try {
+        const newsSnap = await getDocs(collection(db, 'news'));
+        document.getElementById('stat-news').textContent = newsSnap.size;
+        
+        const sevasSnap = await getDocs(query(collection(db, 'sevaTypes'), where('isActive', '==', true)));
+        document.getElementById('stat-sevas').textContent = sevasSnap.size;
+        
+        const bookingsSnap = await getDocs(query(collection(db, 'sevaBookings'), where('status', '==', 'pending')));
+        document.getElementById('stat-bookings').textContent = bookingsSnap.size;
+        
+        const gallerySnap = await getDocs(collection(db, 'gallery'));
+        document.getElementById('stat-gallery').textContent = gallerySnap.size;
+      } catch (e) {
+        console.error('Error loading stats:', e);
+      }
+    }
+    
+    // Load Recent Activity
+    window.loadActivity = async function() {
+      const container = document.getElementById('activityList');
+      try {
+        const snap = await getDocs(query(collection(db, 'activity'), orderBy('timestamp', 'desc'), limit(5)));
+        
+        if (snap.empty) {
+          container.innerHTML = '<div class="text-center py-4 text-muted">No recent activity</div>';
+          return;
+        }
+        
+        container.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          const time = d.timestamp?.toDate ? timeAgo(d.timestamp.toDate()) : '';
+          return `
+            <div class="activity-item">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <strong>${d.action || 'Activity'}</strong>
+                  <p class="mb-0 text-muted small">${d.description || ''}</p>
+                </div>
+                <small class="text-muted">${time}</small>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        container.innerHTML = '<div class="text-center py-4 text-muted">Unable to load activity</div>';
+      }
+    }
+    
+    // Load Sections Status
+    async function loadSections() {
+      const container = document.getElementById('sectionsStatus');
+      try {
+        const snap = await getDocs(collection(db, 'appSections'));
+        
+        if (snap.empty) {
+          container.innerHTML = '<span class="text-muted">No sections configured</span>';
+          return;
+        }
+        
+        container.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          const isOn = d.isEnabled !== false;
+          return `<span class="section-badge ${isOn ? 'bg-success' : 'bg-secondary'} text-white">
+            <i class="bi bi-${isOn ? 'check-circle' : 'x-circle'} me-1"></i>${d.name || doc.id}
+          </span>`;
+        }).join('');
+      } catch (e) {
+        container.innerHTML = '<span class="text-muted">Unable to load</span>';
+      }
+    }
+    
+    function timeAgo(date) {
+      const seconds = Math.floor((new Date() - date) / 1000);
+      if (seconds < 60) return 'Just now';
+      if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+      if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+      return Math.floor(seconds / 86400) + 'd ago';
+    }
+    
+    // Init
+    loadStats();
+    loadActivity();
+    loadSections();
+  </script>
+</body>
+</html>

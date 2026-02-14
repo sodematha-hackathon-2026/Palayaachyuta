@@ -40,7 +40,9 @@ const menuSections: MenuSection[] = [
       { id: 'panchanga', title: 'Panchanga', titleKannada: 'ಪಂಚಾಂಗ', icon: 'calendar-month', route: 'Panchanga' },
       { id: 'sevas', title: 'Sevas', titleKannada: 'ಸೇವೆಗಳು', icon: 'hand-heart', route: 'Sevas' },
       { id: 'library', title: 'Library', titleKannada: 'ಗ್ರಂಥಾಲಯ', icon: 'book-open-blank-variant', route: 'Library' },
-      { id: 'history', title: 'About Matha', titleKannada: 'ಮಠದ ಬಗ್ಗೆ', icon: 'book-open-page-variant', route: 'History' },
+      { id: 'akhyana', title: 'Akhyana Mandira', titleKannada: 'ಆಖ್ಯಾನ ಮಂದಿರ', icon: 'book-open-page-variant', route: 'AkhyanaMandira' },
+      { id: 'vidwat', title: 'Vidwat Vibhaga', titleKannada: 'ವಿದ್ವತ್ ವಿಭಾಗ', icon: 'library', route: 'Vidwat' },
+      { id: 'history', title: 'About Matha', titleKannada: 'ಮಠದ ಬಗ್ಗೆ', icon: 'bank', route: 'History' },
     ],
   },
   {
@@ -48,6 +50,7 @@ const menuSections: MenuSection[] = [
     title: 'Engage',
     icon: 'lightning-bolt',
     items: [
+      { id: 'sanchara', title: 'Sanchara', titleKannada: 'ಸಂಚಾರ', icon: 'map-marker-star', route: 'PontiffSanchara' },
       { id: 'quiz', title: 'Youth Quiz', titleKannada: 'ಯುವ ಪ್ರಶ್ನೋತ್ತರ', icon: 'head-question', route: 'YouthQuiz' },
       { id: 'gallery', title: 'Gallery', titleKannada: 'ಗ್ಯಾಲರಿ', icon: 'image-multiple', route: 'Gallery' },
       { id: 'feed', title: 'Feed / Announcements', titleKannada: 'ಪ್ರಕಟಣೆಗಳು', icon: 'bulletin-board', route: 'NewsList' },
@@ -59,6 +62,7 @@ const menuSections: MenuSection[] = [
     icon: 'map-marker',
     items: [
       { id: 'room', title: 'Room Booking', titleKannada: 'ವಸತಿ ಬುಕಿಂಗ್', icon: 'bed', route: 'RoomBooking' },
+      { id: 'travel', title: 'How to Reach', titleKannada: 'ಹೇಗೆ ತಲುಪುವುದು', icon: 'map-marker-path', route: 'TravelRoutes' },
       { id: 'branches', title: 'Branch Directory', titleKannada: 'ಶಾಖಾ ಮಾಹಿತಿ', icon: 'map-marker-multiple', route: 'BranchDirectory' },
       { id: 'contact', title: 'Contact Us', titleKannada: 'ಸಂಪರ್ಕಿಸಿ', icon: 'phone', route: 'ContactUs' },
     ],
@@ -70,7 +74,7 @@ const menuSections: MenuSection[] = [
     items: [
       { id: 'register', title: 'Devotee Registration', titleKannada: 'ಭಕ್ತರ ನೋಂದಣಿ', icon: 'account-plus', route: 'DevoteeRegistration' },
       { id: 'profile', title: 'Profile & Family', titleKannada: 'ಪ್ರೊಫೈಲ್', icon: 'account', route: 'Profile' },
-      { id: 'settings', title: 'Settings', titleKannada: 'ಸೆಟ್ಟಿಂಗ್ಸ್', icon: 'cog', route: 'Settings' },
+      { id: 'appmode', title: 'App Mode', titleKannada: 'ಆಪ್ ಮೋಡ್', icon: 'tune-variant', route: 'AppMode' },
     ],
   },
 ];

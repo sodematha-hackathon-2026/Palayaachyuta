@@ -51,9 +51,9 @@ server:
 
 # Firebase Configuration
 firebase:
-  credentials-path: ${FIREBASE_CREDENTIALS_PATH:C:/Users/SAMANTH/Desktop/BOSSSS/backend/firebase-service-account.json}
-  database-url: ${FIREBASE_DATABASE_URL:https://sodematha-default-rtdb.firebaseio.com}
-  storage-bucket: ${FIREBASE_STORAGE_BUCKET:sodematha.appspot.com}
+  credentials-path: ${FIREBASE_CREDENTIALS_PATH:./firebase-service-account.json}
+  database-url: ${FIREBASE_DATABASE_URL:https://muttmobile-41b72.firebaseio.com}
+  storage-bucket: ${FIREBASE_STORAGE_BUCKET:muttmobile-41b72.firebasestorage.app}
 
 # Google Cloud Storage
 gcs:

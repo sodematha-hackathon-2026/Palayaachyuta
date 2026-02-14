@@ -35,6 +35,13 @@ import {
   NewsListScreen,
   NewsDetailScreen,
   LibraryScreen,
+  JapaCounterScreen,
+  YatraPhotosScreen,
+  TravelRoutesScreen,
+  AkhyanaMandiraScreen,
+  AppModeScreen,
+  VidwatScreen,
+  PontiffSancharaScreen,
 } from '@/screens';
 import { BottomTabNavigator } from '@/navigation/BottomTabNavigator';
 
@@ -80,6 +87,13 @@ function MainAppNavigator() {
       <Drawer.Screen name="NewsList" component={NewsListScreen} />
       <Drawer.Screen name="NewsDetail" component={NewsDetailScreen} />
       <Drawer.Screen name="Library" component={LibraryScreen} />
+      <Drawer.Screen name="JapaCounter" component={JapaCounterScreen} />
+      <Drawer.Screen name="YatraPhotos" component={YatraPhotosScreen} />
+      <Drawer.Screen name="TravelRoutes" component={TravelRoutesScreen} />
+      <Drawer.Screen name="AkhyanaMandira" component={AkhyanaMandiraScreen} />
+      <Drawer.Screen name="AppMode" component={AppModeScreen} />
+      <Drawer.Screen name="Vidwat" component={VidwatScreen} />
+      <Drawer.Screen name="PontiffSanchara" component={PontiffSancharaScreen} />
       <Drawer.Screen name={Paths.Example} component={Example} />
     </Drawer.Navigator>
   );

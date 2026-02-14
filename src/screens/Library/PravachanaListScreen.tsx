@@ -75,7 +75,7 @@ const PravachanaListScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
-      <AppHeader title="ಪ್ರವಚನ" showBackButton />
+      <AppHeader title="Pravachana" showBackButton />
       
       {/* Search */}
       <View style={styles.searchContainer}>

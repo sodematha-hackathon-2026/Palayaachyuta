@@ -1,0 +1,603 @@
+---
+/**
+ * Sode Matha Admin Dashboard - News Management
+ * CRUD operations for news/announcements
+ */
+import Head from "@components/_head.astro"
+import Footer from "@components/dashboard/_footer.astro"
+import Topbar from "@components/dashboard/_topbar-sodematha.astro"
+import Sidenav from "@components/dashboard/_sidenav-sodematha.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "Sode Matha Admin | News Management"
+const path = "../../../dist"
+const mainPage = "media"
+const page = "media-news";
+
+const pathname = Astro.url.pathname;
+const pathSegments = pathname.split('/').filter(segment => segment !== '');
+const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0;
+const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+    
+    <style>
+      .news-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .news-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      }
+      .priority-high { border-left: 4px solid #dc3545; }
+      .priority-normal { border-left: 4px solid #ffc107; }
+      .priority-low { border-left: 4px solid #28a745; }
+      .category-badge { font-size: 0.75rem; }
+      .news-image { 
+        width: 80px; 
+        height: 60px; 
+        object-fit: cover; 
+        border-radius: 4px;
+      }
+      .status-published { color: #28a745; }
+      .status-draft { color: #6c757d; }
+    </style>
+  </head>
+  
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <Topbar path={path} />
+      <Sidenav path={path} mainPage={mainPage} page={page} />
+      
+      <main class="app-main">
+        <div class="app-content-header">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0">
+                  <i class="bi bi-newspaper me-2"></i>News & Announcements
+                </h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item"><a href="../index.html">Dashboard</a></li>
+                  <li class="breadcrumb-item">Media</li>
+                  <li class="breadcrumb-item active">News</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="app-content">
+          <div class="container-fluid">
+            <!-- Action Bar -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body d-flex justify-content-between align-items-center">
+                    <div class="d-flex gap-2">
+                      <div class="input-group" style="width: 300px;">
+                        <input type="text" class="form-control" placeholder="Search news..." id="searchNews">
+                        <button class="btn btn-outline-primary" type="button">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                      <select class="form-select" style="width: 150px;" id="filterCategory">
+                        <option value="">All Categories</option>
+                        <option value="announcement">Announcements</option>
+                        <option value="event">Events</option>
+                        <option value="news">News</option>
+                        <option value="update">Updates</option>
+                      </select>
+                      <select class="form-select" style="width: 150px;" id="filterStatus">
+                        <option value="">All Status</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createNewsModal">
+                      <i class="bi bi-plus-lg me-2"></i>Create News
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row mb-4">
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-primary">
+                  <div class="inner">
+                    <h3 id="stat-total">--</h3>
+                    <p>Total Articles</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-file-text"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-success">
+                  <div class="inner">
+                    <h3 id="stat-published">--</h3>
+                    <p>Published</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-check-circle"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-warning">
+                  <div class="inner">
+                    <h3 id="stat-drafts">--</h3>
+                    <p>Drafts</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-pencil"></i></div>
+                </div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box text-bg-info">
+                  <div class="inner">
+                    <h3 id="stat-views">--</h3>
+                    <p>Total Views</p>
+                  </div>
+                  <div class="icon"><i class="bi bi-eye"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- News Table -->
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="card-title mb-0">All News Articles</h5>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0" id="newsTable">
+                        <thead class="table-light">
+                          <tr>
+                            <th style="width: 40px;">
+                              <input type="checkbox" class="form-check-input" id="selectAll">
+                            </th>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Views</th>
+                            <th>Published</th>
+                            <th style="width: 120px;">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="newsTableBody">
+                          <tr>
+                            <td colspan="9" class="text-center py-5">
+                              <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                              </div>
+                              <p class="text-muted mt-2 mb-0">Loading news...</p>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="card-footer d-flex justify-content-between align-items-center">
+                    <span class="text-muted" id="pagination-info">Showing 0 of 0 articles</span>
+                    <nav>
+                      <ul class="pagination pagination-sm mb-0" id="pagination">
+                      </ul>
+                    </nav>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <Footer />
+      </main>
+    </div>
+
+    <!-- Create/Edit News Modal -->
+    <div class="modal fade" id="createNewsModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="newsModalTitle">
+              <i class="bi bi-plus-circle me-2"></i>Create News Article
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="newsForm">
+              <input type="hidden" id="newsId">
+              
+              <div class="row mb-3">
+                <div class="col-md-8">
+                  <label class="form-label">Title <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="newsTitle" required 
+                         placeholder="Enter article title">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Category <span class="text-danger">*</span></label>
+                  <select class="form-select" id="newsCategory" required>
+                    <option value="">Select Category</option>
+                    <option value="announcement">Announcement</option>
+                    <option value="event">Event</option>
+                    <option value="news">News</option>
+                    <option value="update">Update</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-md-8">
+                  <label class="form-label">Summary</label>
+                  <input type="text" class="form-control" id="newsSummary" 
+                         placeholder="Brief summary (shown in listings)">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Priority</label>
+                  <select class="form-select" id="newsPriority">
+                    <option value="normal">Normal</option>
+                    <option value="high">High (Featured)</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Content <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="newsContent" rows="6" required
+                          placeholder="Write the full article content..."></textarea>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-md-8">
+                  <label class="form-label">Image URL</label>
+                  <input type="url" class="form-control" id="newsImageUrl" 
+                         placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Or Upload Image</label>
+                  <input type="file" class="form-control" id="newsImageFile" accept="image/*">
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Tags</label>
+                <input type="text" class="form-control" id="newsTags" 
+                       placeholder="Enter tags separated by commas">
+              </div>
+              
+              <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="newsPublished">
+                <label class="form-check-label" for="newsPublished">
+                  Publish immediately
+                </label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-outline-primary" id="btnSaveDraft">
+              <i class="bi bi-file-earmark me-1"></i>Save as Draft
+            </button>
+            <button type="button" class="btn btn-primary" id="btnPublish">
+              <i class="bi bi-send me-1"></i>Publish
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteNewsModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title text-danger">
+              <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p>Are you sure you want to delete this news article?</p>
+            <p class="fw-bold" id="deleteNewsTitle"></p>
+            <p class="text-muted small">This action cannot be undone.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger" id="btnConfirmDelete">
+              <i class="bi bi-trash me-1"></i>Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <Scripts path={path} />
+    
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+      import { 
+        getFirestore,
+        collection, 
+        getDocs, 
+        addDoc, 
+        updateDoc, 
+        deleteDoc, 
+        doc, 
+        query, 
+        orderBy,
+        serverTimestamp 
+      } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+      
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyD-placeholder",
+        authDomain: "sode-vadiraja-matha.firebaseapp.com",
+        projectId: "sode-vadiraja-matha",
+        storageBucket: "sode-vadiraja-matha.appspot.com",
+        messagingSenderId: "123456789012",
+        appId: "1:123456789012:web:abcdef123456"
+      };
+      
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      
+      let allNews = [];
+      let deleteNewsId = null;
+      
+      // Fetch all news
+      async function fetchNews() {
+        try {
+          const newsRef = collection(db, 'news');
+          const q = query(newsRef, orderBy('createdAt', 'desc'));
+          const snapshot = await getDocs(q);
+          
+          allNews = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+            publishedAt: doc.data().publishedAt?.toDate(),
+            createdAt: doc.data().createdAt?.toDate(),
+          }));
+          
+          updateStats();
+          renderTable();
+        } catch (error) {
+          console.error('Error fetching news:', error);
+          showToast('Error loading news', 'error');
+        }
+      }
+      
+      // Update statistics
+      function updateStats() {
+        document.getElementById('stat-total').textContent = allNews.length;
+        document.getElementById('stat-published').textContent = allNews.filter(n => n.isPublished).length;
+        document.getElementById('stat-drafts').textContent = allNews.filter(n => !n.isPublished).length;
+        document.getElementById('stat-views').textContent = allNews.reduce((sum, n) => sum + (n.viewCount || 0), 0);
+      }
+      
+      // Render table
+      function renderTable() {
+        const tbody = document.getElementById('newsTableBody');
+        
+        if (allNews.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" class="text-center py-5">
+                <i class="bi bi-newspaper fs-1 text-muted"></i>
+                <p class="text-muted mt-2">No news articles yet</p>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createNewsModal">
+                  <i class="bi bi-plus-lg me-1"></i>Create First Article
+                </button>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        tbody.innerHTML = allNews.map(news => `
+          <tr>
+            <td><input type="checkbox" class="form-check-input news-checkbox" data-id="${news.id}"></td>
+            <td>
+              ${news.imageUrl 
+                ? `<img src="${news.imageUrl}" class="news-image" alt="${news.title}">`
+                : `<div class="news-image bg-light d-flex align-items-center justify-content-center">
+                     <i class="bi bi-image text-muted"></i>
+                   </div>`
+              }
+            </td>
+            <td>
+              <div class="fw-semibold">${news.title}</div>
+              <small class="text-muted">${news.summary || ''}</small>
+            </td>
+            <td>
+              <span class="badge category-badge bg-${getCategoryColor(news.category)}">
+                ${news.category || 'news'}
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-${getPriorityColor(news.priority)}">${news.priority || 'normal'}</span>
+            </td>
+            <td>
+              ${news.isPublished 
+                ? '<span class="status-published"><i class="bi bi-check-circle-fill me-1"></i>Published</span>'
+                : '<span class="status-draft"><i class="bi bi-pencil me-1"></i>Draft</span>'
+              }
+            </td>
+            <td>${news.viewCount || 0}</td>
+            <td>${news.publishedAt ? formatDate(news.publishedAt) : '-'}</td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" onclick="editNews('${news.id}')" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-outline-danger" onclick="confirmDelete('${news.id}', '${news.title}')" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+        
+        document.getElementById('pagination-info').textContent = 
+          `Showing ${allNews.length} of ${allNews.length} articles`;
+      }
+      
+      function getCategoryColor(category) {
+        const colors = { announcement: 'primary', event: 'success', news: 'info', update: 'warning' };
+        return colors[category] || 'secondary';
+      }
+      
+      function getPriorityColor(priority) {
+        const colors = { high: 'danger', normal: 'warning', low: 'success' };
+        return colors[priority] || 'warning';
+      }
+      
+      function formatDate(date) {
+        return new Date(date).toLocaleDateString('en-IN', { 
+          day: '2-digit', month: 'short', year: 'numeric' 
+        });
+      }
+      
+      // Save news
+      async function saveNews(publish = false) {
+        const newsId = document.getElementById('newsId').value;
+        const title = document.getElementById('newsTitle').value.trim();
+        const category = document.getElementById('newsCategory').value;
+        const content = document.getElementById('newsContent').value.trim();
+        
+        if (!title || !category || !content) {
+          showToast('Please fill all required fields', 'warning');
+          return;
+        }
+        
+        const newsData = {
+          title,
+          category,
+          content,
+          summary: document.getElementById('newsSummary').value.trim(),
+          priority: document.getElementById('newsPriority').value,
+          imageUrl: document.getElementById('newsImageUrl').value.trim(),
+          tags: document.getElementById('newsTags').value.split(',').map(t => t.trim()).filter(t => t),
+          isPublished: publish || document.getElementById('newsPublished').checked,
+          updatedAt: serverTimestamp(),
+        };
+        
+        if (publish && !newsData.publishedAt) {
+          newsData.publishedAt = serverTimestamp();
+        }
+        
+        try {
+          if (newsId) {
+            await updateDoc(doc(db, 'news', newsId), newsData);
+            showToast('News updated successfully', 'success');
+          } else {
+            newsData.createdAt = serverTimestamp();
+            newsData.viewCount = 0;
+            await addDoc(collection(db, 'news'), newsData);
+            showToast('News created successfully', 'success');
+          }
+          
+          bootstrap.Modal.getInstance(document.getElementById('createNewsModal')).hide();
+          document.getElementById('newsForm').reset();
+          document.getElementById('newsId').value = '';
+          fetchNews();
+        } catch (error) {
+          console.error('Error saving news:', error);
+          showToast('Error saving news', 'error');
+        }
+      }
+      
+      // Edit news
+      window.editNews = function(id) {
+        const news = allNews.find(n => n.id === id);
+        if (!news) return;
+        
+        document.getElementById('newsId').value = id;
+        document.getElementById('newsTitle').value = news.title;
+        document.getElementById('newsCategory').value = news.category;
+        document.getElementById('newsSummary').value = news.summary || '';
+        document.getElementById('newsPriority').value = news.priority || 'normal';
+        document.getElementById('newsContent').value = news.content;
+        document.getElementById('newsImageUrl').value = news.imageUrl || '';
+        document.getElementById('newsTags').value = (news.tags || []).join(', ');
+        document.getElementById('newsPublished').checked = news.isPublished;
+        
+        document.getElementById('newsModalTitle').innerHTML = 
+          '<i class="bi bi-pencil me-2"></i>Edit News Article';
+        
+        new bootstrap.Modal(document.getElementById('createNewsModal')).show();
+      };
+      
+      // Delete news
+      window.confirmDelete = function(id, title) {
+        deleteNewsId = id;
+        document.getElementById('deleteNewsTitle').textContent = title;
+        new bootstrap.Modal(document.getElementById('deleteNewsModal')).show();
+      };
+      
+      document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+        if (!deleteNewsId) return;
+        
+        try {
+          await deleteDoc(doc(db, 'news', deleteNewsId));
+          showToast('News deleted successfully', 'success');
+          bootstrap.Modal.getInstance(document.getElementById('deleteNewsModal')).hide();
+          fetchNews();
+        } catch (error) {
+          console.error('Error deleting news:', error);
+          showToast('Error deleting news', 'error');
+        }
+        
+        deleteNewsId = null;
+      });
+      
+      // Event listeners
+      document.getElementById('btnSaveDraft').addEventListener('click', () => saveNews(false));
+      document.getElementById('btnPublish').addEventListener('click', () => saveNews(true));
+      
+      // Reset form when modal closes
+      document.getElementById('createNewsModal').addEventListener('hidden.bs.modal', () => {
+        document.getElementById('newsForm').reset();
+        document.getElementById('newsId').value = '';
+        document.getElementById('newsModalTitle').innerHTML = 
+          '<i class="bi bi-plus-circle me-2"></i>Create News Article';
+      });
+      
+      // Toast notification
+      function showToast(message, type = 'info') {
+        const toastHtml = `
+          <div class="toast align-items-center text-white bg-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'primary'}" role="alert">
+            <div class="d-flex">
+              <div class="toast-body">${message}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+          </div>
+        `;
+        
+        let container = document.querySelector('.toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.className = 'toast-container position-fixed top-0 end-0 p-3';
+          document.body.appendChild(container);
+        }
+        
+        container.insertAdjacentHTML('beforeend', toastHtml);
+        const toast = container.lastElementChild;
+        new bootstrap.Toast(toast).show();
+        toast.addEventListener('hidden.bs.toast', () => toast.remove());
+      }
+      
+      // Initialize
+      fetchNews();
+    </script>
+  </body>
+</html>
